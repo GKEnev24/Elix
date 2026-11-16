@@ -10,9 +10,9 @@ export default async function JournalPage({
 
   return (
     <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-1 text-muted">{t("subtitle")}</p>
+      <div className="px-1.5">
+        <h1 className="font-display text-[32px] font-extrabold tracking-tight sm:text-[42px]">{t("title")}</h1>
+        <p className="mt-2 text-[17px] text-muted">{t("subtitle")}</p>
       </div>
       <JournalForm />
     </section>
