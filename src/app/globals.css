@@ -3,17 +3,58 @@
 :root {
   --background: #f7f5f2;
   --foreground: #2b2a33;
+  --muted: #6e6c7a;
+  --surface: #ffffff;
+  --line: #e7e3dd;
   --accent: #6c8fd6;
+  --accent-strong: #4f74c2;
+  --accent-soft: #e6edfa;
+  --danger: #c9504a;
+  --danger-soft: #fbeceb;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes linx-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-linx-pulse {
+  animation: linx-pulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-linx-pulse {
+    animation: none;
+  }
 }
