@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   }
 
   // read only: a visitor without the cookie simply has no entries yet
-  const userId = request.cookies.get("linx_uid")?.value;
+  const userId = request.cookies.get("elix_uid")?.value;
   if (!userId) return Response.json({ summary: null, entryCount: 0 });
 
   const rows = await db.entry.findMany({
