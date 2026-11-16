@@ -70,6 +70,11 @@ function isSuggestionType(value: string): value is SuggestionType {
   return (SUGGESTION_TYPES as readonly string[]).includes(value);
 }
 
+// some models leak a bit of JSON punctuation into the end of a string, like `.”}],"`
+function cleanText(value: string): string {
+  return value.replace(/["“”]?\s*[}\]][}\]{[,"“”\s]*$/, "").trim();
+}
+
 function toAnalysis(raw: unknown, keywordCrisis: boolean): Analysis {
   const parsed = modelOutput.parse(raw);
 
@@ -92,7 +97,7 @@ function toAnalysis(raw: unknown, keywordCrisis: boolean): Analysis {
   const suggestions: Suggestion[] = [];
   for (const s of parsed.suggestions) {
     const type = s.type.trim().toLowerCase();
-    const text = s.text.trim();
+    const text = cleanText(s.text);
     if (isSuggestionType(type) && text) suggestions.push({ type, text });
   }
   if (suggestions.length < 2) throw new Error("not enough valid suggestions in the model output");
@@ -102,7 +107,7 @@ function toAnalysis(raw: unknown, keywordCrisis: boolean): Analysis {
     emotions: top,
     triggers: triggers.slice(0, 3),
     moodScore: computeMoodScore(top),
-    reflection: parsed.reflection,
+    reflection: cleanText(parsed.reflection) || parsed.reflection,
     suggestions: suggestions.slice(0, 3),
     crisis: keywordCrisis || parsed.crisis,
   };
