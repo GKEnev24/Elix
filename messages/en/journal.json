@@ -1,3 +1,38 @@
 {
-  "title": "Journal"
+  "title": "Journal",
+  "subtitle": "How was your day? Write it the way you would tell a friend.",
+  "form": {
+    "label": "Your entry",
+    "placeholder": "Today I…",
+    "submit": "Save and analyse",
+    "analysing": "Reading your entry…",
+    "wait": "This can take up to half a minute.",
+    "error": "The entry could not be saved. Your text is still here, try again."
+  },
+  "result": {
+    "saved": "Your entry is saved.",
+    "another": "Write another entry",
+    "history": "Go to history"
+  },
+  "analysis": {
+    "emotions": "Emotions",
+    "triggers": "What may be behind them",
+    "reflection": "Reflection",
+    "suggestions": "Small steps to try",
+    "intensity": "Intensity {value} of 5",
+    "tryBreathing": "Open the breathing exercise",
+    "disclaimer": "This is an observation to help you think, not a diagnosis and not professional advice.",
+    "failedTitle": "The analysis did not work this time",
+    "failedText": "Your entry is saved. You can try the analysis again.",
+    "retryFailed": "Still no luck. Try again in a little while.",
+    "retry": "Analyse again",
+    "retrying": "Analysing again…"
+  },
+  "crisis": {
+    "title": "You are not alone",
+    "text": "What you wrote sounds really heavy. You do not have to carry it by yourself, and there are people who want to help right now.",
+    "adult": "Talk to an adult you trust: a parent, a teacher, the school counsellor.",
+    "helpline": "National child helpline, free, 24/7 (Bulgaria)",
+    "emergency": "Emergency number, if you are in immediate danger"
+  }
 }
