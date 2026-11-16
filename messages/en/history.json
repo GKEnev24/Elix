@@ -1,3 +1,19 @@
 {
-  "title": "History"
+  "title": "History",
+  "subtitle": "Everything you have written, newest first.",
+  "loading": "Loading…",
+  "loadError": "Your entries could not be loaded.",
+  "retry": "Try again",
+  "loadMore": "Show more",
+  "emptyTitle": "No entries yet",
+  "emptyText": "Your first entry will show up here.",
+  "emptyCta": "Write an entry",
+  "open": "Open",
+  "close": "Close",
+  "noAnalysis": "No analysis",
+  "delete": "Delete",
+  "deleting": "Deleting…",
+  "confirmDelete": "Delete this entry for good?",
+  "cancel": "Cancel",
+  "deleteError": "The entry could not be deleted. Try again."
 }
