@@ -2,10 +2,11 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import type { EntriesPage } from "@/lib/types";
-import { getUserId } from "@/lib/user";
+import { DEMO_USER_ID, findUserId, getUserId } from "@/lib/user";
 import {
   analysisData,
   entryInclude,
+  demoReadOnly,
   jsonError,
   newEntrySchema,
   readJson,
@@ -27,7 +28,11 @@ export async function GET(request: NextRequest) {
   if (!query.success) return jsonError("invalid query", 400);
   const { limit, cursor } = query.data;
 
-  const userId = await getUserId();
+  // reading never creates a guest, a new visitor just has no entries
+  const userId = await findUserId();
+  if (!userId) {
+    return Response.json({ entries: [], nextCursor: null } satisfies EntriesPage);
+  }
 
   if (cursor) {
     const exists = await db.entry.findFirst({
@@ -60,6 +65,8 @@ export async function POST(request: Request) {
   const { text, locale } = input.data;
 
   const userId = await getUserId();
+  if (userId === DEMO_USER_ID) return demoReadOnly();
+
   const analysis = await tryAnalyze(text, locale);
 
   const entry = await db.entry.create({

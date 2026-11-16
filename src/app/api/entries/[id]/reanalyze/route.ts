@@ -1,8 +1,9 @@
 import type { Locale } from "@/i18n/routing";
 import { db } from "@/lib/db";
-import { getUserId } from "@/lib/user";
+import { DEMO_USER_ID, findUserId } from "@/lib/user";
 import {
   analysisData,
+  demoReadOnly,
   entryInclude,
   findEntry,
   jsonError,
@@ -14,7 +15,10 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function POST(_request: Request, { params }: Context) {
   const { id } = await params;
-  const entry = await findEntry(id, await getUserId());
+  const userId = await findUserId();
+  if (userId === DEMO_USER_ID) return demoReadOnly();
+
+  const entry = userId ? await findEntry(id, userId) : null;
   if (!entry) return jsonError("entry not found", 404);
 
   // already analysed, nothing to retry

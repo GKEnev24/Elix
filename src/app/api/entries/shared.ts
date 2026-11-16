@@ -30,6 +30,11 @@ export function jsonError(error: string, status: number) {
   return Response.json(body, { status });
 }
 
+// the seeded demo data is shared by every visitor, so it can't be changed
+export function demoReadOnly() {
+  return jsonError("demo_read_only", 403);
+}
+
 // undefined when the body is not valid JSON, so the zod parse fails
 export async function readJson(request: Request): Promise<unknown> {
   try {
