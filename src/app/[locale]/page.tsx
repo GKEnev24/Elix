@@ -12,12 +12,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = await getTranslations("common");
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="mx-auto flex max-w-4xl flex-col gap-10">
       <section className="pt-4 sm:pt-10">
-        <p className="text-sm font-medium text-accent-strong">
+        <p className="text-sm font-semibold text-accent-strong">
           {t("landing.eyebrow")}
         </p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        <h1 className="font-display mt-2 text-4xl font-extrabold tracking-tight text-balance sm:text-[56px] sm:leading-[1.05]">
           {t("tagline")}
         </h1>
         <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
@@ -32,17 +32,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <section aria-labelledby="how-title">
-        <h2 id="how-title" className="text-lg font-semibold">
+        <h2 id="how-title" className="font-display text-[22px] font-bold">
           {t("landing.howTitle")}
         </h2>
         <ol className="mt-4 grid gap-3 sm:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step}>
               <Card className="h-full">
-                <span className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-strong">
+                <span className="bg-primary-gradient flex size-9 items-center justify-center rounded-full text-sm font-bold text-white">
                   {i + 1}
                 </span>
-                <h3 className="mt-3 font-medium">
+                <h3 className="font-display mt-4 text-lg font-bold">
                   {t(`landing.steps.${step}.title`)}
                 </h3>
                 <p className="mt-1 text-sm text-muted">
@@ -54,7 +54,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </ol>
       </section>
 
-      <p className="rounded-3xl bg-accent-soft px-5 py-4 text-sm">
+      <p className="bg-highlight rounded-[28px] px-6 py-5 text-sm font-medium">
         {t("disclaimer")}
       </p>
     </div>

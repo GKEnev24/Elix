@@ -155,21 +155,21 @@ function EntryItem({ entry, onChange, onDeleted }: ItemProps) {
   }
 
   return (
-    <li className="rounded-3xl border border-line bg-surface shadow-sm">
+    <li className="glass rounded-[28px]">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full flex-col gap-2 rounded-3xl p-5 text-left"
+        className="flex w-full flex-col gap-2.5 rounded-[28px] p-5 text-left sm:p-[26px]"
       >
-        <span className="flex w-full items-center justify-between gap-3 text-xs text-muted">
+        <span className="flex w-full items-center justify-between gap-3 text-sm text-muted">
           <span className="first-letter:uppercase">{date}</span>
-          <span className="font-medium text-accent-strong">
+          <span className="font-semibold text-accent-strong">
             {open ? t("close") : t("open")}
           </span>
         </span>
-        {!open && <span className="line-clamp-2 text-sm">{entry.text}</span>}
+        {!open && <span className="line-clamp-2 text-[15px]">{entry.text}</span>}
         <span className="flex flex-wrap gap-1.5">
           {entry.analysis ? (
             entry.analysis.emotions.map(({ key }) => (
@@ -184,8 +184,8 @@ function EntryItem({ entry, onChange, onDeleted }: ItemProps) {
       </button>
 
       {open && (
-        <div id={panelId} className="flex flex-col gap-4 px-5 pb-5">
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">
+        <div id={panelId} className="flex flex-col gap-5 px-5 pb-5 sm:px-[26px] sm:pb-[26px]">
+          <p className="rounded-[20px] border-[1.5px] border-line bg-white/60 px-5 py-4 text-[15px] leading-relaxed whitespace-pre-wrap">
             {entry.text}
           </p>
           <EntryAnalysis entry={entry} onChange={onChange} />
