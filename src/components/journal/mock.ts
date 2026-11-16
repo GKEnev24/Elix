@@ -8,7 +8,7 @@ import {
 } from "@/lib/emotions";
 import type { Analysis, EntriesPage, EntryDTO } from "@/lib/types";
 
-const KEY = "linx_mock_entries";
+const KEY = "elix_mock_entries";
 
 const RULES: { words: string[]; emotion: EmotionKey; trigger: TriggerKey }[] = [
   {

@@ -37,7 +37,7 @@ body {
   outline-offset: 2px;
 }
 
-@keyframes linx-pulse {
+@keyframes elix-pulse {
   0%,
   100% {
     transform: scale(0.85);
@@ -49,12 +49,12 @@ body {
   }
 }
 
-.animate-linx-pulse {
-  animation: linx-pulse 3.2s ease-in-out infinite;
+.animate-elix-pulse {
+  animation: elix-pulse 3.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-linx-pulse {
+  .animate-elix-pulse {
     animation: none;
   }
 }

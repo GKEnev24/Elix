@@ -42,7 +42,7 @@ export function Spinner({ label }: { label: string }) {
     >
       <span
         aria-hidden
-        className="animate-linx-pulse size-12 rounded-full bg-accent/60"
+        className="animate-elix-pulse size-12 rounded-full bg-accent/60"
       />
       <p className="text-sm text-muted">{label}</p>
     </div>
