@@ -1,0 +1,36 @@
+{
+  "emotion": {
+    "joy": "Радост",
+    "gratitude": "Благодарност",
+    "pride": "Гордост",
+    "excitement": "Вълнение",
+    "calm": "Спокойствие",
+    "confusion": "Объркване",
+    "tiredness": "Умора",
+    "disappointment": "Разочарование",
+    "sadness": "Тъга",
+    "anxiety": "Тревожност",
+    "stress": "Стрес",
+    "anger": "Гняв",
+    "loneliness": "Самота",
+    "fear": "Страх"
+  },
+  "trigger": {
+    "school": "Училище",
+    "family": "Семейство",
+    "friends": "Приятели",
+    "relationships": "Връзки",
+    "health": "Здраве",
+    "sleep": "Сън",
+    "self": "Аз самият",
+    "future": "Бъдещето",
+    "other": "Друго"
+  },
+  "suggestion": {
+    "breathing": "Дишане",
+    "planning": "Планиране",
+    "rest": "Почивка",
+    "social": "Хора",
+    "activity": "Активност"
+  }
+}

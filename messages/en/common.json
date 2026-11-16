@@ -1,0 +1,13 @@
+{
+  "appName": "Linx",
+  "tagline": "Understand what you feel and why.",
+  "nav": {
+    "journal": "Journal",
+    "history": "History",
+    "moodMap": "Mood Map",
+    "breathe": "Breathe"
+  },
+  "language": "Language",
+  "disclaimer": "Linx is a tool for self-observation. It is not a psychologist and does not give a diagnosis.",
+  "comingSoon": "This page is under construction."
+}
