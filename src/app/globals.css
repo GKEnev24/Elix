@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f5f2;
-  --foreground: #2b2a33;
-  --muted: #6e6c7a;
+  --background: #f6f5ff;
+  --foreground: #25234a;
+  --ink-soft: #3f3d66;
+  --muted: #55537a;
   --surface: #ffffff;
-  --line: #e7e3dd;
-  --accent: #6c8fd6;
-  --accent-strong: #4f74c2;
-  --accent-soft: #e6edfa;
+  --line: #d5d3ee;
+  --accent: #5b55d6;
+  --accent-strong: #4a45b8;
+  --accent-soft: #eeeaff;
   --danger: #c9504a;
-  --danger-soft: #fbeceb;
+  --danger-soft: #fdeeea;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-line: var(--line);
@@ -25,11 +27,45 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-inter);
+  --font-display: var(--font-manrope);
 }
 
+/* four soft corner glows over the ground colour */
 body {
-  background: var(--background);
   color: var(--foreground);
+  background:
+    radial-gradient(60% 50% at 6% 0%, #d9d4ff 0%, transparent 70%),
+    radial-gradient(50% 45% at 96% 4%, #c9e8ff 0%, transparent 70%),
+    radial-gradient(55% 50% at 88% 100%, #c8f2e2 0%, transparent 70%),
+    radial-gradient(50% 45% at 4% 96%, #ffe0d2 0%, transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+@utility glass {
+  background-color: rgb(255 255 255 / 0.8);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 14px 40px rgb(91 85 214 / 0.08);
+}
+
+@utility bg-primary-gradient {
+  background-image: linear-gradient(135deg, #5b55d6, #4b6fd8);
+}
+
+@utility bg-highlight {
+  background-image: linear-gradient(160deg, #ddd6ff 0%, #c9e8ff 55%, #c8f2e2 100%);
+}
+
+@utility bg-reflection {
+  background-image: linear-gradient(135deg, #f1eeff, #e6f3ff);
+}
+
+@utility bg-mint {
+  background-image: linear-gradient(135deg, #d6f5e8, #cfebfa);
+}
+
+@utility bg-logo {
+  background-image: linear-gradient(145deg, #8e86f2, #7fd8c0);
 }
 
 :focus-visible {

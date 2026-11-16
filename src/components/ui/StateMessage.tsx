@@ -17,16 +17,14 @@ export function StateMessage({
   return (
     <div
       role={tone === "error" ? "alert" : undefined}
-      className={`rounded-3xl border px-5 py-8 text-center ${
-        tone === "error"
-          ? "border-danger/30 bg-danger-soft"
-          : "border-dashed border-line"
+      className={`rounded-[28px] px-5 py-9 text-center ${
+        tone === "error" ? "border border-danger/25 bg-danger-soft" : "glass"
       }`}
     >
-      <p className="font-medium">{title}</p>
+      <p className="font-display text-lg font-bold">{title}</p>
       {text && <p className="mt-1 text-sm text-muted">{text}</p>}
       {children && (
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
           {children}
         </div>
       )}
@@ -42,7 +40,7 @@ export function Spinner({ label }: { label: string }) {
     >
       <span
         aria-hidden
-        className="animate-elix-pulse size-12 rounded-full bg-accent/60"
+        className="animate-elix-pulse bg-logo size-14 rounded-full"
       />
       <p className="text-sm text-muted">{label}</p>
     </div>

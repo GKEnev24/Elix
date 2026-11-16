@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,6 +10,12 @@ import "../globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin", "cyrillic"],
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "cyrillic"],
+  weight: ["700", "800"],
 });
 
 export function generateStaticParams() {
@@ -35,15 +41,15 @@ export default async function LocaleLayout({
   const t = await getTranslations("common");
 
   return (
-    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
+    <html lang={locale} className={`${inter.variable} ${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <NextIntlClientProvider>
           <Header />
-          <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-10">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-10">
             {children}
           </main>
-          <footer className="border-t border-line">
-            <p className="mx-auto w-full max-w-3xl px-4 py-5 text-xs text-muted">
+          <footer>
+            <p className="mx-auto w-full max-w-7xl px-4 py-5 text-xs text-muted sm:px-8">
               {t("disclaimer")}
             </p>
           </footer>
