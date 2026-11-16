@@ -44,6 +44,21 @@ function bucket<K>(map: Map<K, Avg>, key: K): Avg {
   return avg;
 }
 
+export function emptyStats(): StatsDTO {
+  return {
+    totalEntries: 0,
+    topEmotions: [],
+    byWeekday: Array.from({ length: 7 }, (_, weekday) => ({
+      weekday,
+      avgMood: 0,
+      count: 0,
+    })),
+    byTrigger: [],
+    weeklyTrend: [],
+    daily: [],
+  };
+}
+
 export async function getStats(userId: string, days = 30): Promise<StatsDTO> {
   const now = new Date();
   const since = new Date(now.getFullYear(), now.getMonth(), now.getDate());
