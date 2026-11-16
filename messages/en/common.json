@@ -1,5 +1,5 @@
 {
-  "appName": "Linx",
+  "appName": "Elix",
   "tagline": "Understand what you feel and why.",
   "nav": {
     "journal": "Journal",
@@ -12,11 +12,11 @@
     "bg": "Български",
     "en": "English"
   },
-  "disclaimer": "Linx is a tool for self-observation. It is not a psychologist and does not give a diagnosis.",
+  "disclaimer": "Elix is a tool for self-observation. It is not a psychologist and does not give a diagnosis.",
   "comingSoon": "This page is under construction.",
   "landing": {
     "eyebrow": "A journal that listens",
-    "intro": "Write a few lines about your day. Linx points out the emotions in them, what may have set them off, and a couple of small steps that can help. Over time you start to see what keeps coming back.",
+    "intro": "Write a few lines about your day. Elix points out the emotions in them, what may have set them off, and a couple of small steps that can help. Over time you start to see what keeps coming back.",
     "start": "Write an entry",
     "demo": "See it with demo data",
     "demoLoading": "Loading demo…",
