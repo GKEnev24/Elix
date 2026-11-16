@@ -1,6 +1,7 @@
 {
   "appName": "Elix",
   "tagline": "Understand what you feel and why.",
+  "navLabel": "Main",
   "nav": {
     "journal": "Journal",
     "history": "History",
