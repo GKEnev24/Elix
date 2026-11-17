@@ -1,0 +1,32 @@
+{
+  "title": "Assistant",
+  "subtitle": "Talk about your day. The assistant asks questions that help you sort your thoughts.",
+  "note": "The assistant is not a psychologist and does not give a diagnosis. If things feel very heavy, talk to an adult you trust or call 116 111.",
+  "conversations": "Conversations",
+  "newChat": "New conversation",
+  "noConversations": "No conversations yet.",
+  "untitled": "Conversation from {date}",
+  "deleteConversation": "Delete conversation",
+  "confirmDelete": "Delete this conversation?",
+  "deleted": "Conversation deleted.",
+  "input": "Your message",
+  "placeholder": "Write what is on your mind…",
+  "send": "Send",
+  "typing": "The assistant is typing…",
+  "you": "You",
+  "bot": "Assistant",
+  "welcome": "Hi! What would you like to talk about today?",
+  "starters": [
+    "I had a hard day",
+    "I am worried about an exam",
+    "I cannot fall asleep",
+    "I want to understand my mood"
+  ],
+  "error": "The message could not be sent. Please try again.",
+  "loadError": "The conversation could not be loaded.",
+  "help": {
+    "title": "Need help right now?",
+    "helpline": "116 111 · Children's helpline",
+    "emergency": "112 · Emergency"
+  }
+}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set active = "assistant" %}
+{% block title %}{{ t("assistant.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("assistant.title") }}</h1>
+  <p>{{ t("assistant.subtitle") }}</p>
+</div>
+
+<p class="notice" role="note">{{ t("assistant.note") }}</p>
+
+<div id="consent-slot"></div>
+
+<div class="chat-layout">
+  <aside class="card stack chat-list" aria-labelledby="conversations-title">
+    <div class="row row-between">
+      <h2 id="conversations-title">{{ t("assistant.conversations") }}</h2>
+      <button class="btn btn-small" type="button" id="new-chat">{{ t("assistant.newChat") }}</button>
+    </div>
+    <ul class="plain-list stack-tight" id="conversations"></ul>
+    <div class="card crisis stack-tight">
+      <p class="strong">{{ t("assistant.help.title") }}</p>
+      <a href="tel:116111">{{ t("assistant.help.helpline") }}</a>
+      <a href="tel:112">{{ t("assistant.help.emergency") }}</a>
+    </div>
+  </aside>
+
+  <section class="card chat" aria-labelledby="chat-title">
+    <h2 id="chat-title" class="sr-only">{{ t("assistant.title") }}</h2>
+    <ol class="plain-list messages" id="messages" aria-live="polite" aria-relevant="additions"></ol>
+    <p class="typing" id="typing" hidden><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="sr-only">{{ t("assistant.typing") }}</span></p>
+    <div class="chips" id="starters"></div>
+    <form class="chat-form" id="chat-form" novalidate>
+      <label class="sr-only" for="message">{{ t("assistant.input") }}</label>
+      <textarea class="input" id="message" rows="2" maxlength="2000" placeholder="{{ t('assistant.placeholder') }}"></textarea>
+      <button class="btn" type="submit" id="send">{{ t("assistant.send") }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/assistant.js') }}"></script>{% endblock %}
