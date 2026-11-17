@@ -5,6 +5,14 @@ from .chat import reply
 from .compare import compare_with_previous
 from .crisis import check_crisis
 from .keys import compute_mood_score
+from .cache import (
+    CachedResult,
+    is_fresh,
+    recommend_cached,
+    recommendations_hash,
+    summarize_cached,
+    summary_hash,
+)
 from .i18n_text import text as ai_text
 from .ollama import (
     AIError,
@@ -15,6 +23,8 @@ from .ollama import (
     chat_json,
     chat_text,
     configure_limits,
+    start_warm_up,
+    warm_up,
 )
 from .patterns import find_patterns
 from .recommendations import recommend
@@ -35,8 +45,16 @@ __all__ = [
     "Comparison",
     "ModelBadOutput",
     "ModelBusy",
+    "CachedResult",
     "ai_text",
     "configure_limits",
+    "is_fresh",
+    "recommend_cached",
+    "recommendations_hash",
+    "start_warm_up",
+    "summarize_cached",
+    "summary_hash",
+    "warm_up",
     "ModelUnavailable",
     "OllamaClient",
     "Patterns",
