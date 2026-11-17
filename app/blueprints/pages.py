@@ -20,7 +20,7 @@ from app.extensions import db
 from app.repositories import notifications as notifications_repo
 from app.schemas.journal import JournalListQuery
 from app.schemas.moods import MoodListQuery
-from app.services import views
+from app.services import ai_results, views
 from app.services.api import validate
 from app.services.periods import local_today
 
@@ -107,6 +107,20 @@ def _render(template: str, data: dict, **context):
     )
 
 
+def _stored_summary(period: str):
+    if not views.privacy().ai_consent:
+        return None
+    return ai_results.stored_summary(period)
+
+
+def _stored_recommendations():
+    if not views.privacy().ai_consent:
+        return None
+    out = views.stored_recommendations().model_dump(mode="json")
+    out["needs_refresh"] = ai_results.recommendations_need_refresh()
+    return out
+
+
 def _period(default: str, allowed: tuple[str, ...]) -> str:
     period = request.args.get("period", default)
     return period if period in allowed else default
@@ -117,7 +131,11 @@ def _period(default: str, allowed: tuple[str, ...]) -> str:
 def dashboard():
     return _render(
         "dashboard.html",
-        {"dashboard": views.dashboard()},
+        {
+            "dashboard": views.dashboard(),
+            # the last stored weekly summary (never the model); null without AI consent
+            "summary": _stored_summary("week"),
+        },
     )
 
 
@@ -182,7 +200,12 @@ def journal_entry(entry_id: str):
 def analysis():
     return _render(
         "analysis.html",
-        {"privacy": views.privacy()},  # summaries come from the model, fetched by the script
+        {
+            "privacy": views.privacy(),
+            # stored summaries only; the script asks for new ones when needs_refresh is true
+            "summary_week": _stored_summary("week"),
+            "summary_month": _stored_summary("month"),
+        },
     )
 
 
@@ -227,7 +250,7 @@ def activities():
             "correlations": views.stats_correlations("month"),
             "goals": views.goals(),
             # the saved ones only, never the model; none without AI consent
-            "recommendations": views.stored_recommendations() if views.privacy().ai_consent else None,
+            "recommendations": _stored_recommendations(),
         },
     )
 
