@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-from app.models import Notification, NotificationSettings, PrivacySettings
+from app.models import Notification, NotificationSettings, PrivacySettings, User
 
 from ._common import NotFound, as_uuid
 
@@ -52,6 +52,25 @@ def get_notification_settings(session: Session, user_id) -> NotificationSettings
         session.add(row)
         session.flush()
     return row
+
+
+def users_for_reminders(session: Session) -> list[tuple[User, NotificationSettings | None]]:
+    """Active users whose notifications are on, with their settings row.
+
+    The settings are None for a user who never opened the settings page; the
+    defaults (notifications on) apply then. For the background reminder job,
+    so it is deliberately not limited to one user.
+    """
+    rows = session.execute(
+        sa.select(User, NotificationSettings)
+        .outerjoin(NotificationSettings, NotificationSettings.user_id == User.id)
+        .where(
+            User.is_active.is_(True),
+            sa.or_(NotificationSettings.user_id.is_(None), NotificationSettings.enabled.is_(True)),
+        )
+        .order_by(User.created_at)
+    )
+    return [(user, settings) for user, settings in rows]
 
 
 # ------------------------------------------------------------- notifications

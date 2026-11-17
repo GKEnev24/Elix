@@ -333,6 +333,18 @@ def previous_entries(
     )
 
 
+def has_entry_since(session: Session, user_id, since: datetime) -> bool:
+    """Did the user write a journal entry at or after `since`?"""
+    return (
+        session.scalar(
+            sa.select(JournalEntry.id)
+            .where(JournalEntry.user_id == as_uuid(user_id), JournalEntry.occurred_at >= since)
+            .limit(1)
+        )
+        is not None
+    )
+
+
 def entries_between(
     session: Session, user_id, start: datetime, end: datetime
 ) -> list[JournalEntry]:

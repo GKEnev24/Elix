@@ -117,6 +117,18 @@ def delete_mood(session: Session, user_id, entry_id) -> None:
     session.flush()
 
 
+def has_entry_since(session: Session, user_id, since: datetime) -> bool:
+    """Did the user check in at or after `since`?"""
+    return (
+        session.scalar(
+            sa.select(MoodEntry.id)
+            .where(MoodEntry.user_id == as_uuid(user_id), MoodEntry.occurred_at >= since)
+            .limit(1)
+        )
+        is not None
+    )
+
+
 def calendar_month(
     session: Session, user_id, year: int, month: int, tz: str | None = None
 ) -> list[dict]:
