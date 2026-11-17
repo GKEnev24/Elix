@@ -13,6 +13,9 @@ TEMPERATURE = 0.3
 # The analysis prompt with its examples is about 2800 tokens, so the default 2048
 # would cut it off. 8192 makes Ollama crash on load when free RAM is low.
 CONTEXT_TOKENS = 4096
+# The longest normal answer (an analysis) is about 400 tokens. When the model
+# starts rambling it runs on for 30+ seconds and the JSON breaks anyway.
+MAX_ANSWER_TOKENS = 900
 
 DEFAULT_URL = "http://localhost:11434"
 DEFAULT_MODEL = "gemma3:4b"
@@ -54,7 +57,11 @@ class OllamaClient:
             "model": self.model,
             "messages": messages,
             "stream": False,
-            "options": {"temperature": TEMPERATURE, "num_ctx": CONTEXT_TOKENS},
+            "options": {
+                "temperature": TEMPERATURE,
+                "num_ctx": CONTEXT_TOKENS,
+                "num_predict": MAX_ANSWER_TOKENS,
+            },
         }
         if schema is not None:
             body["format"] = schema
