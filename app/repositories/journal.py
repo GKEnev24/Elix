@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 
@@ -72,15 +73,27 @@ def get_entry(session: Session, user_id, entry_id) -> JournalEntry:
 
 
 def _search_filter(session: Session, q: str):
-    """Full-text search on Postgres, a plain substring match elsewhere."""
+    """Full-text search on Postgres, a plain substring match elsewhere.
+
+    Every word is matched as a prefix, because there is no Bulgarian
+    dictionary: "контролно" also finds "контролното".
+    """
+    words = re.findall(r"\w+", q.lower())
+    if not words:
+        return sa.false()
     if session.get_bind().dialect.name == "postgresql":
+        query = " & ".join(f"{w}:*" for w in words)
         return sa.text(
-            f"{JOURNAL_SEARCH_SQL} @@ plainto_tsquery('simple'::regconfig, :q)"
-        ).bindparams(q=q)
-    pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    return sa.or_(
-        JournalEntry.title.ilike(pattern, escape="\\"),
-        JournalEntry.body.ilike(pattern, escape="\\"),
+            f"{JOURNAL_SEARCH_SQL} @@ to_tsquery('simple'::regconfig, :q)"
+        ).bindparams(q=query)
+    # every word has to appear somewhere in the title or the body. sqlite's
+    # lower() only knows ASCII, so the lower and capitalised forms are both tried
+    text = sa.func.coalesce(JournalEntry.title, "") + " " + JournalEntry.body
+    return sa.and_(
+        *(
+            sa.or_(*(text.contains(form, autoescape=True) for form in {w, w.capitalize()}))
+            for w in words
+        )
     )
 
 
@@ -310,6 +323,7 @@ def previous_entries(
             .options(*_LOAD)
             .where(
                 JournalEntry.user_id == as_uuid(user_id),
+                JournalEntry.id != entry.id,
                 JournalEntry.occurred_at < entry.occurred_at,
                 JournalEntry.ai_status == "ok",
             )
