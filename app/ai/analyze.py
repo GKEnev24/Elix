@@ -101,8 +101,18 @@ def analysis_schema(emotion_keys: Sequence[str]) -> dict[str, Any]:
 _JSON_TAIL = re.compile(r'["“”]?\s*[}\]][}\]{\[,"“”\s]*$')
 
 
+_HTML_TAG = re.compile(r"</?[a-zA-Z][^<>]{0,40}>")
+
+
 def clean_text(value: str) -> str:
-    return _JSON_TAIL.sub("", value).strip()
+    """Remove stray HTML tags and JSON punctuation the model sometimes leaves at the end."""
+    value = _HTML_TAG.sub("", value).strip()
+    previous = None
+    while previous != value:
+        previous = value
+        value = _JSON_TAIL.sub("", value).strip()
+        value = re.sub(r'\s*["“”]$', "", value) if value.count("“") < value.count("”") else value
+    return value
 
 
 def _clean_phrases(values: Sequence[str], limit: int) -> list[str]:
