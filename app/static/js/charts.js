@@ -7,6 +7,14 @@ function token(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+// "#5b55d6" + 0.18 -> "rgba(91, 85, 214, 0.18)"; canvas has no color-mix()
+function alpha(hex, amount) {
+  const value = hex.replace("#", "");
+  if (value.length !== 6) return hex;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${amount})`;
+}
+
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -76,7 +84,7 @@ export function lineChart(canvas, points, { label, min, max, step } = {}) {
           label,
           data: points.map((p) => p.value),
           borderColor: token("--accent"),
-          backgroundColor: `color-mix(in srgb, ${token("--accent")} 18%, transparent)`,
+          backgroundColor: alpha(token("--accent"), 0.18),
           pointBackgroundColor: token("--accent"),
           fill: true,
           tension: 0.35,

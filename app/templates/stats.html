@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active = "stats" %}
+{% block title %}{{ t("stats.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head row row-between">
+  <div>
+    <h1>{{ t("stats.title") }}</h1>
+    <p>{{ t("stats.subtitle") }}</p>
+  </div>
+  <div class="row">
+    <div class="segmented" role="group" aria-label="{{ t('stats.period.label') }}">
+      <button type="button" data-period="day" aria-pressed="false">{{ t("stats.period.day") }}</button>
+      <button type="button" data-period="week" aria-pressed="true">{{ t("stats.period.week") }}</button>
+      <button type="button" data-period="month" aria-pressed="false">{{ t("stats.period.month") }}</button>
+    </div>
+    <a class="btn btn-secondary btn-small" id="export" href="/api/reports/progress.pdf?period=week" download>{{ t("stats.export") }}</a>
+  </div>
+</div>
+
+<div id="stats-state"></div>
+
+<div id="stats" class="stack">
+  <dl class="kpis" id="kpis"></dl>
+
+  <section class="card card-highlight stack-tight" aria-labelledby="progress-title">
+    <h2 id="progress-title">{{ t("stats.progress") }}</h2>
+    <p id="progress"></p>
+  </section>
+
+  <div class="grid grid-2">
+    <section class="card stack" aria-labelledby="trend-title">
+      <h2 id="trend-title">{{ t("stats.trend") }}</h2>
+      <div class="chart-box"><canvas id="trend-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="top-title">
+      <h2 id="top-title">{{ t("stats.topEmotions") }}</h2>
+      <div class="chart-box"><canvas id="top-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="dist-title">
+      <h2 id="dist-title">{{ t("stats.distribution") }}</h2>
+      <div class="chart-box"><canvas id="dist-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="share-title">
+      <h2 id="share-title">{{ t("stats.emotionShare") }}</h2>
+      <div class="chart-box"><canvas id="share-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="weeks-title">
+      <h2 id="weeks-title">{{ t("stats.weeks") }}</h2>
+      <p class="strong" id="weeks-delta"></p>
+      <div class="chart-box"><canvas id="weeks-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="corr-title">
+      <h2 id="corr-title">{{ t("stats.correlations") }}</h2>
+      <p class="hint">{{ t("stats.correlationsNote") }}</p>
+      <ul class="plain-list stack-tight" id="correlations"></ul>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/pages/stats.js') }}"></script>
+{% endblock %}

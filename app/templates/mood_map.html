@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active = "moodMap" %}
+{% block title %}{{ t("moodmap.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head row row-between">
+  <div>
+    <h1>{{ t("moodmap.title") }}</h1>
+    <p>{{ t("moodmap.subtitle") }}</p>
+  </div>
+  <div class="segmented" role="group" aria-label="{{ t('moodmap.period.label') }}">
+    <button type="button" data-period="week" aria-pressed="false">{{ t("moodmap.period.week") }}</button>
+    <button type="button" data-period="month" aria-pressed="true">{{ t("moodmap.period.month") }}</button>
+  </div>
+</div>
+
+<div id="map-state"></div>
+
+<div id="map" class="stack">
+  <div class="split">
+    <section class="card stack" aria-labelledby="wheel-title">
+      <h2 id="wheel-title">{{ t("moodmap.wheel") }}</h2>
+      <div class="wheel-wrap" id="wheel"><div class="skeleton wheel-skeleton" aria-hidden="true"></div></div>
+    </section>
+
+    <section class="card stack" aria-labelledby="freq-title">
+      <h2 id="freq-title">{{ t("moodmap.frequency") }}</h2>
+      <p class="hint">{{ t("moodmap.pick") }}</p>
+      <ul class="plain-list freq" id="frequency"></ul>
+    </section>
+  </div>
+
+  <section class="card stack" id="emotion-entries" aria-live="polite" hidden></section>
+
+  <div class="grid grid-2">
+    <section class="card stack" aria-labelledby="changes-title">
+      <h2 id="changes-title">{{ t("moodmap.changes") }}</h2>
+      <ul class="plain-list stack-tight" id="changes"></ul>
+    </section>
+    <section class="card stack" aria-labelledby="trend-title">
+      <h2 id="trend-title">{{ t("moodmap.trend") }}</h2>
+      <div class="chart-box"><canvas id="trend-chart" role="img"></canvas></div>
+    </section>
+    <section class="card stack" aria-labelledby="triggers-title">
+      <h2 id="triggers-title">{{ t("moodmap.triggers") }}</h2>
+      <ul class="plain-list stack-tight" id="triggers"></ul>
+    </section>
+    <section class="card stack" aria-labelledby="weekday-title">
+      <h2 id="weekday-title">{{ t("moodmap.weekdays") }}</h2>
+      <ul class="plain-list bars" id="weekdays"></ul>
+    </section>
+  </div>
+
+  <section class="card stack" aria-labelledby="links-title">
+    <h2 id="links-title">{{ t("moodmap.links") }}</h2>
+    <p class="hint">{{ t("moodmap.linksNote") }}</p>
+    <ul class="plain-list stack-tight" id="links"></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/pages/mood_map.js') }}"></script>
+{% endblock %}
