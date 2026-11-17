@@ -38,7 +38,16 @@ def test_questions_about_the_assistant_get_an_honest_fixed_answer(message):
 
 @pytest.mark.parametrize(
     "message",
-    ["Днес съм добре", "ей боклук", "Модерно облечена бях днес", "Отидох до пощата"],
+    [
+        "Днес съм добре",
+        "ей боклук",
+        "Модерно облечена бях днес",
+        "Тя е моят модел за подражание",
+        "Играхме на Minecraft сървъра цяла вечер",
+        "Забравих паролата за телефона си и се ядосах",
+        "Mum is my role model",
+        "AI ще ни вземе работата ли, страх ме е",
+    ],
 )
 def test_ordinary_messages_go_to_the_model(message):
     assert fixed_answer_key(message) is None

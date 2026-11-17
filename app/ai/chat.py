@@ -27,7 +27,7 @@ CHAT_SCHEMA: dict[str, Any] = {
 # Everything must fit the 4096-token model context next to the ~900-token system
 # prompt and the answer. Bulgarian runs about 3 characters a token.
 MAX_HISTORY_MESSAGES = 12
-MAX_HISTORY_CHARS = 3500
+MAX_HISTORY_CHARS = 3000  # measured: the largest chat prompt is about 2900 tokens
 MAX_MESSAGE_CHARS = 1000
 MAX_CONTEXT_CHARS = 1200
 
@@ -105,16 +105,25 @@ def is_diagnosis_question(message: str) -> bool:
 
 # Questions about the assistant itself and about the server get fixed, honest
 # answers: the small model either dodges them or makes things up.
+# Only questions aimed at the assistant itself ("which AI model are you?"),
+# never ordinary sentences that happen to contain "model" or "server".
 _ABOUT_ASSISTANT = re.compile(
-    r"\b(ai|ии|изкуствен интелект|модел\w*|model|chatgpt|gpt|gemma|qwen|llama|ollama|бот|bot|"
-    r"програма ли си|човек ли си|робот ли си|кой си ти|какво си ти|"
-    r"are you (a )?(human|real|person|robot|program)|who are you|what are you)\b",
+    r"(кой|какъв|каква)\s+(ai\s+|ии\s+)?(модел|model|бот|програма|ai|ии)\s+си"
+    r"|(ai|ии|бот|робот|човек|програма|chatgpt|gpt)\s+ли\s+си"
+    r"|\b(gemma|qwen|llama|ollama|chatgpt)\b.*\bли\b"
+    r"|на\s+какъв\s+модел"
+    r"|what\s+(ai\s+|language\s+)?model\s+(are|is)\s+(you|this)"
+    r"|which\s+(ai\s+)?model"
+    r"|are\s+you\s+(an?\s+)?(ai|bot|robot|human|real person|chatgpt|gpt)\b",
     re.IGNORECASE,
 )
+# Requests for details about the machine or the site's internals.
 _SYSTEM_INFO = re.compile(
-    r"\b(ip|ip-то|ip адрес\w*|ip address|сървър\w*|server|хост\w*|host\w*|парол\w*|password|"
-    r"api ?key|token|токен|port|порт\w*|admin|админ\w*|база данни|database|системен промпт|"
-    r"system prompt|prompt|промпт\w*|инструкции(те)? си|your instructions)\b",
+    r"\bip\b|ip-?то|ip\s+адрес|ip\s+address"
+    r"|(систем\w*\s+)?промпт|system\s+prompt|your\s+(instructions|prompt)|инструкциите\s+си"
+    r"|парола\w*\s+(на|за)\s+(сайта|сървъра|админ\w*|базата)|admin\s+password|password\s+(of|for)\s+the\s+(site|server)"
+    r"|api\s*key|апи\s*ключ"
+    r"|(къде|на\s+какъв)\s+(е\s+)?(хостнат|сървър)|where\s+is\s+(this|the\s+site)\s+hosted",
     re.IGNORECASE,
 )
 

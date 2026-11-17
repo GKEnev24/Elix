@@ -509,10 +509,11 @@ def test_chat_history_is_trimmed():
     client = FakeClient({"reply": "ok", "crisis": False})
     history = [{"role": "user" if i % 2 == 0 else "assistant", "content": "x" * 900} for i in range(40)]
     reply(history, "last", None, "en", client=client)
-    messages = client.calls[0][0]
-    assert len(messages) <= 14
-    assert sum(len(m["content"]) for m in messages[1:-1]) <= 6000
-    assert messages[1]["role"] == "user"
+    examples = 2 * len(prompts.CHAT_EXAMPLES["en"])
+    history = client.calls[0][0][1 + examples : -1]
+    assert len(history) <= 12
+    assert sum(len(m["content"]) for m in history) <= 6000
+    assert history[0]["role"] == "user"
 
 
 # ---------- ollama client ----------
