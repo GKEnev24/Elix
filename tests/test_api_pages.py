@@ -53,7 +53,7 @@ def test_private_api_answers_401_json(client, app):
 
 SIGNED_IN_PAGES = [
     "/dashboard", "/mood", "/analysis", "/mood-map", "/assistant", "/journal",
-    "/journal/00000000-0000-0000-0000-000000000001", "/stats", "/activities", "/settings",
+    "/stats", "/activities", "/settings",
 ]
 
 
@@ -61,7 +61,9 @@ SIGNED_IN_PAGES = [
 def test_every_page_renders(signed_in, lang):
     client, _ = signed_in
     client.set_cookie("elix_lang", lang)
-    for path in SIGNED_IN_PAGES:
+    entry = client.post("/api/journal", json={"body": "A page test entry"}).get_json()
+    assert client.get("/journal/00000000-0000-0000-0000-000000000001").status_code == 404
+    for path in [*SIGNED_IN_PAGES, f"/journal/{entry['id']}"]:
         res = client.get(path)
         assert res.status_code == 200, path
         assert "<html" in res.get_data(as_text=True).lower()

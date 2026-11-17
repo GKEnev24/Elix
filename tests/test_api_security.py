@@ -58,7 +58,8 @@ def test_user_a_cannot_reach_user_b(signed_in, other_client, app):
 def test_api_answers_are_not_cached(signed_in):
     client, _ = signed_in
     res = client.get("/api/auth/me")
-    assert res.headers["Cache-Control"] == "no-store"
+    assert res.headers["Cache-Control"] == "private, no-store"
+    assert "Cookie" in res.headers["Vary"]
     assert res.headers["X-Content-Type-Options"] == "nosniff"
     assert "frame-ancestors 'none'" in res.headers["Content-Security-Policy"]
 
