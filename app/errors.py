@@ -57,9 +57,24 @@ def register_error_handlers(app: Flask) -> None:
             return error_response("csrf_failed", err.description, 400)
         return err
 
+    def page_error(status: int, fallback):
+        """The error page from templates/error.html, rendered on the server; Werkzeug's page if it is missing."""
+        from flask import render_template
+        from jinja2 import TemplateNotFound
+
+        try:
+            return render_template("error.html", code=status), status
+        except TemplateNotFound:
+            return fallback
+        except Exception:  # the error page itself must never fail
+            app.logger.exception("error page could not be rendered")
+            return fallback
+
     @app.errorhandler(HTTPException)
     def handle_http(err: HTTPException):
         if not _is_api_request():
+            if err.code and err.code >= 400 and err.code not in (401,):
+                return page_error(err.code, err)
             return err
         code = (err.name or "error").lower().replace(" ", "_")
         return error_response(code, _text(code, err.description or err.name), err.code or 500)
@@ -70,4 +85,6 @@ def register_error_handlers(app: Flask) -> None:
         app.logger.exception("unhandled error on %s", request.path)
         if _is_api_request():
             return error_response("server_error", _text("server_error", "Something went wrong."), 500)
-        raise err
+        from werkzeug.exceptions import InternalServerError
+
+        return page_error(500, InternalServerError())
