@@ -51,6 +51,25 @@ def test_private_api_answers_401_json(client, app):
     assert res.get_json()["error"] == "login_required"
 
 
+SIGNED_IN_PAGES = [
+    "/dashboard", "/mood", "/analysis", "/mood-map", "/assistant", "/journal",
+    "/journal/00000000-0000-0000-0000-000000000001", "/stats", "/activities", "/settings",
+]
+
+
+@pytest.mark.parametrize("lang", ["bg", "en"])
+def test_every_page_renders(signed_in, lang):
+    client, _ = signed_in
+    client.set_cookie("elix_lang", lang)
+    for path in SIGNED_IN_PAGES:
+        res = client.get(path)
+        assert res.status_code == 200, path
+        assert "<html" in res.get_data(as_text=True).lower()
+    client.post("/api/auth/logout")
+    for path in ["/", "/register", "/login", "/forgot-password", "/reset-password/some-token"]:
+        assert client.get(path).status_code == 200, path
+
+
 def test_csp_header(client):
     res = client.get("/api/health")
     assert "script-src 'self'" in res.headers["Content-Security-Policy"]
