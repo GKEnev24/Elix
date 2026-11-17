@@ -101,10 +101,21 @@ class Recommendations(BaseModel):
     source: Source
 
 
+class ChatLog(BaseModel):
+    """What the chat logged from the student's story, for charts and the journal."""
+
+    event: str = ""
+    people: list[str] = []
+    emotions: list[EmotionScore] = []
+    triggers: list[str] = []
+    energy: int | None = Field(default=None, ge=1, le=5)
+
+
 class ChatReply(BaseModel):
     text: str
     crisis: bool = False
     source: Source
+    log: ChatLog | None = None  # set when this reply logged something
 
 
 # ---------- inputs ----------
@@ -206,6 +217,15 @@ class RawRecommendations(BaseModel):
     items: list[RawSuggestion]
 
 
+class RawChatLog(BaseModel):
+    event: str = ""
+    people: list[str] = []
+    emotions: list[RawEmotion] = []
+    triggers: list[str] = []
+    energy: float | None = None
+
+
 class RawChat(BaseModel):
     reply: str = Field(min_length=1)
     crisis: bool = False
+    log: RawChatLog | None = None

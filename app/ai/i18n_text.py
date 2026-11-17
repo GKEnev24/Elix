@@ -105,8 +105,9 @@ _TEXT = {
         ),
         "chat_rephrase": "Разкажи ми малко повече – какво ти е наум в момента?",
         "no_diagnosis": (
-            "Не мога да кажа дали имаш някакво състояние – това може да прецени само специалист, "
-            "например училищният психолог или лекар. Мога обаче да ти помогна да погледнеш какво показва дневникът ти."
+            "Аз съм инструмент за проследяване на настроението и не мога да кажа дали имаш някакво състояние – "
+            "това може да прецени само специалист, например училищният психолог или лекар. "
+            "Мога обаче да ти покажа какво е записано в дневника ти."
         ),
         "no_entries_week": "Тази седмица още няма записи. Напиши няколко реда, за да видиш обобщение.",
         "no_entries_month": "Този месец още няма записи. Напиши няколко реда, за да видиш обобщение.",
@@ -158,8 +159,8 @@ _TEXT = {
         ),
         "chat_rephrase": "Tell me a bit more – what's on your mind right now?",
         "no_diagnosis": (
-            "I can't tell whether you have a condition – only a specialist, like the school "
-            "counsellor or a doctor, can do that. What I can do is help you look at what your diary shows."
+            "I'm a mood-tracking tool, so I can't tell whether you have a condition – only a specialist, "
+            "like the school counsellor or a doctor, can do that. What I can do is show you what your diary has logged."
         ),
         "no_entries_week": "There are no entries this week yet. Write a few lines to see a summary.",
         "no_entries_month": "There are no entries this month yet. Write a few lines to see a summary.",

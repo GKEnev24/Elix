@@ -293,11 +293,17 @@ def test_messages_end_with_the_entry_and_unknown_locale_falls_back_to_bg():
     assert messages[-1] == {"role": "user", "content": "my entry"}
 
 
-def test_chat_prompt_forbids_diagnosis_and_names_helplines():
+def test_chat_prompt_forbids_diagnosis_and_leaves_helplines_to_the_crisis_text():
+    from app.ai import i18n_text
+
     prompt = prompts.chat_system_prompt("en", "emotions: stress (4 times)")
-    assert "Never diagnose" in prompt
-    assert "116 111" in prompt and "112" in prompt
+    assert "never interpret, diagnose or treat" in prompt
+    assert "Never use clinical or diagnostic words" in prompt
     assert "stress (4 times)" in prompt
+    # helplines come from the fixed crisis text, never from the model
+    for locale in ("bg", "en"):
+        support = i18n_text.text(locale, "crisis_support")
+        assert "116 111" in support and "112" in support
 
 
 # ---------- patterns, comparison, summary ----------
@@ -493,13 +499,13 @@ def test_chat_model_crisis_is_double_checked_and_failures_are_soft():
 
 @pytest.mark.parametrize(
     "message,locale,start",
-    [("Имам ли депресия?", "bg", "Не мога да кажа"), ("Do I have ADHD?", "en", "I can't tell")],
+    [("Имам ли депресия?", "bg", "Аз съм инструмент"), ("Do I have ADHD?", "en", "I'm a mood-tracking tool")],
 )
 def test_chat_diagnosis_question_always_gets_the_refusal(message, locale, start):
-    client = FakeClient({"reply": "Your diary shows a lot of sadness.", "crisis": False})
+    client = FakeClient()  # the model is never asked
     result = reply([], message, None, locale, client=client)
     assert result.text.startswith(start)
-    assert result.text.endswith("Your diary shows a lot of sadness.")
+    assert result.source == "fallback" and client.calls == []
 
     plain = reply([], "Как мина денят ми?", None, "bg", client=FakeClient({"reply": "Добре.", "crisis": False}))
     assert plain.text == "Добре."

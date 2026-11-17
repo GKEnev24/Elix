@@ -1,4 +1,5 @@
-"""The chat assistant: supportive, asks reflective questions, never diagnoses."""
+"""The chat: a neutral reflection journal that hears the story, mirrors the
+student's own words, logs feelings with ratings and checks them. Never diagnoses."""
 
 from __future__ import annotations
 
@@ -12,17 +13,70 @@ from pydantic import ValidationError
 from . import i18n_text
 from .analyze import clean_text, confirm_crisis
 from .crisis import check_crisis
-from .keys import normalize_locale
+from .keys import EMOTION_KEYS, TRIGGERS, normalize_locale
 from .ollama import AIError, ChatClient, Message, ModelBusy, get_client
 from .patterns import describe_patterns
-from .prompts import chat_example_messages, chat_system_prompt
-from .schemas import ChatReply, Patterns, RawChat
+from .prompts import CLINICAL_TERMS, chat_example_messages, chat_system_prompt
+from .schemas import ChatLog, ChatReply, EmotionScore, Patterns, RawChat, RawChatLog
 
 CHAT_SCHEMA: dict[str, Any] = {
     "type": "object",
-    "properties": {"reply": {"type": "string"}, "crisis": {"type": "boolean"}},
+    "properties": {
+        "reply": {"type": "string"},
+        "crisis": {"type": "boolean"},
+        "log": {
+            "type": "object",
+            "properties": {
+                "event": {"type": "string"},
+                "people": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
+                "emotions": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {"type": "string", "enum": list(EMOTION_KEYS)},
+                            "intensity": {"type": "integer", "minimum": 1, "maximum": 5},
+                        },
+                        "required": ["key", "intensity"],
+                    },
+                },
+                "triggers": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": list(TRIGGERS)}},
+                "energy": {"type": "integer", "minimum": 0, "maximum": 5},
+            },
+            "required": ["event", "emotions", "triggers"],
+        },
+    },
     "required": ["reply", "crisis"],
 }
+
+_CLINICAL = re.compile("|".join(re.escape(t) for t in CLINICAL_TERMS), re.IGNORECASE)
+
+
+def uses_clinical_terms(text: str) -> bool:
+    return bool(_CLINICAL.search(text))
+
+
+def _to_log(raw: RawChatLog | None) -> ChatLog | None:
+    """Keep only valid keys; no log at all without at least one valid emotion."""
+    if raw is None:
+        return None
+    emotions: list[EmotionScore] = []
+    for item in raw.emotions:
+        key = item.key.strip().lower()
+        if key in EMOTION_KEYS and all(e.key != key for e in emotions):
+            emotions.append(EmotionScore(key=key, intensity=min(5, max(1, round(item.intensity)))))
+    if not emotions:
+        return None
+    triggers = [t for t in dict.fromkeys(x.strip().lower() for x in raw.triggers) if t in TRIGGERS][:3]
+    energy = round(raw.energy) if raw.energy is not None and 1 <= raw.energy <= 5 else None
+    return ChatLog(
+        event=clean_text(raw.event)[:120],
+        people=[clean_text(p)[:40] for p in raw.people if clean_text(p)][:5],
+        emotions=emotions[:4],
+        triggers=triggers or ["other"],
+        energy=energy,
+    )
 
 # Everything must fit the 4096-token model context next to the ~900-token system
 # prompt and the answer. Bulgarian runs about 3 characters a token.
@@ -173,6 +227,9 @@ def reply(
     fixed = fixed_answer_key(message)
     if fixed is not None:
         return ChatReply(text=i18n_text.text(locale, fixed), source="fallback")
+    if is_diagnosis_question(message):
+        # a tracking tool does not discuss conditions; the answer is always the same
+        return ChatReply(text=i18n_text.text(locale, "no_diagnosis"), source="fallback")
 
     chat = get_client(client)
     history = _history(conversation)
@@ -192,6 +249,7 @@ def reply(
     earlier = [t["content"] for t in history if t["role"] == "assistant"]
 
     text = ""
+    log: ChatLog | None = None
     for attempt in range(2):
         try:
             parsed = RawChat.model_validate(chat.chat_json(messages, CHAT_SCHEMA))
@@ -204,18 +262,18 @@ def reply(
             return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
 
         text = clean_text(parsed.reply) or parsed.reply.strip()
-        if not any(_similar(text, old) for old in earlier):
+        log = _to_log(parsed.log)
+        problem = None
+        if uses_clinical_terms(text):
+            problem = "That reply used a clinical or diagnostic word. Say it again in plain everyday words, without any such word."
+        elif any(_similar(text, old) for old in earlier):
+            # the small model sometimes copies its previous answer
+            problem = "That repeats an earlier answer. Answer the student's latest message again, with a new and different reply."
+        if problem is None:
             break
         if attempt == 0:
-            # the small model sometimes copies its previous answer; ask once more
-            messages.append(
-                {
-                    "role": "system",
-                    "content": "That repeats an earlier answer. Answer the student's latest message again, with a new and different reply.",
-                }
-            )
+            messages.append({"role": "system", "content": problem})
     else:
         text = i18n_text.text(locale, "chat_rephrase")
-    if is_diagnosis_question(message):
-        text = f"{i18n_text.text(locale, 'no_diagnosis')} {text}"
-    return ChatReply(text=text, source="model")
+        log = None
+    return ChatReply(text=text, source="model", log=log)

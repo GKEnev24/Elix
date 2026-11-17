@@ -53,6 +53,65 @@ def test_ordinary_messages_go_to_the_model(message):
     assert fixed_answer_key(message) is None
 
 
+def test_chat_returns_a_clean_log_with_ratings():
+    answer = {
+        "reply": "Записах: самота 4/5, яд 2/5; повод – приятели; енергия 2/5. Отговарят ли числата?",
+        "crisis": False,
+        "log": {
+            "event": "излезли без мен",
+            "people": ["приятелите"],
+            "emotions": [
+                {"key": "loneliness", "intensity": 4},
+                {"key": "boredom", "intensity": 3},
+                {"key": "anger", "intensity": 2},
+            ],
+            "triggers": ["friends", "weather"],
+            "energy": 2,
+        },
+    }
+    result = reply([], "енергия 2, чувствах се невидим", None, "bg", client=FakeClient(answer))
+    assert result.log is not None
+    assert [(e.key, e.intensity) for e in result.log.emotions] == [("loneliness", 4), ("anger", 2)]
+    assert result.log.triggers == ["friends"]
+    assert result.log.energy == 2
+    assert result.log.people == ["приятелите"]
+
+
+def test_chat_without_a_valid_emotion_has_no_log():
+    answer = {"reply": "Какво се случи?", "crisis": False, "log": {"event": "x", "emotions": [], "triggers": [], "energy": 0}}
+    assert reply([], "здрасти", None, "bg", client=FakeClient(answer)).log is None
+    assert reply([], "здрасти", None, "bg", client=FakeClient({"reply": "Здрасти!", "crisis": False})).log is None
+
+
+def test_clinical_words_are_rewritten():
+    client = FakeClient(
+        {"reply": "Това звучи като симптом на депресия.", "crisis": False},
+        {"reply": "Записах тъга 4/5. Отговаря ли?", "crisis": False},
+    )
+    result = reply([], "тъжно ми е от седмица", None, "bg", client=client)
+    assert result.text == "Записах тъга 4/5. Отговаря ли?"
+    assert "clinical" in client.calls[1][0][-1]["content"]
+
+
+def test_clinical_words_twice_fall_back_to_a_plain_question():
+    bad = {"reply": "Може да е тревожно разстройство.", "crisis": False}
+    result = reply([], "все ме е страх", None, "bg", client=FakeClient(bad, bad))
+    assert result.text == "Разкажи ми малко повече – какво ти е наум в момента?"
+
+
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_chat_prompt_is_a_neutral_tracker(locale):
+    from app.ai.prompts import CHAT_EXAMPLES, chat_system_prompt
+
+    prompt = chat_system_prompt(locale)
+    assert "not a therapist" in prompt and "does that match" in prompt
+    assert "childhood" in prompt  # told not to ask about it
+    for _, answer, _ in CHAT_EXAMPLES[locale]:
+        from app.ai.chat import uses_clinical_terms
+
+        assert not uses_clinical_terms(answer)
+
+
 def test_a_repeated_answer_is_asked_again():
     earlier = "Разбирам, че днес не се чувстваш особено добре. Какво те накара да провериш?"
     history = [{"role": "user", "content": "здрасти"}, {"role": "assistant", "content": earlier}]
