@@ -45,6 +45,38 @@ def test_templates_use_only_catalogue_keys():
         assert set(texts) == set(SUGGESTION_TYPES)
 
 
+def test_checkin_emotions_fit_the_day():
+    from app.models.catalog import EMOTIONS as VALENCE
+    from app.seed import CHECKIN_EMOTIONS
+
+    for kind, options in CHECKIN_EMOTIONS.items():
+        for option in options:
+            assert 1 <= len(option) <= 3 and all(k in VALENCE for k, _ in option)
+            total = sum(VALENCE[k] * i for k, i in option) / sum(i for _, i in option)
+            if kind in ("school", "sleep"):
+                assert total < 0, (kind, option)
+            if kind == "good":
+                assert total > 0, (kind, option)
+
+
+def test_every_checkin_has_emotions(session, demo):
+    from app.repositories import moods
+
+    checkins = moods.list_moods(session, demo.id, limit=1000)
+    assert len(checkins) >= 25
+    assert all(1 <= len(c.emotions) <= 3 for c in checkins)
+    # low check-ins carry unpleasant emotions, high ones pleasant
+    for c in checkins:
+        valence = sum(EMOTIONS[e.emotion.key] for e in c.emotions)
+        if c.mood <= 2:
+            assert valence < 0, (c.mood, [e.emotion.key for e in c.emotions])
+        if c.mood >= 4:
+            assert valence > 0, (c.mood, [e.emotion.key for e in c.emotions])
+    # the emotion filter finds them, midweek stress shows up
+    assert moods.list_moods(session, demo.id, emotion="stress", limit=1000)
+    assert moods.list_moods(session, demo.id, emotion="joy", limit=1000)
+
+
 def test_seed_is_idempotent_and_can_reset(session):
     assert run_seed(session) == {"emotions_added": len(EMOTIONS), "demo_created": True}
     first = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
