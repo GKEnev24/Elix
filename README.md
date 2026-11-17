@@ -78,6 +78,19 @@ flask run
 - За HTTPS при разработка стартирай с `flask run --cert=adhoc`.
 - Ollama трябва да работи на `http://localhost:11434`. Името на модела се задава в `.env` чрез `OLLAMA_MODEL` и трябва да съвпада с име от `ollama list`.
 
+### PostgreSQL на Windows без инсталация
+
+Ако PostgreSQL е разархивиран в папка (portable версия), а не инсталиран като услуга:
+
+```bash
+cd <папката на PostgreSQL>\bin
+initdb -D <папка за данните> -U postgres -E UTF8 -A scram-sha-256 -W
+pg_ctl -D <папка за данните> -l postgres.log start
+createdb -U postgres elix
+```
+
+`initdb` се пуска само веднъж. След рестарт на компютъра стига `pg_ctl ... start`, а за спиране `pg_ctl -D <папка за данните> stop`.
+
 ### Настройки (`.env`)
 
 | Променлива | Значение |
@@ -87,7 +100,8 @@ flask run
 | `OLLAMA_URL` | Адрес на Ollama |
 | `OLLAMA_MODEL` | Име на модела в Ollama |
 | `APP_ENV` | `production` включва защитените бисквитки (нужен е HTTPS) |
-| `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | По желание. Без тях връзката за нова парола се изписва в конзолата на сървъра |
+| `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | По желание, SMTP за писмата с нова парола. Без `MAIL_SERVER` връзката се изписва в конзолата на сървъра |
+| `SCHEDULER_ENABLED` | `1` пуска напомнянията и без отворен браузър |
 
 ### Команди
 
@@ -220,6 +234,19 @@ Then open http://localhost:5000.
 - For HTTPS in development start with `flask run --cert=adhoc`.
 - Ollama must be running on `http://localhost:11434`. The model name is set in `.env` with `OLLAMA_MODEL` and must match a name from `ollama list`.
 
+### PostgreSQL on Windows without an installer
+
+If PostgreSQL is unpacked into a folder (portable version) instead of installed as a service:
+
+```bash
+cd <PostgreSQL folder>\bin
+initdb -D <data folder> -U postgres -E UTF8 -A scram-sha-256 -W
+pg_ctl -D <data folder> -l postgres.log start
+createdb -U postgres elix
+```
+
+`initdb` runs only once. After a restart of the computer `pg_ctl ... start` is enough; to stop it use `pg_ctl -D <data folder> stop`.
+
 ### Configuration (`.env`)
 
 | Variable | Meaning |
@@ -229,7 +256,8 @@ Then open http://localhost:5000.
 | `OLLAMA_URL` | Ollama address |
 | `OLLAMA_MODEL` | Model name in Ollama |
 | `APP_ENV` | `production` turns on secure cookies (needs HTTPS) |
-| `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Optional. Without them the password reset link is printed to the server console |
+| `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Optional SMTP for password reset mail. Without `MAIL_SERVER` the link is printed to the server console |
+| `SCHEDULER_ENABLED` | `1` sends reminders also when no browser is open |
 
 ### Scripts
 
