@@ -27,7 +27,7 @@ CHAT_SCHEMA: dict[str, Any] = {
 # Everything must fit the 4096-token model context next to the ~900-token system
 # prompt and the answer. Bulgarian runs about 3 characters a token.
 MAX_HISTORY_MESSAGES = 12
-MAX_HISTORY_CHARS = 3000  # measured: the largest chat prompt is about 2900 tokens
+MAX_HISTORY_CHARS = 2500  # measured: with 3000 the largest chat prompt was 3111 tokens
 MAX_MESSAGE_CHARS = 1000
 MAX_CONTEXT_CHARS = 1200
 

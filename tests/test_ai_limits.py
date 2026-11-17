@@ -146,11 +146,12 @@ def test_whole_prompt_stays_inside_the_model_context():
 
     budget_chars = (ollama.CONTEXT_TOKENS - ollama.MAX_ANSWER_TOKENS) * 3
     assert analysis_chars < budget_chars * 1.2  # examples are mostly Latin JSON, denser than 3 chars/token
-    # the chat examples are short mixed-language JSON; measured on the real model,
-    # the largest chat prompt is about 2900 tokens, well under the 3196 available
-    assert chat_chars < budget_chars * 1.15
+    # The chat prompt is mostly English instructions, denser than 3 chars/token.
+    # Measured on the real model: 3111 tokens with 3000 history chars, so the
+    # history cap is now 2500 to stay under the 3196 tokens available.
+    assert chat_chars < budget_chars * 1.25
     # the context block is cut in chat.py before it reaches the system prompt
-    assert len(chat_system_prompt("bg", "")) < 5000
+    assert len(chat_system_prompt("bg", "")) < 6000
 
 
 # ---------- nothing private in errors ----------
