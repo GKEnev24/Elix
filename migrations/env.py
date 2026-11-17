@@ -1,6 +1,8 @@
 import logging
+import os
 from logging.config import fileConfig
 
+import sqlalchemy as sa
 from flask import current_app
 
 from alembic import context
@@ -15,7 +17,15 @@ fileConfig(config.config_file_name)
 logger = logging.getLogger('alembic.env')
 
 
+# The app connects as a role that may only read and write rows. Changing
+# tables needs more, so migrations use MIGRATION_DATABASE_URL (the owner)
+# when it is set, and the app's own DATABASE_URL otherwise.
+MIGRATION_URL = os.environ.get("MIGRATION_DATABASE_URL", "").strip()
+
+
 def get_engine():
+    if MIGRATION_URL:
+        return sa.create_engine(MIGRATION_URL, poolclass=sa.pool.NullPool)
     try:
         # this works with Flask-SQLAlchemy<3 and Alchemical
         return current_app.extensions['migrate'].db.get_engine()
