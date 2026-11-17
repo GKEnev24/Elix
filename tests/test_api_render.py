@@ -40,16 +40,17 @@ def page_data(res) -> dict:
     return json.loads(match.group(1))
 
 
+# the contract agreed with Frontend: each value is the matching API answer
 PAGES = {
-    "/dashboard": {"dashboard", "recommendations", "summary"},
-    "/mood": {"moods", "calendar", "emotions"},
-    "/journal": {"journal", "filters", "emotions", "privacy"},
-    "/analysis": {"privacy", "journal", "summary"},
-    "/stats": {"period", "overview", "distribution", "trend", "compare_weeks", "correlations"},
-    "/mood-map": {"period", "moodmap"},
-    "/activities": {"factors", "correlations", "goals", "recommendations"},
-    "/settings": {"profile", "privacy", "notification_settings", "notifications"},
-    "/assistant": {"conversations", "privacy"},
+    "/dashboard": {"dashboard"},
+    "/mood": {"emotions", "moods", "calendar"},
+    "/journal": {"emotions", "privacy", "journal"},
+    "/analysis": {"privacy"},
+    "/stats": {"emotions", "overview", "distribution", "trend", "compare_weeks", "correlations"},
+    "/mood-map": {"emotions", "moodmap"},
+    "/activities": {"factors", "goals", "recommendations", "correlations"},
+    "/settings": {"user", "privacy", "notification_settings", "notifications"},
+    "/assistant": {"privacy", "conversations"},
 }
 
 
@@ -73,12 +74,23 @@ def test_pages_carry_the_same_data_as_the_api(demo, lang):
     assert data["dashboard"]["motivation"] == api["motivation"]
 
     stats = page_data(client.get("/stats?period=month"))
-    assert stats["period"] == "month"
     assert stats["overview"] == client.get("/api/stats/overview?period=month").get_json()
+    assert stats["trend"] == client.get("/api/stats/trend?period=month").get_json()
+    assert stats["correlations"] == client.get("/api/stats/correlations?period=month").get_json()
     assert stats["overview"]["top_triggers"][0]["key"] == "school"
 
-    moodmap = page_data(client.get("/mood-map?period=month"))["moodmap"]
+    moodmap = page_data(client.get("/mood-map"))["moodmap"]  # a month by default
     assert moodmap["wheel"] and moodmap == client.get("/api/moodmap?period=month").get_json()
+    assert page_data(client.get("/mood-map?period=week"))["moodmap"]["period"] == "week"
+
+    me = client.get("/api/auth/me").get_json()["user"]
+    assert page_data(client.get("/settings"))["user"] == me
+
+    # saved suggestions only with AI consent
+    client.patch("/api/privacy", json={"ai_consent": False})
+    assert page_data(client.get("/activities"))["recommendations"] is None
+    client.patch("/api/privacy", json={"ai_consent": True})
+    assert page_data(client.get("/activities"))["recommendations"] is not None
 
 
 def test_dashboard_html_is_filled_in(demo):
@@ -92,12 +104,19 @@ def test_dashboard_html_is_filled_in(demo):
 
 def test_journal_page_takes_filters_from_the_address(demo):
     _, client = demo
-    all_items = page_data(client.get("/journal"))["journal"]["items"]
-    data = page_data(client.get("/journal?q=контролно&from=2020-01-01&bogus=1"))
-    assert data["filters"] == {"q": "контролно", "from": "2020-01-01"}
-    assert 0 < len(data["journal"]["items"]) < len(all_items)
-    # broken filters are dropped instead of failing the page
-    assert page_data(client.get("/journal?from=not-a-date"))["filters"] == {}
+    first = page_data(client.get("/journal"))["journal"]
+    found = page_data(client.get("/journal?q=контролно&from=2020-01-01&bogus=1"))["journal"]
+    assert found == client.get("/api/journal?q=контролно&from=2020-01-01&limit=20").get_json()
+    assert 0 < len(found["items"]) < len(first["items"])
+    # the next page through the cursor, like the API
+    later = page_data(client.get(f"/journal?cursor={first['next_cursor']}"))["journal"]
+    assert later["items"][0]["id"] not in {i["id"] for i in first["items"]}
+    # broken filters or cursors are dropped instead of failing the page
+    assert page_data(client.get("/journal?from=not-a-date"))["journal"] == first
+    assert page_data(client.get("/journal?cursor=00000000-0000-0000-0000-000000000000"))["journal"] == first
+
+    moods = page_data(client.get("/mood?emotion=stress"))["moods"]
+    assert moods == client.get("/api/moods?emotion=stress&limit=20").get_json()
 
 
 def test_journal_entry_page(demo):
