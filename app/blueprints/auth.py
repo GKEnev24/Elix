@@ -52,8 +52,11 @@ def register():
 @limiter.limit("5 per minute; 30 per hour")
 def login():
     data = body(LoginIn)
-    if accounts.is_locked(data.email):
-        raise api_error("rate_limited", 429)
+    wait = accounts.lock_seconds(data.email)
+    if wait:
+        err = api_error("account_locked", 429)
+        err.retry_after = wait
+        raise err
     user = accounts.authenticate(data.email, data.password)
     if user is None or not accounts.demo_allowed(user):
         accounts.record_failure(data.email)

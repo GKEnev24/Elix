@@ -108,9 +108,19 @@ def _recent(email: str, now: float) -> list[float]:
 
 
 def is_locked(email: str) -> bool:
+    return lock_seconds(email) > 0
+
+
+def lock_seconds(email: str) -> int:
+    """Seconds until this email may try again; 0 when it is not locked."""
     key, now = normalize_email(email), time.monotonic()
+    limit = current_app.config.get("LOGIN_MAX_FAILURES", 5)
     with _failures_lock:
-        return len(_recent(key, now)) >= current_app.config.get("LOGIN_MAX_FAILURES", 5)
+        times = _recent(key, now)
+        if len(times) < limit:
+            return 0
+        # unlocked once the oldest failure that still counts leaves the window
+        return max(1, int(times[-limit] + _window() - now) + 1)
 
 
 def record_failure(email: str) -> None:

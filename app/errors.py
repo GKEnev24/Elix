@@ -12,6 +12,7 @@ class ApiError(Exception):
         self.message = message or code
         self.status = status
         self.fields: dict[str, str] | None = None
+        self.retry_after: int | None = None  # seconds, for 429 answers
 
 
 def error_response(code: str, message: str, status: int, fields: dict | None = None):
@@ -36,7 +37,13 @@ def _is_api_request() -> bool:
 def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def handle_api_error(err: ApiError):
-        return error_response(err.code, err.message, err.status, err.fields)
+        response, status = error_response(err.code, err.message, err.status, err.fields)
+        if err.retry_after:
+            payload = response.get_json()
+            payload["retry_after"] = err.retry_after
+            response = jsonify(payload)
+            response.headers["Retry-After"] = str(err.retry_after)
+        return response, status
 
     @app.errorhandler(429)
     def handle_rate_limit(err):

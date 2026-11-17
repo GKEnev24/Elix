@@ -142,7 +142,9 @@ def test_failed_logins_lock_the_email(client, api_db):
         assert client.post("/api/auth/login", json={"email": "ana@example.test", "password": "wrong-pass"}).status_code == 401
     # locked now, even with the right password, and an unknown email behaves the same
     locked = client.post("/api/auth/login", json={"email": "ana@example.test", "password": PASSWORD})
-    assert locked.status_code == 429 and locked.get_json()["error"] == "rate_limited"
+    assert locked.status_code == 429 and locked.get_json()["error"] == "account_locked"
+    assert 0 < locked.get_json()["retry_after"] <= 15 * 60
+    assert locked.headers["Retry-After"] == str(locked.get_json()["retry_after"])
     for _ in range(5):
         client.post("/api/auth/login", json={"email": "nobody@example.test", "password": "wrong-pass"})
     assert client.post("/api/auth/login", json={"email": "nobody@example.test", "password": "x" * 9}).status_code == 429
