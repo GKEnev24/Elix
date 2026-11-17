@@ -1,5 +1,6 @@
 """All database models. Import them from here: `from app.models import User`."""
 
+from .ai_cache import AiCache
 from .chat import ChatMessage, Conversation, Notification
 from .emotion import Emotion
 from .factors import FACTOR_COLUMNS, DailyFactors
@@ -15,6 +16,7 @@ from .mood import MoodEntry, MoodEntryEmotion
 from .user import NotificationSettings, PasswordResetToken, PrivacySettings, User
 
 __all__ = [
+    "AiCache",
     "ChatMessage",
     "Conversation",
     "DailyFactors",
