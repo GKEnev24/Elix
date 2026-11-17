@@ -13,6 +13,7 @@ from app.repositories import (
     NotFound,
     UnknownEmotion,
     account,
+    ai_cache,
     chat,
     emotions,
     factors,
@@ -24,7 +25,9 @@ from app.repositories import (
     users,
 )
 
-MODULES = (account, chat, emotions, factors, goals, journal, moods, notifications, stats, users)
+MODULES = (account, ai_cache, chat, emotions, factors, goals, journal, moods, notifications,
+           stats, users)
+HASH = "a" * 64
 TZ = "Europe/Sofia"
 DAY = date(2026, 3, 4)
 FAR = (datetime(2000, 1, 1, tzinfo=UTC), datetime(2100, 1, 1, tzinfo=UTC))
@@ -81,6 +84,8 @@ def fill(session, user) -> dict:
     notifications.get_notification_settings(session, user.id)
     session.add(PasswordResetToken(user_id=user.id, token_hash=f"{user.id.hex}",
                                    expires_at=at + timedelta(hours=1)))
+    ai_cache.put_ai_cache(session, user.id, "summary_week", "en", HASH,
+                          {"text": "A calmer week."}, "model")
     session.commit()
     return {"emotion": own.id, "mood": mood.id, "entry": entry.id, "goal": goal.id,
             "tip": tip.id, "conversation": conversation.id, "note": note.id}
@@ -128,6 +133,10 @@ EMPTY_READS = {
                       if k not in ("profile", "privacy", "notification_settings")},
         lambda r: all(v == [] for v in r.values())),
     "chat.list_conversations": (lambda s, b: chat.list_conversations(s, b), lambda r: r == []),
+    "chat.conversation_summaries": (lambda s, b: chat.conversation_summaries(s, b),
+                                    lambda r: r == []),
+    "ai_cache.get_ai_cache": (lambda s, b: ai_cache.get_ai_cache(s, b, "summary_week", "en"),
+                              lambda r: r is None),
     "emotions.custom_valences": (lambda s, b: emotions.custom_valences(s, b), lambda r: r == {}),
     "emotions.list_emotions": (lambda s, b: emotions.list_emotions(s, b),
                                lambda r: all(e.is_builtin for e in r)),
@@ -210,6 +219,9 @@ OWN_WRITES = {
     "users.add_reset_token": lambda s, b: users.add_reset_token(
         s, b, "boris-token", datetime.now(UTC) + timedelta(hours=1)),
     "users.use_reset_tokens": lambda s, b: users.use_reset_tokens(s, b),
+    "ai_cache.put_ai_cache": lambda s, b: ai_cache.put_ai_cache(
+        s, b, "summary_week", "en", "b" * 64, {"text": "boris"}, "model"),
+    "ai_cache.delete_ai_cache": lambda s, b: ai_cache.delete_ai_cache(s, b),
     "account.delete_user": lambda s, b: account.delete_user(s, b),  # last: removes boris
 }
 
@@ -218,7 +230,7 @@ OWN_WRITES = {
 NOT_USER_SCOPED = {"emotions.ensure_builtin_emotions", "emotions.emotions_by_key",
                    "factors.factors_dict", "factors.delete_factors",
                    "users.get_by_email", "users.find_reset_token",
-                   "notifications.users_for_reminders"}
+                   "notifications.users_for_reminders", "ai_cache.is_fresh"}
 
 
 def test_every_public_function_is_in_this_file():
@@ -334,6 +346,70 @@ def test_users_for_reminders(session):
     assert dict((u.display_name, s) for u, s in result)["on"].enabled is True
 
 
+# ------------------------------------------------------------- AI cache and conversations
+
+
+def test_ai_cache_upsert_freshness_and_consent(session):
+    ana = new_user(session, "ana")
+    ai_cache.put_ai_cache(session, ana.id, "summary_week", "bg", HASH, {"text": "v1"}, "model")
+    first = ai_cache.get_ai_cache(session, ana.id, "summary_week", "bg")
+    first_id = first.id
+    # same kind and locale: replaced in place, not added
+    ai_cache.put_ai_cache(session, ana.id, "summary_week", "bg", "c" * 64, {"text": "v2"},
+                          "model")
+    ai_cache.put_ai_cache(session, ana.id, "summary_week", "en", HASH, {"text": "en"}, "model")
+    ai_cache.put_ai_cache(session, ana.id, "recommendations", "bg", HASH, {"items": []},
+                          "fallback", expires_at=datetime.now(UTC) + timedelta(minutes=10))
+    session.commit()
+    row = ai_cache.get_ai_cache(session, ana.id, "summary_week", "bg")
+    assert row.id == first_id and row.result == {"text": "v2"}
+    assert ai_cache.get_ai_cache(session, ana.id, "summary_month", "bg") is None
+
+    assert ai_cache.is_fresh(row, "c" * 64) and not ai_cache.is_fresh(row, HASH)
+    assert not ai_cache.is_fresh(None, HASH)
+    fallback = ai_cache.get_ai_cache(session, ana.id, "recommendations", "bg")
+    assert ai_cache.is_fresh(fallback, HASH)
+    assert not ai_cache.is_fresh(fallback, HASH, now=datetime.now(UTC) + timedelta(minutes=11))
+
+    assert ai_cache.delete_ai_cache(session, ana.id, kind="recommendations") == 1
+    notifications.set_ai_consent(session, ana.id, True)
+    session.commit()
+    assert ai_cache.get_ai_cache(session, ana.id, "summary_week", "en") is not None
+    # withdrawing consent forgets everything the model produced
+    notifications.set_ai_consent(session, ana.id, False)
+    session.commit()
+    assert ai_cache.get_ai_cache(session, ana.id, "summary_week", "en") is None
+    assert ai_cache.get_ai_cache(session, ana.id, "summary_week", "bg") is None
+
+
+@pytest.mark.parametrize("bad", [
+    dict(kind="summary_year"), dict(locale="de"), dict(source="guess"), dict(input_hash="short"),
+])
+def test_ai_cache_constraints(session, bad):
+    ana = new_user(session, "ana")
+    args = dict(kind="summary_week", locale="bg", input_hash=HASH, result={}, source="model")
+    args.update(bad)
+    # put flushes, so the check constraint fires right away
+    with pytest.raises(sa.exc.IntegrityError):
+        ai_cache.put_ai_cache(session, ana.id, args["kind"], args["locale"],
+                              args["input_hash"], args["result"], args["source"])
+    session.rollback()
+
+
+def test_conversation_summaries_count_without_loading(session):
+    ana = new_user(session, "ana")
+    empty = chat.create_conversation(session, ana.id, title="empty")
+    busy = chat.create_conversation(session, ana.id)
+    for i in range(4):
+        chat.add_message(session, ana.id, busy.id, role="user", content=f"m{i}")
+    session.commit()
+    session.expire_all()
+    rows = chat.conversation_summaries(session, ana.id)
+    assert {c.id: n for c, n in rows} == {busy.id: 4, empty.id: 0}
+    # messages were not loaded
+    assert all("messages" not in c.__dict__ for c, _ in rows)
+
+
 # ---------------------------------------------------- export and deletion cover every table
 
 # table -> where its rows appear in the export. Reset tokens are secrets, never exported.
@@ -354,6 +430,7 @@ EXPORTED = {
     "conversations": "conversations",
     "chat_messages": "conversations",
     "notifications": "notifications",
+    "ai_cache": "ai_results",
 }
 NOT_EXPORTED = {"password_reset_tokens"}
 
