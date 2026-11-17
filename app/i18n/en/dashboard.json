@@ -1,0 +1,60 @@
+{
+  "title": "Dashboard",
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Hi, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "subtitle": "Here is how your last few days look.",
+  "loadError": "The dashboard could not be loaded.",
+  "motivationTitle": "Thought for today",
+  "checkin": {
+    "title": "How are you today?",
+    "text": "Pick whatever is closest to your mood right now.",
+    "done": "You have already checked in today.",
+    "saved": "Your mood is saved.",
+    "more": "Add emotions and a note",
+    "error": "Your mood could not be saved. Please try again.",
+    "emotions": "What do you feel? Pick up to three.",
+    "save": "Save",
+    "moodGroup": "Mood"
+  },
+  "moodLabel": {
+    "1": "Very bad",
+    "2": "Bad",
+    "3": "So-so",
+    "4": "Good",
+    "5": "Great"
+  },
+  "current": {
+    "title": "Mood right now",
+    "none": "You have not checked in yet.",
+    "at": "Checked in on {when}"
+  },
+  "summary": {
+    "week": "This week",
+    "month": "This month",
+    "average": "Average mood",
+    "entries": "Check-ins",
+    "noData": "No data",
+    "outOf": "{value} of 5"
+  },
+  "trend": {
+    "title": "The last few days",
+    "empty": "The chart appears once you have checked in on a few days.",
+    "alt": "Mood by day: {values}"
+  },
+  "recent": {
+    "title": "Recent entries",
+    "all": "All entries",
+    "emptyTitle": "No entries yet",
+    "emptyText": "Your first journal entry will show up here.",
+    "write": "Write an entry",
+    "untitled": "Untitled"
+  },
+  "assistant": {
+    "title": "Want to talk it through?",
+    "text": "The assistant asks questions that help you sort your thoughts. It is not a psychologist.",
+    "open": "Open the assistant"
+  }
+}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set active = "dashboard" %}
+{% block title %}{{ t("dashboard.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 id="greeting">{{ t("dashboard.title") }}</h1>
+  <p>{{ t("dashboard.subtitle") }}</p>
+</div>
+
+<div id="dashboard-error"></div>
+
+<div class="dash" id="dashboard">
+  <section class="card stack dash-checkin" aria-labelledby="checkin-title">
+    <h2 id="checkin-title">{{ t("dashboard.checkin.title") }}</h2>
+    <div id="checkin"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card card-highlight stack-tight dash-motivation" aria-labelledby="motivation-title">
+    <h2 id="motivation-title">{{ t("dashboard.motivationTitle") }}</h2>
+    <p class="quote" id="motivation"><span class="skeleton" aria-hidden="true"></span></p>
+  </section>
+
+  <section class="card stack dash-current" aria-labelledby="current-title">
+    <h2 id="current-title">{{ t("dashboard.current.title") }}</h2>
+    <div id="current"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card stack dash-summary" aria-labelledby="week-title">
+    <h2 id="week-title">{{ t("dashboard.summary.week") }}</h2>
+    <div id="week"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card stack dash-summary" aria-labelledby="month-title">
+    <h2 id="month-title">{{ t("dashboard.summary.month") }}</h2>
+    <div id="month"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card stack dash-trend" aria-labelledby="trend-title">
+    <h2 id="trend-title">{{ t("dashboard.trend.title") }}</h2>
+    <div id="trend"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card stack dash-recent" aria-labelledby="recent-title">
+    <div class="row row-between">
+      <h2 id="recent-title">{{ t("dashboard.recent.title") }}</h2>
+      <a href="/journal">{{ t("dashboard.recent.all") }}</a>
+    </div>
+    <div id="recent"><div class="skeleton skeleton-card" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="card card-reflection feature dash-assistant" aria-labelledby="assistant-title">
+    <span class="feature-icon">{{ icon("assistant") }}</span>
+    <div class="stack">
+      <h2 id="assistant-title">{{ t("dashboard.assistant.title") }}</h2>
+      <p class="muted">{{ t("dashboard.assistant.text") }}</p>
+      <div><a class="btn btn-secondary btn-small" href="/assistant">{{ t("dashboard.assistant.open") }}</a></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>{% endblock %}
