@@ -59,6 +59,11 @@ def create_app(config_object: type | object = Config) -> Flask:
 
     register_error_handlers(app)
 
+    # reminders in the background, only with SCHEDULER_ENABLED=1
+    from .services.reminders import start_scheduler
+
+    start_scheduler(app)
+
     @app.get("/api/health")
     def health():
         return jsonify({"status": "ok"})
