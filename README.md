@@ -48,7 +48,7 @@ Elix е уеб приложение за емоционална осъзнато
 | База данни | PostgreSQL със SQLAlchemy 2 и Flask-Migrate |
 | Вход и защита | Flask-Login, Flask-WTF (CSRF), Flask-Limiter |
 | Валидация | pydantic |
-| Изкуствен интелект | Qwen, стартиран локално с Ollama |
+| Изкуствен интелект | Gemma 3 4B, стартиран локално с Ollama |
 | PDF отчети | reportlab |
 | Тестове | pytest |
 
@@ -56,7 +56,7 @@ Elix е уеб приложение за емоционална осъзнато
 
 ### Стартиране
 
-Нужни са [Python](https://www.python.org) 3.12 или по-нова версия, [PostgreSQL](https://www.postgresql.org) с празна база данни `elix` и [Ollama](https://ollama.com) с изтеглен модел Qwen.
+Нужни са [Python](https://www.python.org) 3.12 или по-нова версия, [PostgreSQL](https://www.postgresql.org) с празна база данни `elix` и [Ollama](https://ollama.com) с изтеглен модел Gemma 3 4B (`ollama pull gemma3:4b`).
 
 ```bash
 git clone <адрес на хранилището>
@@ -163,7 +163,7 @@ Many students feel stressed or tense but cannot say exactly why. They do not tra
 | Database | PostgreSQL with SQLAlchemy 2 and Flask-Migrate |
 | Sign-in and protection | Flask-Login, Flask-WTF (CSRF), Flask-Limiter |
 | Validation | pydantic |
-| AI | Qwen, running locally in Ollama |
+| AI | Gemma 3 4B, running locally in Ollama |
 | PDF reports | reportlab |
 | Tests | pytest |
 
@@ -171,7 +171,7 @@ The analysis runs entirely on your computer. Entries are not sent to outside ser
 
 ### Getting started
 
-You need [Python](https://www.python.org) 3.12 or newer, [PostgreSQL](https://www.postgresql.org) with an empty database named `elix`, and [Ollama](https://ollama.com) with a Qwen model pulled.
+You need [Python](https://www.python.org) 3.12 or newer, [PostgreSQL](https://www.postgresql.org) with an empty database named `elix`, and [Ollama](https://ollama.com) with the Gemma 3 4B model pulled (`ollama pull gemma3:4b`).
 
 ```bash
 git clone <repository url>

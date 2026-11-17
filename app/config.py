@@ -23,7 +23,7 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 
     OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-    OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen-local:latest")
+    OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "gemma3:4b")
 
     # set APP_ENV=production behind HTTPS
     PRODUCTION = os.environ.get("APP_ENV", "development") == "production"
