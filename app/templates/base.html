@@ -75,7 +75,7 @@
 
           {% if signed_in %}
           <a class="iconbtn" href="/settings#notifications" id="bell" aria-label="{{ t('common.notifications.open') }}" title="{{ t('common.notifications.open') }}">
-            {{ icon("bell") }}<span class="badge" id="bell-count" hidden></span>
+            {{ icon("bell") }}<span class="badge" id="bell-count"{% if not unread_notifications %} hidden{% endif %}>{% if unread_notifications %}{{ "9+" if unread_notifications > 9 else unread_notifications }}{% endif %}</span>
           </a>
 
           <details class="menu">
@@ -148,6 +148,7 @@
     </div>
 
     <script type="application/json" id="i18n-data">{{ js_messages()|tojson }}</script>
+    {% if page_data is defined %}<script type="application/json" id="page-data">{{ page_data|tojson }}</script>{% endif %}
     <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
     {% block scripts %}{% endblock %}
   </body>

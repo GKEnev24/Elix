@@ -45,3 +45,16 @@ export function formatDateTime(value) {
 export function formatNumber(value, digits = 1) {
   return new Intl.NumberFormat(DATE_LOCALE, { maximumFractionDigits: digits }).format(value);
 }
+
+// data the server already put into the page (templates/base.html), or {} when there is none
+let pageCache = null;
+export function pageData() {
+  if (pageCache) return pageCache;
+  const node = document.getElementById("page-data");
+  try {
+    pageCache = node ? JSON.parse(node.textContent) : {};
+  } catch {
+    pageCache = {};
+  }
+  return pageCache;
+}

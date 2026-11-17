@@ -1,0 +1,63 @@
+{#
+  Server-side versions of the pieces the scripts also build (static/js/dom.js,
+  static/js/emotions.js), with the same classes, so a script can replace one
+  with the other and nothing moves.
+#}
+{% set EMOTION_VALENCE = {"joy": 2, "gratitude": 2, "pride": 2, "excitement": 2, "calm": 1, "confusion": -1, "tiredness": -1, "disappointment": -1, "sadness": -2, "anxiety": -2, "stress": -2, "anger": -2, "loneliness": -2, "fear": -2} %}
+{% set MOUTHS = {2: "M8.5 14.5c1.6 2.6 5.4 2.6 7 0", 1: "M9 15c1.5 1.3 4.5 1.3 6 0", 0: "M9 15.5h6", -1: "M9 15.5h6", -2: "M8.5 16.5c1.6-2.4 5.4-2.4 7 0"} %}
+{% set MOOD_FACE = {1: "sadness", 2: "disappointment", 3: "confusion", 4: "calm", 5: "joy"} %}
+
+{% macro valence_of(key, emotions=None) -%}
+{%- if key in EMOTION_VALENCE -%}{{ EMOTION_VALENCE[key] }}
+{%- else -%}{%- for item in (emotions or {}).get("items", []) if item.key == key -%}{{ item.valence }}{%- else -%}0{%- endfor -%}{%- endif -%}
+{%- endmacro %}
+
+{% macro face(key, size=40, emotions=None) -%}
+{%- set v = valence_of(key, emotions)|int -%}
+<svg viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ emotion_color(key, emotions) }}"/><circle cx="9" cy="10" r="1.2" fill="#25234a"/><circle cx="15" cy="10" r="1.2" fill="#25234a"/><path d="{{ MOUTHS[[[v, -2]|max, 2]|min] }}" fill="none" stroke="#25234a" stroke-width="1.6" stroke-linecap="round"/></svg>
+{%- endmacro %}
+
+{% macro chip(key, intensity=None, emotions=None) -%}
+<span class="chip chip-emotion" style="--emo: {{ emotion_color(key, emotions) }}"{% if intensity %} title="{{ t('emotions.intensity', value=intensity) }}"{% endif %}>{{ emotion_name(key, emotions) }}</span>
+{%- endmacro %}
+
+{% macro mood_face(mood, size=40) -%}{{ face(MOOD_FACE[mood], size) }}{%- endmacro %}
+
+{% macro empty(title=None, text=None, href=None, label=None) -%}
+<div class="state">
+  {% if title %}<h3>{{ title }}</h3>{% endif %}
+  <p>{{ text or t("common.state.empty") }}</p>
+  {% if href %}<a class="btn" href="{{ href }}">{{ label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro crisis() -%}
+<section class="card crisis stack" role="note">
+  <h3>{{ t("common.crisis.title") }}</h3>
+  <p>{{ t("common.crisis.text") }}</p>
+  <p>{{ t("common.crisis.adult") }}</p>
+  <ul class="crisis-lines">
+    <li><a href="tel:116111"><strong>116 111</strong><span>{{ t("common.crisis.helpline") }}</span></a></li>
+    <li><a href="tel:112"><strong>112</strong><span>{{ t("common.crisis.emergency") }}</span></a></li>
+  </ul>
+</section>
+{%- endmacro %}
+
+{# one journal list item; `entry` is a JournalListItem #}
+{% macro entry_card(entry, emotions=None, untitled="journal.untitled", card=True) -%}
+{%- set shown = entry.emotions if entry.emotions else [] -%}
+<li>
+  <a class="entry{% if card %} card{% endif %} hover-lift" href="/journal/{{ entry.id }}">
+    <span class="small muted"><time datetime="{{ entry.occurred_at }}">{{ entry.occurred_at|datetime }}</time></span>
+    <span class="entry-title">{{ entry.title or t(untitled) }}</span>
+    <span class="muted clamp">{{ entry.excerpt }}</span>
+    <span class="chips">
+      {%- for e in shown[:4] %}{{ chip(e.key, e.intensity, emotions) }}{% endfor -%}
+      {%- if not shown %}{% for key in entry.emotion_tags[:4] %}{{ chip(key, None, emotions) }}{% endfor %}{% endif -%}
+      {%- for tag in entry.activity_tags[:3] %}<span class="chip chip-tone">{{ tag }}</span>{% endfor -%}
+      {%- if entry.ai_status == "failed" %}<span class="chip chip-muted">{{ t("journal.analysisFailed") }}</span>{% elif entry.ai_status == "none" %}<span class="chip chip-muted">{{ t("journal.noAnalysis") }}</span>{% endif -%}
+      {%- if entry.crisis %}<span class="chip chip-crisis">{{ t("common.crisis.title") }}</span>{% endif -%}
+    </span>
+  </a>
+</li>
+{%- endmacro %}

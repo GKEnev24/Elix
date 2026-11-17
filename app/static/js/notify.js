@@ -84,7 +84,8 @@ async function showDue() {
 // started once from app.js on signed-in pages
 export function startNotifications() {
   if (!document.getElementById("bell")) return;
-  refreshBell();
+  // a server-drawn page already has the unread count
+  if (!document.getElementById("page-data")) refreshBell();
   showDue();
   setInterval(() => {
     refreshBell();

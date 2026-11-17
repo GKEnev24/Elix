@@ -176,8 +176,12 @@
   background: var(--well);
 }
 
-.segmented button {
+.segmented button,
+.segmented a {
+  display: inline-flex;
+  align-items: center;
   min-height: 40px;
+  text-decoration: none;
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -187,7 +191,7 @@
   cursor: pointer;
 }
 
-.segmented button[aria-pressed="true"] {
+.segmented [aria-pressed="true"] {
   background: var(--surface-solid);
   color: var(--ink);
   box-shadow: 0 2px 6px rgb(37 35 74 / 0.12);
@@ -923,4 +927,9 @@ fieldset:disabled .input {
 
 .danger-zone {
   border-color: var(--danger);
+}
+
+.error-page {
+  max-width: 560px;
+  margin: 32px auto;
 }
