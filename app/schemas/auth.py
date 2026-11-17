@@ -26,7 +26,8 @@ EmailStr = Annotated[str, Field(max_length=254), AfterValidator(_email)]
 
 Password = Annotated[str, Field(min_length=8, max_length=200)]
 DisplayName = Annotated[str, Field(min_length=1, max_length=80)]
-AgeGroup = Literal["under_13", "13_15", "16_18", "19_plus"]
+# a short label such as "13-14" or "15-18"; the settings page offers the choices
+AgeGroup = Annotated[str, Field(min_length=1, max_length=20, pattern=r"^[0-9a-z_+\-]+$")]
 AvatarColor = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 ProfileVisibility = Literal["private", "public"]
 

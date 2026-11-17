@@ -96,6 +96,19 @@ def test_profile_update(signed_in):
     assert client.patch("/api/account/profile", json={"email": "x@example.test"}).status_code == 400
 
 
+def test_demo_user_from_the_seed_can_sign_in(client, api_db, app):
+    from app.extensions import db
+    from app.seed import DEMO_EMAIL, DEMO_PASSWORD, run_seed
+
+    with app.app_context():
+        run_seed(db.session)
+        db.session.commit()
+    res = client.post("/api/auth/login", json={"email": DEMO_EMAIL, "password": DEMO_PASSWORD})
+    assert res.status_code == 200, res.get_json()
+    assert client.get("/api/dashboard").status_code == 200
+    assert client.get("/api/stats/overview?period=month").get_json()["top_triggers"][0]["key"] == "school"
+
+
 def test_change_password(signed_in):
     client, _ = signed_in
     bad = client.post("/api/account/change-password", json={"current_password": "wrong-one", "new_password": "new-pass-123"})

@@ -48,9 +48,10 @@ def login():
     if user is None:
         # the same answer for an unknown email and a wrong password
         raise api_error("invalid_credentials", 401)
+    out = MeOut(user=accounts.user_out(user))  # built first: a failure must not leave a half sign-in
     session.clear()
     login_user(user, remember=data.remember)
-    return send(MeOut(user=accounts.user_out(user)))
+    return send(out)
 
 
 @bp.post("/logout")
