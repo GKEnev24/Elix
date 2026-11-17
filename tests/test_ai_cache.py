@@ -66,6 +66,17 @@ def test_recommendations_hash_changes_daily_and_with_preferences():
     assert base != recommendations_hash({"age_group": "17-19"}, WEEK, FACTORS, {"likes": ["музика"]}, "bg", day)
 
 
+def test_cache_kinds_and_sources_match_the_database_catalogue():
+    import typing
+
+    from app.ai.cache import Kind
+    from app.ai.schemas import Source
+    from app.models.catalog import AI_CACHE_KINDS, AI_CACHE_SOURCES
+
+    assert set(typing.get_args(Kind)) == set(AI_CACHE_KINDS)
+    assert set(typing.get_args(Source)) == set(AI_CACHE_SOURCES)
+
+
 def test_is_fresh():
     assert is_fresh("abc", "abc") is True
     assert is_fresh("abc", "abd") is False
