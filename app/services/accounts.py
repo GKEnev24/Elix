@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import secrets
 import smtplib
+import threading
+import time
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -74,6 +76,59 @@ def authenticate(email: str, password: str) -> User | None:
     return user
 
 
+def demo_allowed(user: User) -> bool:
+    """The seeded demo account cannot sign in on a production server unless ELIX_ENABLE_DEMO=1."""
+    from app.seed import DEMO_EMAIL
+
+    if user.email != DEMO_EMAIL:
+        return True
+    return not current_app.config.get("PRODUCTION") or bool(current_app.config.get("ENABLE_DEMO"))
+
+
+# ------------------------------------------------------------ login lockout
+# Failed sign-ins per email, kept in memory (one server process). After
+# LOGIN_MAX_FAILURES failures the email is locked for LOGIN_LOCK_MINUTES,
+# whether the account exists or not, so the lock reveals nothing.
+
+_failures: dict[str, list[float]] = {}
+_failures_lock = threading.Lock()
+
+
+def _window() -> float:
+    return current_app.config.get("LOGIN_LOCK_MINUTES", 15) * 60
+
+
+def _recent(email: str, now: float) -> list[float]:
+    times = [t for t in _failures.get(email, []) if now - t < _window()]
+    if times:
+        _failures[email] = times
+    else:
+        _failures.pop(email, None)
+    return times
+
+
+def is_locked(email: str) -> bool:
+    key, now = normalize_email(email), time.monotonic()
+    with _failures_lock:
+        return len(_recent(key, now)) >= current_app.config.get("LOGIN_MAX_FAILURES", 5)
+
+
+def record_failure(email: str) -> None:
+    key, now = normalize_email(email), time.monotonic()
+    with _failures_lock:
+        _failures[key] = [*_recent(key, now), now]
+        # keep the table small even under a flood of made-up emails
+        if len(_failures) > 10_000:
+            oldest = sorted(_failures, key=lambda k: _failures[k][-1])[:5_000]
+            for k in oldest:
+                _failures.pop(k, None)
+
+
+def clear_failures(email: str) -> None:
+    with _failures_lock:
+        _failures.pop(normalize_email(email), None)
+
+
 def user_out(user: User) -> UserOut:
     return UserOut(
         id=user.id,
@@ -136,7 +191,9 @@ _RESET_MAIL = {
 
 
 def send_reset_link(user: User, token: str) -> None:
-    link = f"{request.host_url.rstrip('/')}/reset-password/{token}"
+    from app.security import public_url
+
+    link = f"{public_url()}/reset-password/{token}"
     subject, text = _RESET_MAIL.get(user.language, _RESET_MAIL["en"])
     text = text.format(name=user.display_name, link=link)
     config = current_app.config

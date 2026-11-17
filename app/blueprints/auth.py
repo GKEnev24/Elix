@@ -12,6 +12,14 @@ from app.services.api import api_error, body, send
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 
+def _email_key() -> str:
+    """Rate limit key for one email address, so nobody floods one inbox from many addresses."""
+    from flask import request
+
+    data = request.get_json(silent=True) or {}
+    return "email:" + str(data.get("email", "")).strip().lower()[:254]
+
+
 def _locale() -> str:
     try:
         from app.i18n import get_locale
@@ -44,10 +52,14 @@ def register():
 @limiter.limit("5 per minute; 30 per hour")
 def login():
     data = body(LoginIn)
+    if accounts.is_locked(data.email):
+        raise api_error("rate_limited", 429)
     user = accounts.authenticate(data.email, data.password)
-    if user is None:
-        # the same answer for an unknown email and a wrong password
+    if user is None or not accounts.demo_allowed(user):
+        accounts.record_failure(data.email)
+        # the same answer for an unknown email, a wrong password and a blocked account
         raise api_error("invalid_credentials", 401)
+    accounts.clear_failures(data.email)
     out = MeOut(user=accounts.user_out(user))  # built first: a failure must not leave a half sign-in
     session.clear()
     login_user(user, remember=data.remember)
@@ -69,6 +81,7 @@ def me():
 
 @bp.post("/forgot-password")
 @limiter.limit("5 per hour")
+@limiter.limit("3 per hour", key_func=lambda: _email_key(), scope="reset-email")
 def forgot_password():
     data = body(ForgotPasswordIn)
     user = accounts.find_by_email(data.email)
