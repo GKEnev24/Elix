@@ -8,7 +8,9 @@ Register it once in the app factory:
 
 from __future__ import annotations
 
+import os
 import random
+import secrets
 from datetime import UTC, date, datetime, time, timedelta
 
 import click
@@ -24,8 +26,6 @@ from app.repositories._common import zone
 from .entries import GOOD, MIXED, SCHOOL, SLEEP, SUGGESTIONS
 
 DEMO_EMAIL = "demo@elix.local"
-# a throwaway account with made-up data, the password is meant to be shared
-DEMO_PASSWORD = "elix-demo-2026"
 DEMO_TZ = "Europe/Sofia"
 DAYS = 42
 
@@ -135,7 +135,21 @@ def _analysis(template, rng: random.Random) -> dict:
     }
 
 
-def seed_demo_user(session: Session, today: date | None = None) -> User:
+def demo_password() -> tuple[str, bool]:
+    """(password, generated). The password comes from DEMO_PASSWORD in .env.
+
+    No password is written in the code: once the app is reachable from other
+    computers, a known password would let anyone into the demo account.
+    """
+    password = os.environ.get("DEMO_PASSWORD", "").strip()
+    if password:
+        return password, False
+    return secrets.token_urlsafe(12), True
+
+
+def seed_demo_user(
+    session: Session, today: date | None = None, password: str | None = None
+) -> User:
     """Create the demo user and its data. The user must not exist yet."""
     rng = random.Random(20261117)
     # separate, so adding check-in emotions did not change the rest of the demo data
@@ -146,7 +160,7 @@ def seed_demo_user(session: Session, today: date | None = None) -> User:
 
     user = User(
         email=DEMO_EMAIL,
-        password_hash=generate_password_hash(DEMO_PASSWORD),
+        password_hash=generate_password_hash(password or demo_password()[0]),
         display_name="Алекс",
         language="bg",
         timezone=DEMO_TZ,
@@ -241,7 +255,11 @@ def seed_demo_user(session: Session, today: date | None = None) -> User:
 
 
 def run_seed(session: Session, reset_demo: bool = False) -> dict:
-    """Idempotent: adds what is missing. Returns what it did."""
+    """Idempotent: adds what is missing. Returns what it did.
+
+    "generated_password" is set only when a random demo password was made up
+    (no DEMO_PASSWORD in the environment); it is shown once and stored nowhere.
+    """
     added = emotions.ensure_builtin_emotions(session)
     demo_id = session.scalar(sa.select(User.id).where(User.email == DEMO_EMAIL))
 
@@ -250,10 +268,23 @@ def run_seed(session: Session, reset_demo: bool = False) -> dict:
         demo_id = None
 
     created = demo_id is None
+    generated = None
     if created:
-        seed_demo_user(session)
+        password, was_generated = demo_password()
+        seed_demo_user(session, password=password)
+        generated = password if was_generated else None
     session.commit()
-    return {"emotions_added": added, "demo_created": created}
+    return {"emotions_added": added, "demo_created": created, "generated_password": generated}
+
+
+def set_demo_password(session: Session, password: str) -> bool:
+    """Change the demo account's password without rebuilding its data."""
+    user = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
+    if user is None:
+        return False
+    user.password_hash = generate_password_hash(password)
+    session.commit()
+    return True
 
 
 def register_cli(app: Flask) -> None:
@@ -267,5 +298,22 @@ def register_cli(app: Flask) -> None:
         click.echo(f"Emotions added: {result['emotions_added']}")
         if result["demo_created"]:
             click.echo(f"Demo user ready: {DEMO_EMAIL}")
+            if result["generated_password"]:
+                click.echo(
+                    f"No DEMO_PASSWORD in .env, so a random one was set: "
+                    f"{result['generated_password']}  (shown only now)"
+                )
         else:
             click.echo("Demo user already exists (use --reset-demo to rebuild it).")
+
+    @app.cli.command("set-demo-password")
+    def set_demo_password_command() -> None:
+        """Give the demo account the DEMO_PASSWORD from .env, keeping its data."""
+        from app.extensions import db
+
+        password, generated = demo_password()
+        if generated:
+            raise click.ClickException("Set DEMO_PASSWORD in .env first.")
+        if not set_demo_password(db.session, password):
+            raise click.ClickException("No demo user yet, run flask seed.")
+        click.echo(f"Demo password updated for {DEMO_EMAIL}.")

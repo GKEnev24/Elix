@@ -7,7 +7,7 @@ from app.extensions import db
 from app.models import JournalEntry, User
 from app.models.catalog import EMOTIONS, SUGGESTION_TYPES, TRIGGERS
 from app.repositories import account, stats
-from app.seed import DAYS, DEMO_EMAIL, DEMO_PASSWORD, run_seed
+from app.seed import DAYS, DEMO_EMAIL, run_seed, set_demo_password
 from app.seed.entries import GOOD, MIXED, SCHOOL, SLEEP, SUGGESTIONS
 
 
@@ -22,10 +22,41 @@ def session(app):
         db.drop_all()
 
 
+DEMO_PASSWORD = "test-only-demo-password"
+
+
 @pytest.fixture()
-def demo(session):
+def demo(session, monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
     run_seed(session)
     return session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
+
+
+def test_no_known_password_without_env(session, monkeypatch):
+    from werkzeug.security import check_password_hash
+
+    monkeypatch.delenv("DEMO_PASSWORD", raising=False)
+    first = run_seed(session)["generated_password"]
+    second = run_seed(session, reset_demo=True)["generated_password"]
+    assert first and second and first != second and len(first) >= 12
+    user = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
+    assert check_password_hash(user.password_hash, second)
+
+    monkeypatch.setenv("DEMO_PASSWORD", "from-the-env-file")
+    assert set_demo_password(session, "from-the-env-file")
+    assert check_password_hash(user.password_hash, "from-the-env-file")
+
+
+def test_no_password_is_written_in_the_code():
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    for folder in ("app/seed", "app/models", "app/repositories", "migrations"):
+        for path in (root / folder).rglob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            assert not re.search(r"generate_password_hash\(\s*['\"]", text), path
+            assert not re.search(r"PASSWORD\s*=\s*['\"][^'\"]+['\"]", text), path
 
 
 def period():
@@ -77,13 +108,16 @@ def test_every_checkin_has_emotions(session, demo):
     assert moods.list_moods(session, demo.id, emotion="joy", limit=1000)
 
 
-def test_seed_is_idempotent_and_can_reset(session):
-    assert run_seed(session) == {"emotions_added": len(EMOTIONS), "demo_created": True}
+def test_seed_is_idempotent_and_can_reset(session, monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
+    assert run_seed(session) == {
+        "emotions_added": len(EMOTIONS), "demo_created": True, "generated_password": None}
     first = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
     first_id = first.id
     entries = session.scalar(sa.select(sa.func.count()).select_from(JournalEntry))
 
-    assert run_seed(session) == {"emotions_added": 0, "demo_created": False}
+    assert run_seed(session) == {
+        "emotions_added": 0, "demo_created": False, "generated_password": None}
     assert session.scalar(sa.select(sa.func.count()).select_from(JournalEntry)) == entries
 
     assert run_seed(session, reset_demo=True)["demo_created"] is True
