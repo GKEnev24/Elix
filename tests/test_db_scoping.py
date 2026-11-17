@@ -177,6 +177,16 @@ EMPTY_READS = {
     "stats.weekday_averages": (lambda s, b: stats.weekday_averages(s, b, *FAR, TZ),
                                lambda r: all(w["count"] == 0 for w in r)),
     "stats.weekly_trend": (lambda s, b: stats.weekly_trend(s, b, *FAR, TZ), lambda r: r == []),
+    "stats.period_bundle": (
+        lambda s, b: stats.period_bundle(s, b, *FAR, TZ),
+        lambda r: r["counts"] == {"moods": 0, "journal": 0} and r["daily_mood"] == []
+        and r["emotion_frequency"] == [] and r["trigger_mood"] == []),
+    "stats.dashboard_bundle": (
+        lambda s, b: stats.dashboard_bundle(
+            s, b, tz=TZ, week=FAR, month=FAR, trend=(DAY, DAY), today_range=FAR),
+        lambda r: r["today_checkin"] is None and r["latest_checkin"] is None
+        and r["recent_entries"] == [] and r["week"]["count"] == 0
+        and r["unread_notifications"] == 0 and r["ai_consent"] is False),
 }
 
 # functions that write only for the calling user; run as boris, ana must not change

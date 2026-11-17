@@ -31,6 +31,8 @@ from app.repositories import (
 
 TZ = "Europe/Sofia"
 
+from app.repositories._common import range_bounds  # noqa: E402
+
 
 @pytest.fixture()
 def session(app):
@@ -498,6 +500,101 @@ def test_stats(session, ana):
 
     empty = stats.compare_weeks(session, ana.id, TZ, day=date(2020, 1, 1))
     assert empty["this_week"]["avg_mood"] is None and empty["mood_change"] is None
+
+
+class QueryCounter:
+    def __init__(self, engine):
+        self.engine, self.count = engine, 0
+
+    def _hit(self, *args):
+        self.count += 1
+
+    def __enter__(self):
+        sa.event.listen(self.engine, "before_cursor_execute", self._hit)
+        return self
+
+    def __exit__(self, *exc):
+        sa.event.remove(self.engine, "before_cursor_execute", self._hit)
+
+
+def fill_days(session, user, monday: date, days: int):
+    for offset in range(days):
+        day = monday + timedelta(days=offset)
+        moods.create_mood(session, user.id, mood=1 + offset % 5, occurred_at=at(day, 9),
+                          emotions=[("joy" if offset % 2 else "stress", 3)])
+        entry = journal.create_entry(session, user.id, body=f"day {offset}", locale="en",
+                                     occurred_at=at(day, 18))
+        journal.save_analysis(session, user.id, entry.id, ANALYSIS)
+        if offset % 3 == 0:
+            journal.set_user_emotions(session, user.id, entry.id, [("calm", 2)])
+    session.commit()
+
+
+def test_period_bundle_matches_the_single_functions(session, ana):
+    monday = date(2026, 3, 2)
+    fill_days(session, ana, monday, 21)
+    start, end = at(monday, 3), at(monday + timedelta(days=21), 3)
+
+    bundle = stats.period_bundle(session, ana.id, start, end, TZ)
+    assert bundle["counts"] == stats.total_entries(session, ana.id, start, end)
+    assert bundle["summary"] == stats.period_summary(session, ana.id, start, end)
+    assert bundle["emotion_frequency"] == stats.emotion_frequency(session, ana.id, start, end)
+    assert bundle["trigger_mood"] == stats.trigger_mood(session, ana.id, start, end)
+    assert bundle["weekday_averages"] == stats.weekday_averages(session, ana.id, start, end, TZ)
+    assert bundle["daily_mood"] == stats.daily_mood(session, ana.id, start, end, TZ)
+    assert bundle["weekly_trend"] == stats.weekly_trend(session, ana.id, start, end, TZ)
+    assert bundle["distribution"] == stats.distribution(session, ana.id, start, end)
+    # the user's correction is what is counted, not the AI's version
+    keys = {r["key"] for r in bundle["emotion_frequency"]}
+    assert "calm" in keys and bundle["counts"] == {"moods": 21, "journal": 21}
+
+
+def test_queries_do_not_grow_with_history(session, ana):
+    monday = date(2026, 3, 2)
+    start, end = at(monday, 3), at(monday + timedelta(days=60), 3)
+    counts = []
+    for days in (3, 30):
+        user = make_user(session, f"u{days}")
+        fill_days(session, user, monday, days)
+        with QueryCounter(db.engine) as q:
+            stats.period_bundle(session, user.id, start, end, TZ)
+            stats.compare_weeks(session, user.id, TZ, day=monday + timedelta(days=8))
+        counts.append(q.count)
+    assert counts[0] == counts[1] <= 8, counts
+
+
+def test_dashboard_bundle(session, ana):
+    monday = date(2026, 3, 2)
+    fill_days(session, ana, monday, 10)
+    notifications.create_notification(session, ana.id, type="checkin", text="hi")
+    notifications.set_ai_consent(session, ana.id, True)
+    session.commit()
+    today_ = monday + timedelta(days=9)
+    week = range_bounds(monday + timedelta(days=7), monday + timedelta(days=13), TZ)
+    month = range_bounds(date(2026, 3, 1), date(2026, 3, 31), TZ)
+
+    with QueryCounter(db.engine) as q:
+        out = stats.dashboard_bundle(
+            session, ana.id, tz=TZ, week=week, month=month,
+            trend=(today_ - timedelta(days=13), today_),
+            today_range=range_bounds(today_, today_, TZ),
+        )
+    assert q.count <= 12, q.count
+    assert out["today_checkin"] is not None and out["today_checkin"] is out["latest_checkin"]
+    assert [e.body for e in out["recent_entries"]] == ["day 9", "day 8", "day 7"]
+    assert out["week"] == stats.period_summary(session, ana.id, *week)
+    assert out["month"] == stats.period_summary(session, ana.id, *month)
+    assert out["trend"] == stats.daily_mood(
+        session, ana.id, *range_bounds(today_ - timedelta(days=13), today_, TZ), TZ)
+    assert out["unread_notifications"] == 1 and out["ai_consent"] is True
+
+    # a day without a check-in yet
+    later = today_ + timedelta(days=2)
+    out = stats.dashboard_bundle(
+        session, ana.id, tz=TZ, week=week, month=month, trend=(later, later),
+        today_range=range_bounds(later, later, TZ),
+    )
+    assert out["today_checkin"] is None and out["latest_checkin"] is not None
 
 
 def test_days_follow_the_users_time_zone(session, ana):
