@@ -93,6 +93,10 @@ _TEXT = {
             "В момента не мога да отговоря. Опитай пак след малко – а дотогава можеш да запишеш "
             "мислите си в дневника."
         ),
+        "no_diagnosis": (
+            "Не мога да кажа дали имаш някакво състояние – това може да прецени само специалист, "
+            "например училищният психолог или лекар. Мога обаче да ти помогна да погледнеш какво показва дневникът ти."
+        ),
         "no_entries_week": "Тази седмица още няма записи. Напиши няколко реда, за да видиш обобщение.",
         "no_entries_month": "Този месец още няма записи. Напиши няколко реда, за да видиш обобщение.",
         "no_previous": "Това е първият ти запис, затова още няма с какво да го сравним.",
@@ -130,6 +134,10 @@ _TEXT = {
         "chat_unavailable": (
             "I can't answer right now. Please try again in a moment – until then you could write "
             "your thoughts in the journal."
+        ),
+        "no_diagnosis": (
+            "I can't tell whether you have a condition – only a specialist, like the school "
+            "counsellor or a doctor, can do that. What I can do is help you look at what your diary shows."
         ),
         "no_entries_week": "There are no entries this week yet. Write a few lines to see a summary.",
         "no_entries_month": "There are no entries this month yet. Write a few lines to see a summary.",

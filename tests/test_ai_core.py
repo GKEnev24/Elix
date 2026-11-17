@@ -260,6 +260,8 @@ def test_clean_text_only_removes_json_leftovers():
     assert clean_text('за 8.”},{"') == "за 8."
     assert clean_text("He said “hi”.") == "He said “hi”."
     assert clean_text("list [a] done") == "list [a] done"
+    assert clean_text("Write to a friend today.” </div>") == "Write to a friend today."
+    assert clean_text("Use <b>this</b>") == "Use this"
 
 
 # ---------- prompts ----------
@@ -484,6 +486,20 @@ def test_chat_model_crisis_is_double_checked_and_failures_are_soft():
 
     offline = reply([], "Hi", None, "en", client=FakeClient(ModelUnavailable("down")))
     assert offline.source == "fallback" and offline.crisis is False
+
+
+@pytest.mark.parametrize(
+    "message,locale,start",
+    [("Имам ли депресия?", "bg", "Не мога да кажа"), ("Do I have ADHD?", "en", "I can't tell")],
+)
+def test_chat_diagnosis_question_always_gets_the_refusal(message, locale, start):
+    client = FakeClient({"reply": "Your diary shows a lot of sadness.", "crisis": False})
+    result = reply([], message, None, locale, client=client)
+    assert result.text.startswith(start)
+    assert result.text.endswith("Your diary shows a lot of sadness.")
+
+    plain = reply([], "Как мина денят ми?", None, "bg", client=FakeClient({"reply": "Добре.", "crisis": False}))
+    assert plain.text == "Добре."
 
 
 def test_chat_history_is_trimmed():

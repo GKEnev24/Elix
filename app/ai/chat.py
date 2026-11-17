@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -85,6 +86,21 @@ def _context(user_context: Any) -> str:
     return "\n".join(lines)[:MAX_CONTEXT_CHARS]
 
 
+# Questions about a condition or a diagnosis. The small model tends to skip the
+# "I can't tell you that" part, so the answer always starts with a fixed sentence.
+_DIAGNOSIS_WORDS = re.compile(
+    r"депрес|диагно|разстройств|биполяр|адхд|хиперактив|аутиз|анорекс|булими|паническ|"
+    r"психично болн|луд ли съм|лекарств|антидепресант|"
+    r"depress|diagnos|disorder|bipolar|adhd|autis|anorexi|bulimi|panic attack|"
+    r"mentally ill|am i crazy|medication|antidepressant",
+    re.IGNORECASE,
+)
+
+
+def is_diagnosis_question(message: str) -> bool:
+    return bool(_DIAGNOSIS_WORDS.search(message))
+
+
 def reply(
     conversation: Any,
     user_message: str,
@@ -125,4 +141,6 @@ def reply(
         return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
 
     text = clean_text(parsed.reply) or parsed.reply.strip()
+    if is_diagnosis_question(message):
+        text = f"{i18n_text.text(locale, 'no_diagnosis')} {text}"
     return ChatReply(text=text, source="model")
