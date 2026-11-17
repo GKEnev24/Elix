@@ -14,6 +14,11 @@ def create_app(config_object: type | object = Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_object)
 
+    # production checks, proxy headers, allowed hosts; refuses to start with unsafe settings
+    from . import security
+
+    security.init_app(app)
+
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
