@@ -9,13 +9,13 @@ from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import sqlalchemy as sa
 from flask import current_app, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app.models import PasswordResetToken, User
+from app.models import User
 from app.repositories import notifications as settings_repo
+from app.repositories import users as users_repo
 from app.schemas.auth import UserOut
 
 RESET_TOKEN_TTL = timedelta(hours=1)
@@ -37,7 +37,7 @@ def normalize_email(email: str) -> str:
 
 
 def find_by_email(email: str) -> User | None:
-    return db.session.scalar(sa.select(User).where(User.email == normalize_email(email)))
+    return users_repo.get_by_email(db.session, email)
 
 
 def is_timezone(name: str) -> bool:
@@ -98,27 +98,16 @@ def _token_hash(token: str) -> str:
 def create_reset_token(user: User) -> str:
     """A new single-use token; only its hash is stored."""
     token = secrets.token_urlsafe(32)
-    db.session.add(
-        PasswordResetToken(
-            user_id=user.id,
-            token_hash=_token_hash(token),
-            expires_at=datetime.now(UTC) + RESET_TOKEN_TTL,
-        )
+    users_repo.add_reset_token(
+        db.session, user.id, _token_hash(token), datetime.now(UTC) + RESET_TOKEN_TTL
     )
-    db.session.flush()
     return token
 
 
-def _aware(value: datetime) -> datetime:
-    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
-
-
 def use_reset_token(token: str, new_password: str) -> bool:
-    row = db.session.scalar(
-        sa.select(PasswordResetToken).where(PasswordResetToken.token_hash == _token_hash(token))
-    )
-    now = datetime.now(UTC)
-    if row is None or row.used_at is not None or _aware(row.expires_at) < now:
+    # None when unknown, already used or expired
+    row = users_repo.find_reset_token(db.session, _token_hash(token))
+    if row is None:
         return False
     user = db.session.get(User, row.user_id)
     if user is None or not user.is_active:
@@ -126,11 +115,7 @@ def use_reset_token(token: str, new_password: str) -> bool:
 
     user.password_hash = hash_password(new_password)
     # this link and every other open link of the user stop working
-    db.session.execute(
-        sa.update(PasswordResetToken)
-        .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
-        .values(used_at=now)
-    )
+    users_repo.use_reset_tokens(db.session, user.id)
     return True
 
 
