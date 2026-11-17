@@ -1,5 +1,6 @@
 import importlib
 import importlib.util
+import uuid
 from urllib.parse import urlencode
 
 from flask import Flask, jsonify, redirect, request
@@ -23,6 +24,10 @@ def create_app(config_object: type | object = Config) -> Flask:
     if importlib.util.find_spec("app.models") is not None:
         importlib.import_module("app.models")
 
+    # `flask seed` and `flask seed --reset-demo`
+    if importlib.util.find_spec("app.seed") is not None:
+        importlib.import_module("app.seed").register_cli(app)
+
     # translations: registers t(), get_locale() and friends as Jinja globals
     if importlib.util.find_spec("app.i18n") is not None:
         i18n = importlib.import_module("app.i18n")
@@ -37,12 +42,13 @@ def create_app(config_object: type | object = Config) -> Flask:
 
     @login_manager.user_loader
     def load_user(user_id: str):
-        # the User model arrives with app.models; until then nobody is signed in
+        # ids are uuids; a broken id in an old cookie just means signed out
         try:
             from app.models import User
-        except ImportError:
+
+            return db.session.get(User, uuid.UUID(user_id))
+        except (ImportError, ValueError):
             return None
-        return db.session.get(User, user_id)
 
     from .blueprints import ALL_BLUEPRINTS
 
