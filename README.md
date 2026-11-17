@@ -216,7 +216,7 @@ New-NetFirewallRule -DisplayName "Elix HTTPS" -Direction Inbound -Protocol TCP -
 - [ ] `HOST=127.0.0.1`, `TRUSTED_PROXIES=1`, `PUBLIC_URL` и `ALLOWED_HOSTS` са попълнени
 - [ ] в рутера са пренасочени само 80/443, а не 5000, 5432 или 11434
 - [ ] PostgreSQL има силна парола и слуша само на `localhost`
-- [ ] демо профилът е изключен (`ELIX_ENABLE_DEMO` не е зададено)
+- [ ] демо профилът е изключен (`ELIX_ENABLE_DEMO` не е зададено). На публичен сървър пусни само `flask seed`: в production той добавя само списъка с емоции. Демо профил само с `flask seed --with-demo` заедно с `ELIX_ENABLE_DEMO=1`
 - [ ] има скорошно резервно копие (`pg_dump`)
 
 Входът е ограничен до 5 опита в минута и имейлът се заключва за 15 минути след 5 грешни пароли. AI заявките са ограничени на потребител, а моделът обработва малко заявки наведнъж, за да не блокира компютъра.
@@ -447,7 +447,7 @@ Home network only, without Caddy: port 5000 and `-Profile Private`.
 - [ ] `HOST=127.0.0.1`, `TRUSTED_PROXIES=1`, `PUBLIC_URL` and `ALLOWED_HOSTS` filled in
 - [ ] the router forwards only 80/443, never 5000, 5432 or 11434
 - [ ] PostgreSQL has a strong password and listens on `localhost` only
-- [ ] the demo account is off (`ELIX_ENABLE_DEMO` not set)
+- [ ] the demo account is off (`ELIX_ENABLE_DEMO` not set). On a public server run plain `flask seed`: in production it adds only the emotion list. A demo account only with `flask seed --with-demo` together with `ELIX_ENABLE_DEMO=1`
 - [ ] there is a recent backup (`pg_dump`)
 
 Sign-in is limited to 5 attempts a minute and an email is locked for 15 minutes after 5 wrong passwords. AI requests are limited per user, and the model handles only a few requests at a time so the computer does not freeze.
