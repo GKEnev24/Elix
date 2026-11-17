@@ -13,7 +13,18 @@ caller decides when the transaction ends (`db.session.commit()`).
 A missing row, or one that belongs to somebody else, raises NotFound.
 """
 
-from . import account, chat, emotions, factors, goals, journal, moods, notifications, stats
+from . import (
+    account,
+    chat,
+    emotions,
+    factors,
+    goals,
+    journal,
+    moods,
+    notifications,
+    stats,
+    users,
+)
 from ._common import NotFound, UnknownEmotion
 
 __all__ = [
@@ -28,4 +39,5 @@ __all__ = [
     "moods",
     "notifications",
     "stats",
+    "users",
 ]
