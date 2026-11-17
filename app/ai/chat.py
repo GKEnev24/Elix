@@ -1,0 +1,128 @@
+"""The chat assistant: supportive, asks reflective questions, never diagnoses."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from pydantic import ValidationError
+
+from . import i18n_text
+from .analyze import clean_text, confirm_crisis
+from .crisis import check_crisis
+from .keys import normalize_locale
+from .ollama import AIError, ChatClient, Message, get_client
+from .patterns import describe_patterns
+from .prompts import chat_system_prompt
+from .schemas import ChatReply, Patterns, RawChat
+
+CHAT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"reply": {"type": "string"}, "crisis": {"type": "boolean"}},
+    "required": ["reply", "crisis"],
+}
+
+# history is trimmed so the prompt, the context and the answer fit the model's context
+MAX_HISTORY_MESSAGES = 12
+MAX_HISTORY_CHARS = 6000
+MAX_MESSAGE_CHARS = 2000
+MAX_CONTEXT_CHARS = 1500
+
+
+def _get(source: Any, name: str) -> Any:
+    if source is None:
+        return None
+    if isinstance(source, Mapping):
+        return source.get(name)
+    return getattr(source, name, None)
+
+
+def _history(conversation: Any) -> list[Message]:
+    """The last few messages as chat turns, newest kept, oldest dropped first."""
+    turns: list[Message] = []
+    for item in conversation or []:
+        role = _get(item, "role")
+        content = (_get(item, "content") or "").strip()
+        if role in ("user", "assistant") and content:
+            turns.append({"role": role, "content": content[:MAX_MESSAGE_CHARS]})
+
+    kept: list[Message] = []
+    size = 0
+    for turn in reversed(turns[-MAX_HISTORY_MESSAGES:]):
+        size += len(turn["content"])
+        if size > MAX_HISTORY_CHARS:
+            break
+        kept.append(turn)
+    kept.reverse()
+    # the model expects the history to start with the user
+    while kept and kept[0]["role"] != "user":
+        kept.pop(0)
+    return kept
+
+
+def _context(user_context: Any) -> str:
+    """What the diary shows, as a few plain lines. Free text is cut short."""
+    lines: list[str] = []
+    name = _get(user_context, "display_name")
+    if name:
+        lines.append(f"first name: {str(name).strip()[:40]}")
+
+    patterns = _get(user_context, "patterns")
+    if patterns is not None:
+        try:
+            parsed = patterns if isinstance(patterns, Patterns) else Patterns.model_validate(patterns)
+        except ValidationError:
+            parsed = None
+        if parsed is not None and parsed.entry_count:
+            lines.append(describe_patterns(parsed))
+
+    for field, label in (("summary", "this week in short"), ("goals", "current goals")):
+        value = _get(user_context, field)
+        if value:
+            if isinstance(value, (list, tuple)):
+                value = ", ".join(str(v) for v in value)
+            lines.append(f"{label}: {str(value).strip()}")
+    return "\n".join(lines)[:MAX_CONTEXT_CHARS]
+
+
+def reply(
+    conversation: Any,
+    user_message: str,
+    user_context: Any,
+    locale: str,
+    client: ChatClient | None = None,
+) -> ChatReply:
+    """Answer one chat message.
+
+    `conversation` is the earlier messages (items with `role` and `content`),
+    oldest first, without the new message. `user_context` may carry
+    `display_name`, `patterns` (from `find_patterns`), `summary` and `goals`.
+
+    A crisis message gets the fixed support text instead of a model answer.
+    Never raises because of the model.
+    """
+    locale = normalize_locale(locale)
+    message = (user_message or "").strip()
+    if not message:
+        raise ValueError("user_message is empty")
+
+    if check_crisis(message, locale):
+        return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
+
+    chat = get_client(client)
+    messages: list[Message] = [
+        {"role": "system", "content": chat_system_prompt(locale, _context(user_context))},
+        *_history(conversation),
+        {"role": "user", "content": message[:MAX_MESSAGE_CHARS]},
+    ]
+
+    try:
+        parsed = RawChat.model_validate(chat.chat_json(messages, CHAT_SCHEMA))
+    except (AIError, ValidationError):
+        return ChatReply(text=i18n_text.text(locale, "chat_unavailable"), source="fallback")
+
+    if parsed.crisis and confirm_crisis(message, chat):
+        return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
+
+    text = clean_text(parsed.reply) or parsed.reply.strip()
+    return ChatReply(text=text, source="model")
