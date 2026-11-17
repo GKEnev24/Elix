@@ -1,5 +1,11 @@
 {% extends "base.html" %}
+{% from "_render.html" import face, empty %}
 {% set active = "moodMap" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set mm = pd.moodmap %}
+{% set raw_period = pd.period or request.args.get("period") %}
+{% set period = raw_period if raw_period in ["week", "month"] else "month" %}
+{% set slices = (mm.wheel|sort(attribute="count", reverse=True)) if mm else [] %}
 {% block title %}{{ t("moodmap.title") }}{% endblock %}
 
 {% block content %}
@@ -9,24 +15,44 @@
     <p>{{ t("moodmap.subtitle") }}</p>
   </div>
   <div class="segmented" role="group" aria-label="{{ t('moodmap.period.label') }}">
-    <button type="button" data-period="week" aria-pressed="false">{{ t("moodmap.period.week") }}</button>
-    <button type="button" data-period="month" aria-pressed="true">{{ t("moodmap.period.month") }}</button>
+    {% for p in ["week", "month"] %}
+    <a role="button" href="?period={{ p }}" data-period="{{ p }}" aria-pressed="{{ 'true' if p == period else 'false' }}">{{ t("moodmap.period." ~ p) }}</a>
+    {% endfor %}
   </div>
 </div>
 
-<div id="map-state"></div>
+<div id="map-state">
+  {% if mm and not slices %}{{ empty(t("moodmap.emptyTitle"), t("moodmap.emptyText"), "/mood", t("common.nav.mood")) }}{% endif %}
+</div>
 
-<div id="map" class="stack">
+<div id="map" class="stack"{% if mm and not slices %} hidden{% endif %}>
   <div class="split">
     <section class="card stack" aria-labelledby="wheel-title">
       <h2 id="wheel-title">{{ t("moodmap.wheel") }}</h2>
-      <div class="wheel-wrap" id="wheel"><div class="skeleton wheel-skeleton" aria-hidden="true"></div></div>
+      <div class="wheel-wrap" id="wheel">
+        {% if slices %}
+        <svg viewBox="0 0 320 320" class="wheel" role="group" aria-label="{{ t('moodmap.wheelAlt', list=slices|map(attribute='key')|map('string')|list|join(', ')) }}">
+          {% for level in range(1, 6) %}<circle cx="160" cy="160" r="{{ 58 + level * (160 - 58 - 8) / 5 }}" class="wheel-ring"/>{% endfor %}
+          {% for w in wheel_paths(slices) %}
+          {% set label = t("moodmap.sliceLabel", name=emotion_name(w.slice.key, pd.emotions), count=w.slice.count, intensity=w.slice.avg_intensity|num) %}
+          <path d="{{ w.d }}" fill="{{ w.slice.color }}" class="wheel-slice" data-key="{{ w.slice.key }}"><title>{{ label }}</title></path>
+          {% endfor %}
+          <text x="160" y="165" class="wheel-center" text-anchor="middle">{{ t("moodmap.center", count=mm.entry_count) }}</text>
+        </svg>
+        {% else %}
+        <div class="skeleton wheel-skeleton" aria-hidden="true"></div>
+        {% endif %}
+      </div>
     </section>
 
     <section class="card stack" aria-labelledby="freq-title">
       <h2 id="freq-title">{{ t("moodmap.frequency") }}</h2>
       <p class="hint">{{ t("moodmap.pick") }}</p>
-      <ul class="plain-list freq" id="frequency"></ul>
+      <ul class="plain-list freq" id="frequency">
+        {% for s in slices %}
+        <li><a class="freq-row" href="#emotion-entries" data-key="{{ s.key }}" aria-pressed="false">{{ face(s.key, 28) }}<span class="freq-name">{{ emotion_name(s.key) }}</span><span class="freq-bar" aria-hidden="true"><i style="width: {{ (s.share * 100)|round|int }}%; background: {{ s.color }}"></i></span><span class="freq-count">{{ s.count }}</span></a></li>
+        {% endfor %}
+      </ul>
     </section>
   </div>
 
@@ -35,31 +61,61 @@
   <div class="grid grid-2">
     <section class="card stack" aria-labelledby="changes-title">
       <h2 id="changes-title">{{ t("moodmap.changes") }}</h2>
-      <ul class="plain-list stack-tight" id="changes"></ul>
+      <ul class="plain-list stack-tight" id="changes">
+        {% set moved = (mm.changes|rejectattr("delta", "equalto", 0)|list)[:6] if mm else [] %}
+        {% for c in moved %}
+        <li class="row">{{ face(c.key, 24) }}<span class="grow">{{ emotion_name(c.key) }}</span><span class="delta {{ 'delta-up' if c.delta > 0 else 'delta-down' }}">{{ t("moodmap.more", n=c.delta) if c.delta > 0 else t("moodmap.less", n=-c.delta) }}</span></li>
+        {% else %}
+        {% if mm %}<li class="muted">{{ t("moodmap.same") }}</li>{% endif %}
+        {% endfor %}
+      </ul>
     </section>
     <section class="card stack" aria-labelledby="trend-title">
       <h2 id="trend-title">{{ t("moodmap.trend") }}</h2>
-      <div class="chart-box"><canvas id="trend-chart" role="img"></canvas></div>
+      <div class="chart-box">
+        <canvas id="trend-chart" role="img" aria-label="{% if mm %}{% for p in mm.trend if p.avg_mood is not none %}{{ p.start|date('short') }}: {{ mood_five(p.avg_mood) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas>
+      </div>
     </section>
     <section class="card stack" aria-labelledby="triggers-title">
       <h2 id="triggers-title">{{ t("moodmap.triggers") }}</h2>
-      <ul class="plain-list stack-tight" id="triggers"></ul>
+      <ul class="plain-list stack-tight" id="triggers">
+        {% for tr in (mm.triggers if mm else []) %}
+        <li class="row row-between"><span class="chip chip-tone">{{ t("emotions.trigger." ~ tr.key) }}</span><span class="small muted">{{ t("moodmap.triggerMood", count=tr.count, mood=mood_five(tr.avg_mood)) }}</span></li>
+        {% else %}
+        {% if mm %}<li class="muted">{{ t("common.state.empty") }}</li>{% endif %}
+        {% endfor %}
+      </ul>
     </section>
     <section class="card stack" aria-labelledby="weekday-title">
       <h2 id="weekday-title">{{ t("moodmap.weekdays") }}</h2>
-      <ul class="plain-list bars" id="weekdays"></ul>
+      <ul class="plain-list bars" id="weekdays">
+        {% if mm %}
+        {% set names = js_messages().moodmap.weekdayNames %}
+        {% for i in range(7) %}
+        {% set d = (mm.by_weekday|selectattr("weekday", "equalto", i)|list)|first %}
+        {% set five = (d.avg_mood + 3) if d and d.count else none %}
+        <li class="bar-row"><span class="bar-label">{{ names[i] }}</span><span class="bar" aria-hidden="true"><i style="width: {{ ((five / 5) * 100)|round|int if five else 0 }}%"></i></span><span class="bar-value">{{ five|num if five else "–" }}</span></li>
+        {% endfor %}
+        {% endif %}
+      </ul>
     </section>
   </div>
 
   <section class="card stack" aria-labelledby="links-title">
     <h2 id="links-title">{{ t("moodmap.links") }}</h2>
     <p class="hint">{{ t("moodmap.linksNote") }}</p>
-    <ul class="plain-list stack-tight" id="links"></ul>
+    <ul class="plain-list stack-tight" id="links">
+      {% for link in (mm.activity_links if mm else []) %}
+      <li class="row">{{ face(link.emotion, 24) }}<span>{{ t("moodmap.link." ~ link.note, factor=t("emotions.factor." ~ link.factor), emotion=emotion_name(link.emotion), days=link.days) }}</span></li>
+      {% else %}
+      {% if mm %}<li class="muted">{{ t("activities.relation.note") }}</li>{% endif %}
+      {% endfor %}
+    </ul>
   </section>
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script defer src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/pages/mood_map.js') }}"></script>
 {% endblock %}

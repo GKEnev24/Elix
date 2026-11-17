@@ -5,10 +5,10 @@ import { api } from "../api.js";
 import { compareBarChart, emotionBarChart, emotionDoughnut, lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError } from "../dom.js";
 import { emotionName, setCustomEmotions } from "../emotions.js";
-import { formatDate, formatNumber, t } from "../i18n.js";
+import { formatDate, formatNumber, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
-let period = "week";
+let period = pageData().period || "week";
 
 const five = (score) => (score === null || score === undefined ? null : Math.round((score + 3) * 10) / 10);
 const shortDate = (value) => formatDate(value, { day: "numeric", month: "short" });
@@ -58,7 +58,7 @@ function drawCorrelations(items) {
   );
 }
 
-async function load() {
+async function load(given = null) {
   for (const button of document.querySelectorAll("[data-period]")) {
     button.setAttribute("aria-pressed", String(button.dataset.period === period));
   }
@@ -72,7 +72,9 @@ async function load() {
   let weeks;
   let correlations;
   try {
-    [overview, distribution, trend, weeks, correlations] = await Promise.all([
+    [overview, distribution, trend, weeks, correlations] = given
+      ? [given.overview, given.distribution, given.trend, given.compare_weeks, given.correlations]
+      : await Promise.all([
       api.get("/stats/overview", { period }),
       api.get("/stats/distribution", { period }),
       api.get("/stats/trend", { period }),
@@ -127,14 +129,15 @@ async function load() {
 }
 
 for (const button of document.querySelectorAll("[data-period]")) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
     period = button.dataset.period;
+    history.replaceState(null, "", `?period=${period}`);
     load();
   });
 }
 
-api
-  .get("/emotions")
+(pageData().emotions ? Promise.resolve(pageData().emotions) : api.get("/emotions"))
   .then((list) => setCustomEmotions(list.items.filter((e) => !e.is_builtin)))
   .catch(() => {})
-  .finally(load);
+  .finally(() => load(pageData().overview ? pageData() : null));

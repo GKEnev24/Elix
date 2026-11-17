@@ -1,5 +1,8 @@
 {% extends "base.html" %}
+{% from "_render.html" import crisis %}
 {% set active = "activities" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set f = pd.factors or {} %}
 {% block title %}{{ t("activities.title") }}{% endblock %}
 
 {% macro scale(key) -%}
@@ -7,7 +10,7 @@
   <legend class="label">{{ t("activities.fields." ~ key) }}</legend>
   <div class="scale" role="radiogroup">
     {% for n in range(1, 6) %}
-    <label class="scale-option"><input type="radio" name="{{ key }}" value="{{ n }}"><span>{{ n }}</span></label>
+    <label class="scale-option"><input type="radio" name="{{ key }}" value="{{ n }}"{% if f[key] == n %} checked{% endif %}><span>{{ n }}</span></label>
     {% endfor %}
   </div>
   <div class="row row-between small muted"><span>{{ t("activities.low." ~ key) }}</span><span>{{ t("activities.high." ~ key) }}</span></div>
@@ -17,7 +20,7 @@
 {% macro number(key, max, step=1) -%}
 <div class="field">
   <label for="f-{{ key }}">{{ t("activities.fields." ~ key) }}</label>
-  <input class="input" id="f-{{ key }}" name="{{ key }}" type="number" min="0" max="{{ max }}" step="{{ step }}" inputmode="decimal">
+  <input class="input" id="f-{{ key }}" name="{{ key }}" type="number" min="0" max="{{ max }}" step="{{ step }}" inputmode="decimal" value="{{ f[key] if f[key] is not none else '' }}">
 </div>
 {%- endmacro %}
 
@@ -28,7 +31,7 @@
     <input class="input grow" id="f-{{ key }}" maxlength="120" placeholder="{{ t('activities.listPlaceholder') }}">
     <button class="btn btn-secondary btn-small" type="button">{{ t("activities.add") }}</button>
   </div>
-  <div class="chips"></div>
+  <div class="chips">{% for item in f[key] or [] %}<span class="chip"><span>{{ item }}</span><button type="button" class="chip-x" aria-label="{{ t('activities.remove', item=item) }}">×</button></span>{% endfor %}</div>
 </div>
 {%- endmacro %}
 
@@ -44,11 +47,11 @@
       <h2 id="day-title">{{ t("activities.day") }}</h2>
       <div class="row">
         <button class="iconbtn" type="button" id="prev-day" aria-label="{{ t('activities.prevDay') }}">‹</button>
-        <input class="input input-date" id="day" type="date" aria-label="{{ t('activities.day') }}">
+        <input class="input input-date" id="day" type="date" aria-label="{{ t('activities.day') }}" value="{{ f.date or '' }}">
         <button class="iconbtn" type="button" id="next-day" aria-label="{{ t('activities.nextDay') }}">›</button>
       </div>
     </div>
-    <p class="hint" id="day-status" aria-live="polite"></p>
+    <p class="hint" id="day-status" aria-live="polite">{% if f and f.exists == false %}{{ t("activities.notSaved") }}{% endif %}</p>
     <form id="factors" class="stack" novalidate>
       {{ scale("sleep_quality") }}
       {{ number("sleep_hours", 24, 0.5) }}
@@ -82,7 +85,14 @@
         <input class="input grow" id="goal-text" maxlength="200" placeholder="{{ t('wellbeing.goals.placeholder') }}">
         <button class="btn btn-small" type="submit">{{ t("wellbeing.goals.add") }}</button>
       </form>
-      <ul class="plain-list stack-tight" id="goal-list"></ul>
+      <ul class="plain-list stack-tight" id="goal-list">
+        {% set goals = (pd.goals["items"]|rejectattr("status", "equalto", "dropped")|list) if pd.goals else [] %}
+        {% for g in goals %}
+        <li class="goal{% if g.status == 'done' %} goal-done{% endif %}"><input type="checkbox" id="goal-{{ g.id }}"{% if g.status == 'done' %} checked{% endif %}><label for="goal-{{ g.id }}">{{ g.text }}</label><button type="button" class="chip-x" aria-label="{{ t('wellbeing.goals.remove') }}">×</button></li>
+        {% else %}
+        {% if pd.goals %}<li class="muted">{{ t("wellbeing.goals.empty") }}</li>{% endif %}
+        {% endfor %}
+      </ul>
     </section>
 
     <section class="card stack" id="timer" aria-labelledby="timer-title">
@@ -103,7 +113,18 @@
     <h2 id="foryou-title">{{ t("wellbeing.title") }}</h2>
     <p class="muted">{{ t("wellbeing.subtitle") }}</p>
   </div>
-  <div id="recommendations"></div>
+  <div id="recommendations">
+    {% set r = pd.recommendations %}
+    {% if r and r.crisis %}{{ crisis() }}
+    {% elif r and r["items"] %}
+    <ul class="grid grid-3 plain-list">
+      {% for item in r["items"] %}
+      <li class="card hover-lift stack-tight"><span class="eyebrow">{{ t("emotions.suggestion." ~ item.type) }}</span><p>{{ item.text }}</p>{% if item.type == "breathing" %}<a class="btn btn-mint btn-small" href="#breathe">{{ t("wellbeing.breathe.start") }}</a>{% else %}<div><button type="button" class="btn btn-ghost btn-small">{{ t("wellbeing.addGoal") }}</button></div>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% elif r %}<p class="muted">{{ t("wellbeing.noRecommendations") }}</p>
+    {% endif %}
+  </div>
   <ul class="grid grid-3 plain-list">
     {% for key in ["relax", "ground", "walk"] %}
     <li class="card hover-lift stack-tight reveal">
@@ -114,14 +135,20 @@
   </ul>
   <div class="card stack reveal">
     <h3>{{ t("wellbeing.prompts.title") }}</h3>
-    <ul class="plain-list stack-tight" id="prompts"></ul>
+    <ul class="plain-list stack-tight" id="prompts">{% for text in js_messages().wellbeing.prompts["items"] %}<li class="row row-between prompt"><span>{{ text }}</span><a class="btn btn-ghost btn-small" href="/journal?prompt={{ text|urlencode }}">{{ t("wellbeing.prompts.use") }}</a></li>{% endfor %}</ul>
   </div>
 </section>
 
 <section class="section card stack" aria-labelledby="relation-title">
   <h2 id="relation-title">{{ t("activities.relation.title") }}</h2>
   <p class="hint">{{ t("activities.relation.note") }}</p>
-  <ul class="plain-list stack-tight" id="relation"></ul>
+  <ul class="plain-list stack-tight" id="relation">
+    {% if pd.correlations %}
+    {% set useful = pd.correlations["items"]|rejectattr("r", "none")|rejectattr("strength", "equalto", "none")|list %}
+    {% for c in useful %}<li class="row"><span class="chip chip-tone">{{ t("emotions.factor." ~ c.factor) }}</span><span class="muted">{{ t("stats.strength." ~ c.strength) }}{% if c.direction != "none" %}, {{ t("stats.direction." ~ c.direction) }}{% endif %}</span></li>
+    {% else %}<li class="muted">{{ t("stats.emptyText") }}</li>{% endfor %}
+    {% endif %}
+  </ul>
   <p><a href="/stats">{{ t("activities.relation.link") }}</a></p>
 </section>
 {% endblock %}

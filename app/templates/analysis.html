@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% set active = "analysis" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set ai_off = pd.privacy and not pd.privacy.ai_consent %}
 {% block title %}{{ t("analysis.title") }}{% endblock %}
 
 {% block content %}
@@ -8,7 +10,7 @@
   <p>{{ t("analysis.subtitle") }}</p>
 </div>
 
-<div id="consent-slot"></div>
+<div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>
 
 <div class="split">
   <section class="card stack" aria-labelledby="input-title">
@@ -20,7 +22,7 @@
         <p class="field-error" id="text-error" hidden></p>
       </div>
       <div class="row">
-        <button class="btn" type="submit" id="run">{{ t("analysis.run") }}</button>
+        <button class="btn" type="submit" id="run"{% if ai_off %} disabled{% endif %}>{{ t("analysis.run") }}</button>
         <button class="btn btn-secondary" type="button" id="save" hidden>{{ t("analysis.save") }}</button>
       </div>
     </form>
@@ -40,7 +42,7 @@
       <button type="button" data-period="month" aria-pressed="false">{{ t("analysis.summary.month") }}</button>
     </div>
   </div>
-  <div class="card" id="summary"></div>
+  <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
 </section>
 {% endblock %}
 

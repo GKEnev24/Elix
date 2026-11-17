@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% set active = "assistant" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set ai_off = pd.privacy and not pd.privacy.ai_consent %}
 {% block title %}{{ t("assistant.title") }}{% endblock %}
 
 {% block content %}
@@ -10,7 +12,7 @@
 
 <p class="notice" role="note">{{ t("assistant.note") }}</p>
 
-<div id="consent-slot"></div>
+<div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>
 
 <div class="chat-layout">
   <aside class="card stack chat-list" aria-labelledby="conversations-title">
@@ -18,7 +20,13 @@
       <h2 id="conversations-title">{{ t("assistant.conversations") }}</h2>
       <button class="btn btn-small" type="button" id="new-chat">{{ t("assistant.newChat") }}</button>
     </div>
-    <ul class="plain-list stack-tight" id="conversations"></ul>
+    <ul class="plain-list stack-tight" id="conversations">
+      {% for c in (pd.conversations["items"] if pd.conversations else []) %}
+      <li class="convo-row"><button type="button" class="convo" data-id="{{ c.id }}"><span class="strong clamp">{{ c.title or t("assistant.untitled", date=c.created_at|date) }}</span><span class="small muted">{{ c.updated_at|datetime }}</span></button><button type="button" class="chip-x" aria-label="{{ t('assistant.deleteConversation') }}">×</button></li>
+      {% else %}
+      {% if pd.conversations %}<li class="muted small">{{ t("assistant.noConversations") }}</li>{% endif %}
+      {% endfor %}
+    </ul>
     <div class="card crisis stack-tight">
       <p class="strong">{{ t("assistant.help.title") }}</p>
       <a href="tel:116111">{{ t("assistant.help.helpline") }}</a>
@@ -28,13 +36,13 @@
 
   <section class="card chat" aria-labelledby="chat-title">
     <h2 id="chat-title" class="sr-only">{{ t("assistant.title") }}</h2>
-    <ol class="plain-list messages" id="messages" aria-live="polite" aria-relevant="additions"></ol>
+    <ol class="plain-list messages" id="messages" aria-live="polite" aria-relevant="additions"><li class="msg msg-bot"><span class="sr-only">{{ t("assistant.bot") }}: </span><p class="msg-text">{{ t("assistant.welcome") }}</p></li></ol>
     <p class="typing" id="typing" hidden><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="sr-only">{{ t("assistant.typing") }}</span></p>
-    <div class="chips" id="starters"></div>
+    <div class="chips" id="starters">{% for text in js_messages().assistant.starters %}<button type="button" class="chip">{{ text }}</button>{% endfor %}</div>
     <form class="chat-form" id="chat-form" novalidate>
       <label class="sr-only" for="message">{{ t("assistant.input") }}</label>
       <textarea class="input" id="message" rows="2" maxlength="2000" placeholder="{{ t('assistant.placeholder') }}"></textarea>
-      <button class="btn" type="submit" id="send">{{ t("assistant.send") }}</button>
+      <button class="btn" type="submit" id="send"{% if ai_off %} disabled{% endif %}>{{ t("assistant.send") }}</button>
     </form>
   </section>
 </div>

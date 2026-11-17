@@ -5,11 +5,11 @@ import { api } from "../api.js";
 import { lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError, showLoading } from "../dom.js";
 import { emotionColor, emotionFace, emotionName, setCustomEmotions, triggerName } from "../emotions.js";
-import { formatDate, formatDateTime, formatNumber, t } from "../i18n.js";
+import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
-let period = "month";
+let period = pageData().period || new URLSearchParams(location.search).get("period") || "month";
 let selected = null;
 let data = null;
 
@@ -223,14 +223,14 @@ function drawLinks(links) {
   );
 }
 
-async function load() {
+async function load(given = null) {
   for (const button of document.querySelectorAll("[data-period]")) {
     button.setAttribute("aria-pressed", String(button.dataset.period === period));
   }
   clear($("map-state"));
   $("map").hidden = false;
   try {
-    data = await api.get("/moodmap", { period });
+    data = given || (await api.get("/moodmap", { period }));
   } catch (error) {
     $("map").hidden = true;
     showError($("map-state"), error.message || t("moodmap.loadError"), load);
@@ -260,14 +260,17 @@ async function load() {
 }
 
 for (const button of document.querySelectorAll("[data-period]")) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
     period = button.dataset.period;
+    history.replaceState(null, "", `?period=${period}`);
     load();
   });
 }
 
-api
-  .get("/emotions")
+// the map is already on the page; the script redraws it in place (same size)
+// so the wheel and the list react to clicks, and draws the chart
+(pageData().emotions ? Promise.resolve(pageData().emotions) : api.get("/emotions"))
   .then((list) => setCustomEmotions(list.items.filter((e) => !e.is_builtin)))
   .catch(() => {})
-  .finally(load);
+  .finally(() => load(pageData().moodmap || null));

@@ -3,7 +3,7 @@
 
 import { api } from "../api.js";
 import { busy, clear, confirmDialog, el, showError, toast } from "../dom.js";
-import { formatDate, formatDateTime, t } from "../i18n.js";
+import { formatDate, formatDateTime, pageData, t } from "../i18n.js";
 import { askPermission, permissionState, refreshBell } from "../notify.js";
 
 const $ = (id) => document.getElementById(id);
@@ -149,10 +149,10 @@ $("n-allow").addEventListener("click", async () => {
   drawPermission();
 });
 
-async function loadInbox() {
+async function loadInbox(given = null) {
   const list = $("n-inbox");
   try {
-    const data = await api.get("/notifications");
+    const data = given || (await api.get("/notifications"));
     clear(list);
     if (!data.items.length) {
       list.append(el("li", { class: "muted", text: t("settings.notifications.inboxEmpty") }));
@@ -231,7 +231,12 @@ async function load() {
   clear($("settings-state"));
   $("settings").hidden = false;
   try {
-    const [me, privacy, notifications] = await Promise.all([api.get("/auth/me"), api.get("/privacy"), api.get("/notifications/settings")]);
+    const initial = pageData();
+    const [me, privacy, notifications] = await Promise.all([
+      initial.user || initial.profile ? { user: initial.user || initial.profile } : api.get("/auth/me"),
+      initial.privacy || api.get("/privacy"),
+      initial.notification_settings || api.get("/notifications/settings"),
+    ]);
     if (me.user) fillProfile(me.user);
     fillPrivacy(privacy);
     fillNotifications(notifications);
@@ -241,7 +246,7 @@ async function load() {
     return;
   }
   drawPermission();
-  loadInbox();
+  loadInbox(pageData().notifications || null);
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }
 

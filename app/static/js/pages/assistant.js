@@ -5,7 +5,7 @@ import { consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
 import { clear, confirmDialog, crisisCard, el, showError, toast } from "../dom.js";
 import { suggestionName } from "../emotions.js";
-import { formatDate, formatDateTime, t } from "../i18n.js";
+import { formatDate, formatDateTime, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 let conversationId = null;
@@ -119,11 +119,11 @@ async function openConversation(id) {
   }
 }
 
-async function loadConversations() {
+async function loadConversations(given = null) {
   const list = $("conversations");
-  let data;
+  let data = given;
   try {
-    data = await api.get("/ai/conversations");
+    if (!data) data = await api.get("/ai/conversations");
   } catch {
     return;
   }
@@ -169,13 +169,14 @@ function askConsent() {
 
 async function init() {
   showWelcome();
+  const initial = pageData();
   try {
-    const privacy = await api.get("/privacy");
+    const privacy = initial.privacy || (await api.get("/privacy"));
     if (!privacy.ai_consent) askConsent();
   } catch {
     /* the server will say if consent is missing */
   }
-  loadConversations();
+  loadConversations(initial.conversations || null);
 }
 
 init();

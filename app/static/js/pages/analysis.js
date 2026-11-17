@@ -4,7 +4,7 @@
 import { analysisCard, consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
 import { busy, clear, el, showError, showLoading, toast } from "../dom.js";
-import { formatDate, t } from "../i18n.js";
+import { formatDate, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 let aiConsent = true;
@@ -105,7 +105,7 @@ for (const button of document.querySelectorAll("[data-period]")) {
 
 async function init() {
   try {
-    const privacy = await api.get("/privacy");
+    const privacy = pageData().privacy || (await api.get("/privacy"));
     if (!privacy.ai_consent) needConsent();
   } catch {
     /* the server will say if consent is missing */

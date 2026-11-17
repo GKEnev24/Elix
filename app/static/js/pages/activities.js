@@ -4,7 +4,7 @@
 import { api } from "../api.js";
 import { busy, clear, crisisCard, el, showError, toast } from "../dom.js";
 import { suggestionName } from "../emotions.js";
-import { t } from "../i18n.js";
+import { pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const SCALES = ["sleep_quality", "school_work", "social", "stress_level"];
@@ -65,10 +65,10 @@ function fill(data) {
   $("day-status").textContent = data.exists === false ? t("activities.notSaved") : "";
 }
 
-async function loadDay() {
-  $("day-status").textContent = t("common.state.loading");
+async function loadDay(given = null) {
+  if (!given) $("day-status").textContent = t("common.state.loading");
   try {
-    fill(await api.get("/activities", { date: $("day").value }));
+    fill(given || (await api.get("/activities", { date: $("day").value })));
   } catch (error) {
     $("day-status").textContent = error.message || t("activities.loadError");
   }
@@ -115,10 +115,10 @@ $("factors").addEventListener("submit", async (event) => {
 
 // ---------- factor and mood ----------
 
-async function loadRelation() {
+async function loadRelation(given = null) {
   const list = $("relation");
   try {
-    const data = await api.get("/stats/correlations", { period: "month" });
+    const data = given || (await api.get("/stats/correlations", { period: "month" }));
     const useful = data.items.filter((c) => c.r !== null && c.strength !== "none");
     clear(list).append(
       ...(useful.length
@@ -231,9 +231,9 @@ $("goal-form").addEventListener("submit", async (event) => {
   }
 });
 
-async function loadGoals() {
+async function loadGoals(given = null) {
   try {
-    drawGoals((await api.get("/goals")).items);
+    drawGoals((given || (await api.get("/goals"))).items);
   } catch {
     drawGoals([]);
   }
@@ -298,10 +298,10 @@ $("timer-reset").addEventListener("click", () => {
 
 // ---------- suggestions and prompts ----------
 
-async function loadRecommendations() {
+async function loadRecommendations(given = null) {
   const box = $("recommendations");
   try {
-    const data = await api.get("/ai/recommendations");
+    const data = given || (await api.get("/ai/recommendations"));
     if (data.crisis) {
       clear(box).append(crisisCard());
       return;
@@ -353,11 +353,14 @@ function drawPrompts() {
   );
 }
 
-$("day").value = isoDay(new Date());
+// the server drew the day, goals, suggestions and links; the script takes the
+// same data so its buttons work, and fetches only what the page lacks
+const initial = pageData();
+if (!$("day").value) $("day").value = isoDay(new Date());
 $("day").max = isoDay(new Date());
 drawTimer();
 drawPrompts();
-loadDay();
-loadGoals();
-loadRecommendations();
-loadRelation();
+loadDay(initial.factors || null);
+loadGoals(initial.goals || null);
+loadRecommendations(initial.recommendations || null);
+loadRelation(initial.correlations || null);
