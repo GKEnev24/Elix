@@ -10,8 +10,9 @@ import requests
 
 TIMEOUT_SECONDS = 60
 TEMPERATURE = 0.3
-# the default context is too small for the prompt, the examples and a long entry
-CONTEXT_TOKENS = 8192
+# The analysis prompt with its examples is about 2800 tokens, so the default 2048
+# would cut it off. 8192 makes Ollama crash on load when free RAM is low.
+CONTEXT_TOKENS = 4096
 
 DEFAULT_URL = "http://localhost:11434"
 DEFAULT_MODEL = "gemma3:4b"
