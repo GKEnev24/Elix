@@ -32,9 +32,8 @@ def _blank_to_none(value):
 
 # a short label such as "13-14" or "15-18"; the settings page offers the choices.
 # An empty choice ("") means "not set".
-AgeGroup = Annotated[
-    str, BeforeValidator(_blank_to_none), Field(min_length=1, max_length=20, pattern=r"^[0-9a-z_+\-]+$")
-]
+AgeGroup = Annotated[str, Field(min_length=1, max_length=20, pattern=r"^[0-9a-z_+\-]+$")]
+AgeGroupIn = Annotated[AgeGroup | None, BeforeValidator(_blank_to_none)]
 AvatarColor = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 ProfileVisibility = Literal["private", "public"]
 
@@ -91,7 +90,7 @@ class ProfileUpdateIn(Schema):
     display_name: DisplayName | None = None
     language: Locale | None = None
     timezone: Annotated[str, Field(max_length=64)] | None = None
-    age_group: AgeGroup | None = None
+    age_group: AgeGroupIn = None
     avatar_color: AvatarColor | None = None
 
 
