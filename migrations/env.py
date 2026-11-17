@@ -72,6 +72,15 @@ def run_migrations_offline():
         context.run_migrations()
 
 
+# Postgres stores expression indexes in its own normalised form, so comparing
+# them always looks like a change. They are created by hand in migrations.
+EXPRESSION_INDEXES = {"ix_journal_entries_search"}
+
+
+def include_object(obj, name, type_, reflected, compare_to):
+    return not (type_ == "index" and name in EXPRESSION_INDEXES)
+
+
 def run_migrations_online():
     """Run migrations in 'online' mode.
 
@@ -93,6 +102,8 @@ def run_migrations_online():
     conf_args = current_app.extensions['migrate'].configure_args
     if conf_args.get("process_revision_directives") is None:
         conf_args["process_revision_directives"] = process_revision_directives
+    if conf_args.get("include_object") is None:
+        conf_args["include_object"] = include_object
 
     connectable = get_engine()
 
