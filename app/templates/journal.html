@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set active = "journal" %}
+{% block title %}{{ t("journal.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head row row-between">
+  <div>
+    <h1>{{ t("journal.title") }}</h1>
+    <p>{{ t("journal.subtitle") }}</p>
+  </div>
+  <button class="btn" type="button" id="new-entry" aria-expanded="false" aria-controls="composer">{{ t("journal.new") }}</button>
+</div>
+
+<section class="card stack animate-drop" id="composer" aria-labelledby="composer-title" hidden>
+  <h2 id="composer-title">{{ t("journal.form.newTitle") }}</h2>
+  <p class="hint" id="ai-off" hidden>{{ t("journal.form.aiOff") }} <a href="/settings#privacy">{{ t("common.nav.settings") }}</a></p>
+  {% include "_journal_form.html" %}
+</section>
+
+<form class="card filters" id="filters" role="search">
+  <div class="field filters-search">
+    <label for="f-q">{{ t("journal.search") }}</label>
+    <input class="input" id="f-q" type="search" maxlength="100" placeholder="{{ t('journal.searchPlaceholder') }}">
+  </div>
+  <div class="field">
+    <label for="f-from">{{ t("journal.filters.from") }}</label>
+    <input class="input" id="f-from" type="date">
+  </div>
+  <div class="field">
+    <label for="f-to">{{ t("journal.filters.to") }}</label>
+    <input class="input" id="f-to" type="date">
+  </div>
+  <div class="field">
+    <label for="f-emotion">{{ t("journal.filters.emotion") }}</label>
+    <select class="input" id="f-emotion"><option value="">{{ t("journal.filters.any") }}</option></select>
+  </div>
+  <div class="field">
+    <label for="f-activity">{{ t("journal.filters.activity") }}</label>
+    <input class="input" id="f-activity" maxlength="40">
+  </div>
+  <div class="row filters-actions">
+    <button class="btn btn-small" type="submit">{{ t("journal.filters.apply") }}</button>
+    <button class="btn btn-ghost btn-small" type="reset">{{ t("journal.filters.reset") }}</button>
+  </div>
+</form>
+
+<div id="entries" class="section"></div>
+<div class="row"><button class="btn btn-secondary" type="button" id="more" hidden>{{ t("common.actions.loadMore") }}</button></div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/journal.js') }}"></script>{% endblock %}

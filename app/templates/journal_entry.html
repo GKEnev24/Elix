@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set active = "journal" %}
+{% block title %}{{ t("journal.title") }}{% endblock %}
+
+{% block content %}
+<p><a href="/journal">← {{ t("journal.entry.back") }}</a></p>
+
+<div id="entry" data-entry-id="{{ entry_id }}" class="split split-wide">
+  <article class="card stack" aria-labelledby="entry-heading" id="entry-view">
+    <h1 id="entry-heading"><span class="skeleton" aria-hidden="true"></span><span class="sr-only">{{ t("common.state.loading") }}</span></h1>
+    <div id="entry-content" class="stack"></div>
+  </article>
+
+  <section class="card stack" id="entry-edit" aria-labelledby="edit-title" hidden>
+    <h2 id="edit-title">{{ t("journal.form.editTitle") }}</h2>
+    {% include "_journal_form.html" %}
+  </section>
+
+  <div class="stack" id="entry-side">
+    <section class="card stack" aria-labelledby="analysis-title">
+      <h2 id="analysis-title">{{ t("analysis.title") }}</h2>
+      <div id="analysis"></div>
+    </section>
+    <div id="compare"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/journal_entry.js') }}"></script>{% endblock %}
