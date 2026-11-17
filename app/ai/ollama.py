@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from typing import Any, Protocol
 
 import requests
@@ -20,6 +21,11 @@ MAX_ANSWER_TOKENS = 900
 DEFAULT_URL = "http://localhost:11434"
 DEFAULT_MODEL = "gemma3:4b"
 
+# One GPU serves everybody. Calls beyond this many at once wait in line for
+# QUEUE_WAIT_SECONDS and then fail fast with ModelBusy instead of piling up.
+MAX_CONCURRENT_CALLS = max(1, int(os.environ.get("ELIX_AI_MAX_CONCURRENT", "1")))
+QUEUE_WAIT_SECONDS = float(os.environ.get("ELIX_AI_QUEUE_WAIT", "20"))
+
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": "..."}
 
 
@@ -29,6 +35,10 @@ class AIError(Exception):
 
 class ModelUnavailable(AIError):
     """Ollama cannot be reached, timed out or answered with an error status."""
+
+
+class ModelBusy(ModelUnavailable):
+    """Too many model calls are running; the caller should try again shortly."""
 
 
 class ModelBadOutput(AIError):
@@ -41,6 +51,38 @@ class ChatClient(Protocol):
     def chat_text(self, messages: list[Message]) -> str: ...
 
 
+class _Gate:
+    """Process-wide limit on how many model calls run at the same time."""
+
+    def __init__(self, size: int, wait: float) -> None:
+        self.size = size
+        self.wait = wait
+        self._slots = threading.BoundedSemaphore(size)
+
+    def __enter__(self) -> None:
+        if not self._slots.acquire(timeout=self.wait):
+            raise ModelBusy("the model is busy with other requests")
+
+    def __exit__(self, *exc: object) -> None:
+        self._slots.release()
+
+
+_gate = _Gate(MAX_CONCURRENT_CALLS, QUEUE_WAIT_SECONDS)
+
+
+def configure_limits(max_concurrent: int | None = None, queue_wait: float | None = None) -> None:
+    """Change the call limit (used by tests and app start-up). Do not call while requests run."""
+    global _gate
+    _gate = _Gate(
+        max(1, max_concurrent if max_concurrent is not None else _gate.size),
+        queue_wait if queue_wait is not None else _gate.wait,
+    )
+
+
+def model_gate() -> _Gate:
+    return _gate
+
+
 class OllamaClient:
     def __init__(
         self,
@@ -51,6 +93,10 @@ class OllamaClient:
         self.url = (url or os.environ.get("OLLAMA_URL") or DEFAULT_URL).rstrip("/")
         self.model = model or os.environ.get("OLLAMA_MODEL") or DEFAULT_MODEL
         self.timeout = timeout
+
+    def _post(self, body: dict[str, Any]) -> requests.Response:
+        with model_gate():
+            return requests.post(f"{self.url}/api/chat", json=body, timeout=self.timeout)
 
     def _chat(self, messages: list[Message], schema: dict[str, Any] | None) -> str:
         body: dict[str, Any] = {
@@ -66,21 +112,24 @@ class OllamaClient:
         if schema is not None:
             body["format"] = schema
 
-        # error messages never include the request, so entry text cannot leak into logs
+        # Every error below is raised `from None` with a fixed message: no request,
+        # response body or chained exception ever carries entry text into a log.
         try:
-            response = requests.post(f"{self.url}/api/chat", json=body, timeout=self.timeout)
-        except requests.Timeout as exc:
-            raise ModelUnavailable("the model did not answer in time") from exc
-        except requests.RequestException as exc:
-            raise ModelUnavailable("the model server is not reachable") from exc
+            response = self._post(body)
+        except ModelBusy:
+            raise
+        except requests.Timeout:
+            raise ModelUnavailable("the model did not answer in time") from None
+        except requests.RequestException:
+            raise ModelUnavailable("the model server is not reachable") from None
 
         if response.status_code != 200:
             raise ModelUnavailable(f"the model server answered with status {response.status_code}")
 
         try:
             content = response.json()["message"]["content"]
-        except (ValueError, KeyError, TypeError) as exc:
-            raise ModelBadOutput("unexpected response from the model server") from exc
+        except (ValueError, KeyError, TypeError):
+            raise ModelBadOutput("unexpected response from the model server") from None
         if not isinstance(content, str) or not content.strip():
             raise ModelBadOutput("the model returned an empty message")
         return content
@@ -90,8 +139,8 @@ class OllamaClient:
         content = self._chat(messages, schema)
         try:
             return json.loads(content)
-        except ValueError as exc:
-            raise ModelBadOutput("the model returned invalid JSON") from exc
+        except ValueError:
+            raise ModelBadOutput("the model returned invalid JSON") from None
 
     def chat_text(self, messages: list[Message]) -> str:
         return self._chat(messages, None).strip()
