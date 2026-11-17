@@ -1,15 +1,35 @@
-"""HTML pages. The templates live in app/templates."""
+"""HTML pages. The templates live in app/templates.
 
+Signed-in pages are rendered with their data already in them: the same view
+functions the JSON API uses (app/services/views.py) build it, it is passed to
+the template under `page_data`, and base.html also writes it into
+<script type="application/json" id="page-data"> so the page script starts
+without a second request. No page waits for the AI model: AI parts come from
+stored results or are fetched by the script after load.
+"""
+
+from datetime import date
 from uuid import UUID
 
 from flask import Blueprint, abort, make_response, redirect, render_template, request
 from flask_login import current_user, login_required
+from pydantic import BaseModel
+
+from app.errors import ApiError
+from app.extensions import db
+from app.repositories import notifications as notifications_repo
+from app.schemas.journal import JournalListQuery
+from app.schemas.moods import MoodListQuery
+from app.services import views
+from app.services.api import validate
+from app.services.periods import local_today
 
 bp = Blueprint("pages", __name__)
 
 LANG_COOKIE = "elix_lang"
 LANGUAGES = ("bg", "en")
 ONE_YEAR = 60 * 60 * 24 * 365
+FIRST_PAGE = 20
 
 
 def safe_next(target: str | None, fallback: str = "/") -> str:
@@ -68,23 +88,85 @@ def set_language(code: str):
 # ---------- signed-in users only ----------
 
 
-def _page(rule: str, template: str, endpoint: str):
-    @login_required
-    def view():
-        return render_template(template)
+def _json(value):
+    """Response models become the same JSON the API sends; everything else stays as it is."""
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json")
+    return value
 
-    bp.add_url_rule(rule, endpoint, view)
+
+def _render(template: str, data: dict, **context):
+    page_data = {key: _json(value) for key, value in data.items()}
+    # settings rows may have been created with their defaults while building the data
+    db.session.commit()
+    return render_template(
+        template,
+        page_data=page_data,
+        unread_notifications=notifications_repo.unread_count(db.session, current_user.id),
+        **context,
+    )
 
 
-_page("/dashboard", "dashboard.html", "dashboard")
-_page("/mood", "mood.html", "mood")
-_page("/analysis", "analysis.html", "analysis")
-_page("/mood-map", "mood_map.html", "mood_map")
-_page("/assistant", "assistant.html", "assistant")
-_page("/journal", "journal.html", "journal")
-_page("/stats", "stats.html", "stats")
-_page("/activities", "activities.html", "activities")
-_page("/settings", "settings.html", "settings")
+def _period(default: str, allowed: tuple[str, ...]) -> str:
+    period = request.args.get("period", default)
+    return period if period in allowed else default
+
+
+@bp.get("/dashboard")
+@login_required
+def dashboard():
+    return _render(
+        "dashboard.html",
+        {
+            "dashboard": views.dashboard(),
+            # saved suggestions only; fresh ones and the summary are fetched by the script
+            "recommendations": views.stored_recommendations(),
+            "summary": None,
+        },
+    )
+
+
+@bp.get("/mood")
+@login_required
+def mood():
+    month = request.args.get("month")
+    try:
+        calendar = views.mood_calendar(month)
+    except ApiError:
+        calendar = views.mood_calendar(None)
+    return _render(
+        "mood.html",
+        {
+            "moods": views.moods(MoodListQuery(limit=FIRST_PAGE)),
+            "calendar": calendar,
+            "emotions": views.emotions(),
+        },
+    )
+
+
+def _journal_query() -> tuple[JournalListQuery, dict]:
+    """Filters and search from the address bar; anything invalid is dropped."""
+    raw = {k: v for k, v in request.args.items() if v and k in ("q", "from", "to", "emotion", "activity")}
+    try:
+        q = validate(JournalListQuery, {**raw, "limit": FIRST_PAGE})
+    except ApiError:
+        raw, q = {}, JournalListQuery(limit=FIRST_PAGE)
+    return q, raw
+
+
+@bp.get("/journal")
+@login_required
+def journal():
+    q, filters = _journal_query()
+    return _render(
+        "journal.html",
+        {
+            "journal": views.journal_list(q),
+            "filters": filters,
+            "emotions": views.emotions(),
+            "privacy": views.privacy(),
+        },
+    )
 
 
 @bp.get("/journal/<entry_id>")
@@ -92,6 +174,89 @@ _page("/settings", "settings.html", "settings")
 def journal_entry(entry_id: str):
     try:
         UUID(entry_id)
-    except ValueError:
+        entry = views.journal_entry(entry_id)
+    except (ValueError, ApiError):
         abort(404)
-    return render_template("journal_entry.html", entry_id=entry_id)
+    return _render(
+        "journal_entry.html",
+        {"entry": entry, "emotions": views.emotions(), "privacy": views.privacy()},
+        entry_id=entry_id,
+    )
+
+
+@bp.get("/analysis")
+@login_required
+def analysis():
+    return _render(
+        "analysis.html",
+        {
+            "privacy": views.privacy(),
+            "journal": views.journal_list(JournalListQuery(limit=5)),
+            "summary": None,  # written by the model, fetched by the script
+        },
+    )
+
+
+@bp.get("/stats")
+@login_required
+def stats():
+    period = _period("week", ("day", "week", "month"))
+    return _render(
+        "stats.html",
+        {
+            "period": period,
+            "overview": views.stats_overview(period),
+            "distribution": views.stats_distribution(period),
+            "trend": views.stats_trend(period),
+            "compare_weeks": views.stats_compare_weeks(),
+            "correlations": views.stats_correlations(period),
+        },
+    )
+
+
+@bp.get("/mood-map")
+@login_required
+def mood_map():
+    period = _period("week", ("week", "month"))
+    return _render("mood_map.html", {"period": period, "moodmap": views.mood_map(period)})
+
+
+@bp.get("/activities")
+@login_required
+def activities():
+    day = local_today()
+    raw = request.args.get("date")
+    if raw:
+        try:
+            day = min(date.fromisoformat(raw), local_today())
+        except ValueError:
+            pass
+    return _render(
+        "activities.html",
+        {
+            "factors": views.factors_day(day),
+            "correlations": views.stats_correlations("month"),
+            "goals": views.goals(),
+            "recommendations": views.stored_recommendations(),
+        },
+    )
+
+
+@bp.get("/settings")
+@login_required
+def settings():
+    return _render(
+        "settings.html",
+        {
+            "profile": views.profile(),
+            "privacy": views.privacy(),
+            "notification_settings": views.notification_settings(),
+            "notifications": views.notifications(),
+        },
+    )
+
+
+@bp.get("/assistant")
+@login_required
+def assistant():
+    return _render("assistant.html", {"conversations": views.conversations(), "privacy": views.privacy()})
