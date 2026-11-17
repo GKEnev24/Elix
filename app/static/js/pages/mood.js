@@ -309,13 +309,24 @@ async function loadHistory(fresh = false, given = null) {
 
 $("more").addEventListener("click", () => busy($("more"), null, () => loadHistory(false)));
 
+
+// keeps the address bar in step with the filters, so a reload shows the same list
+function syncAddress(values) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) if (value) params.set(key, value);
+  const text = params.toString();
+  history.replaceState(null, "", text ? `?${text}` : location.pathname);
+}
+
 $("filters").addEventListener("submit", (event) => {
   event.preventDefault();
   filters = { from: $("f-from").value, to: $("f-to").value, emotion: $("f-emotion").value };
+  syncAddress(filters);
   loadHistory(true);
 });
 $("filters").addEventListener("reset", () => {
   filters = {};
+  syncAddress({});
   setTimeout(() => loadHistory(true));
 });
 
