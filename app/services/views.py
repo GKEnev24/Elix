@@ -45,6 +45,8 @@ from app.schemas.stats import (
     StatsOverviewOut,
     TodayCheckin,
     TrendOut,
+    TriggerMood,
+    WeekdayMood,
     WeekSummary,
 )
 
@@ -177,17 +179,21 @@ def journal_entry(entry_id: str) -> JournalOut:
 # -------------------------------------------------------------------- stats
 
 
+def _bundle(start, end) -> dict:
+    """Every statistic of one period from a single load (three queries)."""
+    return stats_repo.period_bundle(db.session, user_id(), start, end, user_tz())
+
+
 def stats_overview(period: str) -> StatsOverviewOut:
     first, last, start, end = period_range(period)
-    counts = stats_repo.total_entries(db.session, user_id(), start, end)
-    summary = stats_repo.period_summary(db.session, user_id(), start, end)
+    data = _bundle(start, end)
     return StatsOverviewOut(
         period=period, date_from=first, date_to=last,
-        entry_count=counts["journal"], checkin_count=counts["moods"],
-        avg_mood=summary["avg_mood"],
-        top_emotions=insights.emotion_counts(start, end, top=5),
-        top_triggers=insights.trigger_moods(start, end, top=5),
-        by_weekday=insights.weekdays(start, end),
+        entry_count=data["counts"]["journal"], checkin_count=data["counts"]["moods"],
+        avg_mood=data["summary"]["avg_mood"],
+        top_emotions=[EmotionCount(**e) for e in data["emotion_frequency"][:5]],
+        top_triggers=[TriggerMood(**t) for t in data["trigger_mood"][:5]],
+        by_weekday=[WeekdayMood(**w) for w in data["weekday_averages"]],
         streak_days=insights.streak_days(),
     )
 
@@ -280,15 +286,16 @@ def dashboard() -> DashboardOut:
 def mood_map(period: str) -> MoodMapOut:
     first, last, start, end = period_range(period)
     prev_start, prev_end = previous_range(period)
-    slices = insights.wheel(start, end)
+    data = _bundle(start, end)
+    slices = insights.wheel(start, end, data["emotion_frequency"])
     return MoodMapOut(
         period=period, date_from=first, date_to=last,
         entry_count=sum(s.count for s in slices),
         wheel=slices,
         changes=insights.emotion_changes(slices, prev_start, prev_end),
-        trend=insights.daily_trend(first, last),
-        triggers=insights.trigger_moods(start, end),
-        by_weekday=insights.weekdays(start, end),
+        trend=insights.daily_trend(first, last, data["daily_mood"]),
+        triggers=[TriggerMood(**t) for t in data["trigger_mood"]],
+        by_weekday=[WeekdayMood(**w) for w in data["weekday_averages"]],
         activity_links=insights.activity_links(first, last),
     )
 
