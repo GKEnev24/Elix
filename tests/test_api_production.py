@@ -20,11 +20,28 @@ class Production(TestConfig):
     SECRET_KEY = STRONG_SECRET
 
 
+_made: list = []
+
+
 def make(config):
+    """An app of its own with fresh tables; they are dropped again after the test."""
     app = create_app(config)
     with app.app_context():
         db.create_all()
+    _made.append(app)
     return app
+
+
+@pytest.fixture(autouse=True)
+def drop_made_tables():
+    """On a shared PostgreSQL test database, tables left behind would break the next test."""
+    yield
+    while _made:
+        app = _made.pop()
+        with app.app_context():
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
 
 
 # ---------------------------------------------------------- start-up checks

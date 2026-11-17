@@ -169,10 +169,16 @@ def test_login_is_rate_limited():
     client = app.test_client()
     with app.app_context():
         db.create_all()
-        codes = [
-            client.post("/api/auth/login", json={"email": "x@example.test", "password": "whatever1"}).status_code
-            for _ in range(6)
-        ]
+        try:
+            codes = [
+                client.post("/api/auth/login", json={"email": "x@example.test", "password": "whatever1"}).status_code
+                for _ in range(6)
+            ]
+        finally:
+            # a shared PostgreSQL test database must not keep these tables
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
     assert codes[:5] == [401] * 5
     assert codes[5] == 429
 

@@ -42,10 +42,10 @@ def page_data(res) -> dict:
 
 # the contract agreed with Frontend: each value is the matching API answer
 PAGES = {
-    "/dashboard": {"dashboard"},
+    "/dashboard": {"dashboard", "summary"},
     "/mood": {"emotions", "moods", "calendar"},
     "/journal": {"emotions", "privacy", "journal"},
-    "/analysis": {"privacy"},
+    "/analysis": {"privacy", "summary_week", "summary_month"},
     "/stats": {"emotions", "overview", "distribution", "trend", "compare_weeks", "correlations"},
     "/mood-map": {"emotions", "moodmap"},
     "/activities": {"factors", "goals", "recommendations", "correlations"},
@@ -201,3 +201,49 @@ def test_security_headers_are_unchanged(demo):
     res = client.get("/dashboard")
     assert res.headers["Content-Security-Policy"].startswith("default-src 'self'; script-src 'self';")
     assert res.headers["X-Frame-Options"] == "DENY"
+
+
+def test_pages_show_stored_ai_results_without_the_model(demo):
+    """Summary and suggestions: stored by the API route, then read by the page with no model call."""
+    from tests.test_api_journal import FakeModel
+
+    app, client = demo
+    client.patch("/api/privacy", json={"ai_consent": True})
+    client.post("/api/journal", json={"body": "Stressful maths test today."})
+
+    before = page_data(client.get("/dashboard"))["summary"]
+    assert before["needs_refresh"] is True and before["text"] is None
+
+    fake = FakeModel()
+    app.extensions["elix_ai_client"] = fake
+    assert client.get("/api/ai/summary?period=week").get_json()["text"]
+    assert client.get("/api/ai/recommendations").get_json()["items"]
+    calls = fake.calls
+
+    # the API answers again from the store while the data is unchanged
+    client.get("/api/ai/summary?period=week")
+    client.get("/api/ai/recommendations")
+    assert fake.calls == calls
+
+    class Exploding:
+        def chat_json(self, *a, **k):
+            raise AssertionError("a page asked the model")
+
+        chat_text = chat_json
+
+    app.extensions["elix_ai_client"] = Exploding()
+    after = page_data(client.get("/dashboard"))["summary"]
+    assert after["text"] and after["needs_refresh"] is False
+    recs = page_data(client.get("/activities"))["recommendations"]
+    assert recs["items"] and recs["needs_refresh"] is False
+
+    # new data makes the stored summary stale, and the page says so
+    app.extensions["elix_ai_client"] = fake
+    client.post("/api/journal", json={"body": "A calmer evening."})
+    app.extensions["elix_ai_client"] = Exploding()
+    assert page_data(client.get("/dashboard"))["summary"]["needs_refresh"] is True
+
+    # withdrawing consent hides them
+    client.patch("/api/privacy", json={"ai_consent": False})
+    assert page_data(client.get("/dashboard"))["summary"] is None
+    assert page_data(client.get("/activities"))["recommendations"] is None
