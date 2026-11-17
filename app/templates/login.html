@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_auth.html" import field, submit %}
+{% block title %}{{ t("auth.login.title") }}{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <form class="card stack" data-auth="login" novalidate>
+    <div class="page-head">
+      <h1>{{ t("auth.login.title") }}</h1>
+      <p>{{ t("auth.login.subtitle") }}</p>
+    </div>
+    {{ field("email", t("auth.fields.email"), "email", "email") }}
+    {{ field("password", t("auth.fields.password"), "password", "current-password") }}
+    <label class="check"><input type="checkbox" name="remember"> {{ t("auth.login.remember") }}</label>
+    {{ submit(t("auth.login.submit")) }}
+    <p><a href="/forgot-password">{{ t("auth.login.forgot") }}</a></p>
+    <p class="muted">{{ t("auth.login.noAccount") }} <a href="/register">{{ t("auth.login.toRegister") }}</a></p>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/auth.js') }}"></script>{% endblock %}
