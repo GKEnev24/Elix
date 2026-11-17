@@ -35,7 +35,7 @@ from app.schemas.ai import (
 )
 from app.schemas.common import OkOut
 from app.schemas.journal import AnalysisOut
-from app.services import ai_bridge, views
+from app.services import ai_bridge, ai_results, views
 from app.services.api import api_error, body, send, user_id
 from app.services.periods import period_range
 from app.services.serialize import check_crisis
@@ -143,24 +143,19 @@ def compare():
 @login_required
 @ai_bridge.ai_limited
 def summary():
+    """The stored summary while it still fits the data, otherwise a new one (then stored)."""
     ai_bridge.require_consent()
     period = request.args.get("period", "week")
     if period not in ("week", "month"):
         raise api_error("invalid_input", 400, {"period": "use week or month"})
-    first, last, start, end = period_range(period)
-    entries = journal_repo.entries_between(db.session, user_id(), start, end)
-    factors = factors_repo.factors_range(db.session, user_id(), first, last)
-    if not entries:
-        return send(SummaryOut(period=period, date_from=first, date_to=last, entry_count=0, text=None))
-    with ai_bridge.model_call():
-        result = ai.summarize(
-            [ai_bridge.entry_input(e) for e in entries], factors, period, _locale(),
-            client=ai_bridge.client(),
-        )
+    out = ai_results.fresh_summary(period)
+    result = out["result"]
+    count = result.get("entry_count", 0)
     return send(
         SummaryOut(
-            period=period, date_from=first, date_to=last, entry_count=result.entry_count,
-            text=result.text, generated_at=datetime.now(UTC),
+            period=period, date_from=out["first"], date_to=out["last"], entry_count=count,
+            text=result.get("text") if count else None,
+            generated_at=out["generated_at"] if count else None,
         )
     )
 
@@ -169,28 +164,12 @@ def summary():
 @login_required
 @ai_bridge.ai_limited
 def recommendations():
-    """Fresh suggestions with ?refresh=1, otherwise the latest saved ones."""
+    """The saved suggestions while they still fit the data; new ones when it changed or with ?refresh=1."""
     ai_bridge.require_consent()
-    saved = goals_repo.list_recommendations(db.session, user_id(), limit=6)
-    if saved and request.args.get("refresh") not in ("1", "true"):
-        return send(RecommendationsOut(items=[_recommendation(r) for r in saved]))
-
-    entries = _recent_entries()
-    profile = {"display_name": current_user.display_name, "age_group": current_user.age_group}
-    preferences = {
-        "active_goals": [g.text for g in goals_repo.list_goals(db.session, user_id(), status="active")]
-    }
-    with ai_bridge.model_call():
-        result = ai.recommend(
-            profile, [ai_bridge.entry_input(e) for e in entries], _recent_factors(),
-            preferences, _locale(), client=ai_bridge.client(),
-        )
-    if result.crisis:
+    force = request.args.get("refresh") in ("1", "true")
+    rows, crisis = ai_results.fresh_recommendations(force=force)
+    if crisis:
         return send(RecommendationsOut(items=[], crisis=True))
-    rows = goals_repo.add_recommendations(
-        db.session, user_id(), [(item.type, item.text) for item in result.items]
-    )
-    db.session.commit()
     return send(RecommendationsOut(items=[_recommendation(r) for r in rows]))
 
 
@@ -326,8 +305,7 @@ def chat():
 @bp.get("/ai/conversations")
 @login_required
 def list_conversations():
-    rows = chat_repo.list_conversations(db.session, user_id())
-    return send(ConversationListOut(items=[_conversation(c) for c in rows]))
+    return send(views.conversations())
 
 
 @bp.get("/ai/conversations/<conversation_id>")
