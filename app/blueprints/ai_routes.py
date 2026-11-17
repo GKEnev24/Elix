@@ -77,6 +77,8 @@ def analyze():
     try:
         with ai_bridge.model_call():
             result = ai_bridge.analyze_text(data.text, data.locale or _locale())
+    except getattr(ai, "ModelBusy", ()):
+        raise api_error("ai_busy", 503) from None
     except (ai.AIError, ValueError):
         raise api_error("ai_unavailable", 503) from None
     emotions = [{"key": e.key, "intensity": e.intensity} for e in result.emotions]
