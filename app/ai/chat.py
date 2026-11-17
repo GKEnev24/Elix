@@ -12,7 +12,7 @@ from . import i18n_text
 from .analyze import clean_text, confirm_crisis
 from .crisis import check_crisis
 from .keys import normalize_locale
-from .ollama import AIError, ChatClient, Message, get_client
+from .ollama import AIError, ChatClient, Message, ModelBusy, get_client
 from .patterns import describe_patterns
 from .prompts import chat_system_prompt
 from .schemas import ChatReply, Patterns, RawChat
@@ -23,11 +23,12 @@ CHAT_SCHEMA: dict[str, Any] = {
     "required": ["reply", "crisis"],
 }
 
-# history is trimmed so the prompt, the context and the answer fit the model's context
+# Everything must fit the 4096-token model context next to the ~900-token system
+# prompt and the answer. Bulgarian runs about 3 characters a token.
 MAX_HISTORY_MESSAGES = 12
-MAX_HISTORY_CHARS = 6000
-MAX_MESSAGE_CHARS = 2000
-MAX_CONTEXT_CHARS = 1500
+MAX_HISTORY_CHARS = 3500
+MAX_MESSAGE_CHARS = 1000
+MAX_CONTEXT_CHARS = 1200
 
 
 def _get(source: Any, name: str) -> Any:
@@ -134,6 +135,8 @@ def reply(
 
     try:
         parsed = RawChat.model_validate(chat.chat_json(messages, CHAT_SCHEMA))
+    except ModelBusy:
+        return ChatReply(text=i18n_text.text(locale, "model_busy"), source="fallback")
     except (AIError, ValidationError):
         return ChatReply(text=i18n_text.text(locale, "chat_unavailable"), source="fallback")
 

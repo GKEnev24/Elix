@@ -17,7 +17,7 @@ from .keys import (
     compute_mood_score,
     normalize_locale,
 )
-from .ollama import AIError, ChatClient, ModelBadOutput, get_client
+from .ollama import AIError, ChatClient, ModelBadOutput, ModelUnavailable, get_client
 from .prompts import analysis_messages, crisis_check_messages
 from .schemas import (
     Analysis,
@@ -29,6 +29,22 @@ from .schemas import (
 )
 
 MAX_PHRASE_LENGTH = 60
+
+# The analysis prompt with its examples is about 2800 tokens and the model context
+# is 4096 with up to 900 for the answer, so the entry gets roughly 400 tokens.
+# Measured: a 1500-character Bulgarian entry made a 3214-token prompt, too much;
+# 1200 characters fit. Longer entries keep their start and their end.
+MAX_ENTRY_CHARS = 1200
+
+
+def shorten_for_model(text: str, limit: int) -> str:
+    """Keep the text under `limit` characters: the first two thirds and the last third."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    head = (limit * 2) // 3
+    tail = limit - head - 3
+    return f"{text[:head].rstrip()} … {text[-tail:].lstrip()}"
 
 CRISIS_CHECK_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -243,20 +259,25 @@ def analyze_entry(
     ]
     custom_valences = {c.key: c.valence for c in custom}
     schema = analysis_schema([*EMOTION_KEYS, *custom_valences])
-    messages = analysis_messages(text, locale, custom)
 
+    # the keyword check sees the whole text; the model only a shortened copy
     keyword_crisis = check_crisis(text, locale)
+    model_text = shorten_for_model(text, MAX_ENTRY_CHARS)
+    messages = analysis_messages(model_text, locale, custom)
     chat = get_client(client)
 
     last_error: AIError | None = None
     for _ in range(2):
         try:
             analysis = _to_analysis(chat.chat_json(messages, schema), keyword_crisis, custom_valences)
-        except AIError as exc:
-            last_error = exc
+        except ModelBadOutput as exc:
+            last_error = exc  # a second try often gives valid output
             continue
+        except ModelUnavailable as exc:
+            last_error = exc  # down or busy: retrying now would only wait longer
+            break
         if analysis.crisis and not keyword_crisis:
-            analysis.crisis = confirm_crisis(text, chat)
+            analysis.crisis = confirm_crisis(model_text, chat)
         return analysis
 
     if keyword_crisis:
