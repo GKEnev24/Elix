@@ -94,6 +94,10 @@ def test_profile_update(signed_in):
     assert res.get_json()["timezone"] == "Europe/London"
     assert client.patch("/api/account/profile", json={"timezone": "Mars/Base"}).get_json()["error"] == "invalid_timezone"
     assert client.patch("/api/account/profile", json={"email": "x@example.test"}).status_code == 400
+    # the age groups the settings page sends, "" meaning not set
+    for value in ("under_13", "13-14", "15-18", "19+"):
+        assert client.patch("/api/account/profile", json={"age_group": value}).get_json()["age_group"] == value
+    assert client.patch("/api/account/profile", json={"age_group": ""}).get_json()["age_group"] is None
 
 
 def test_demo_user_from_the_seed_can_sign_in(client, api_db, app):
