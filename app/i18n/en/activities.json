@@ -1,0 +1,47 @@
+{
+  "title": "Activities",
+  "subtitle": "Write down what happened today. Over time you will see which things go together with a better mood.",
+  "day": "Day",
+  "prevDay": "Previous day",
+  "nextDay": "Next day",
+  "today": "Today",
+  "scale": {
+    "1": "1",
+    "5": "5"
+  },
+  "fields": {
+    "sleep_quality": "How well did you sleep?",
+    "sleep_hours": "How many hours did you sleep?",
+    "school_work": "How busy was your day with school or work?",
+    "physical_activity": "Minutes of movement",
+    "social": "How much time did you spend with people?",
+    "free_time": "Minutes of free time",
+    "stress_level": "How much stress did you feel?",
+    "events": "What happened today?",
+    "achievements": "What are you proud of today?"
+  },
+  "low": {
+    "sleep_quality": "Badly",
+    "school_work": "Light",
+    "social": "Little",
+    "stress_level": "None"
+  },
+  "high": {
+    "sleep_quality": "Great",
+    "school_work": "A lot",
+    "social": "A lot",
+    "stress_level": "A lot"
+  },
+  "listPlaceholder": "Add and press Enter",
+  "add": "Add",
+  "remove": "Remove “{item}”",
+  "save": "Save the day",
+  "saved": "Day saved.",
+  "notSaved": "Nothing is saved for this day yet.",
+  "loadError": "The activities could not be loaded.",
+  "relation": {
+    "title": "How activities go with your mood",
+    "note": "These are things that happen together in your data, not causes. At least 7 days are needed for it to mean something.",
+    "link": "See everything in the statistics"
+  }
+}

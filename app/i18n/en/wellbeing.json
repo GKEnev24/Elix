@@ -1,0 +1,65 @@
+{
+  "title": "For you",
+  "subtitle": "Small exercises and goals, picked from your last few days.",
+  "breathe": {
+    "title": "Breathing",
+    "text": "About a minute of calm breathing: breathe in, hold, breathe out.",
+    "start": "Start",
+    "stop": "Stop",
+    "inhale": "Breathe in",
+    "hold": "Hold",
+    "exhale": "Breathe out",
+    "done": "Well done. How do you feel now?",
+    "left": "{seconds} s left"
+  },
+  "recommendations": "Suggestions",
+  "noRecommendations": "No suggestions yet. They show up after you write a few entries.",
+  "recError": "The suggestions could not be loaded.",
+  "addGoal": "Make it a goal",
+  "goalAdded": "Added to your goals.",
+  "cards": {
+    "relax": {
+      "title": "Relax your body",
+      "text": "Tense your shoulders for 5 seconds, then let go. Do the same with your hands and legs."
+    },
+    "ground": {
+      "title": "5-4-3-2-1",
+      "text": "Name 5 things you see, 4 you hear, 3 you can touch, 2 smells and 1 taste."
+    },
+    "walk": {
+      "title": "A short walk",
+      "text": "10 minutes outside without your phone. Notice three things you have not seen before."
+    }
+  },
+  "prompts": {
+    "title": "Writing ideas",
+    "items": [
+      "What went better than you expected today?",
+      "What is worrying you, and what is the smallest thing you could do about it?",
+      "Who are you grateful for this week, and why?",
+      "How would you comfort a friend who felt the way you feel now?"
+    ],
+    "use": "Write about this"
+  },
+  "goals": {
+    "title": "Goals for today",
+    "placeholder": "e.g. a 20-minute walk",
+    "add": "Add",
+    "empty": "Add one small goal for today.",
+    "done": "Mark as done",
+    "undo": "Mark as not done",
+    "remove": "Remove goal",
+    "error": "The goal could not be saved."
+  },
+  "timer": {
+    "title": "Study break",
+    "text": "25 minutes of study, then a 5-minute break.",
+    "study": "Study",
+    "break": "Break",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "breakNow": "Time for a break. Stand up, move, drink some water.",
+    "studyNow": "The break is over. You can carry on."
+  }
+}
