@@ -8,7 +8,7 @@ import { mockRequest } from "./mock.js";
 export { ApiError };
 
 // Switch to false once the real endpoints are in place.
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 const STATUS_TEXT = {
   403: "common.errors.forbidden",

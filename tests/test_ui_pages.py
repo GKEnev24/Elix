@@ -1,6 +1,7 @@
 """Every page template renders in both languages with nothing left untranslated."""
 
 import re
+from pathlib import Path
 
 import pytest
 from flask import render_template
@@ -17,6 +18,15 @@ PAGES = [
     ("forgot_password.html", {}, False, "auth.forgot.submit"),
     ("reset_password.html", {"token": "abcdefghijkl"}, False, "auth.reset.submit"),
     ("dashboard.html", {}, True, "dashboard.checkin.title"),
+    ("mood.html", {}, True, "mood.calendar.title"),
+    ("journal.html", {}, True, "journal.new"),
+    ("journal_entry.html", {"entry_id": "abc"}, True, "journal.entry.back"),
+    ("analysis.html", {}, True, "analysis.run"),
+    ("mood_map.html", {}, True, "moodmap.wheel"),
+    ("assistant.html", {}, True, "assistant.note"),
+    ("stats.html", {}, True, "stats.export"),
+    ("activities.html", {}, True, "wellbeing.breathe.title"),
+    ("settings.html", {}, True, "settings.danger.open"),
 ]
 
 NAMESPACES = "|".join(i18n.load_messages("bg"))
@@ -56,3 +66,27 @@ def test_reset_page_carries_the_token():
 
     html = app.test_client().get("/show").get_data(as_text=True)
     assert 'data-token="abc&#34;&lt;x&gt;defghij"' in html
+
+
+STATIC = Path(i18n.__file__).parent.parent / "static" / "js"
+KEY_CALL = re.compile(r"""\bt\(\s*["']([a-zA-Z_]+\.[A-Za-z0-9_.]+)["']""")
+
+
+def test_every_text_key_used_in_scripts_exists():
+    missing = []
+    for path in STATIC.rglob("*.js"):
+        for key in KEY_CALL.findall(path.read_text(encoding="utf-8")):
+            for locale in i18n.LOCALES:
+                if i18n.t(key, locale=locale) == key:
+                    missing.append(f"{path.name}: {key} ({locale})")
+    assert not missing, missing
+
+
+def test_scripts_never_put_text_in_inner_html():
+    for path in STATIC.rglob("*.js"):
+        code = path.read_text(encoding="utf-8")
+        assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write", code), path.name
+
+
+def test_mock_layer_is_off():
+    assert "export const USE_MOCK = false;" in (STATIC / "api.js").read_text(encoding="utf-8")

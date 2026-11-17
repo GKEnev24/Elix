@@ -4,17 +4,18 @@
 
 import { ApiError } from "./errors.js";
 import { EMOTIONS, EMOTION_COLORS, moodScore } from "./emotions.js";
+import { MORE_ROUTES, fakeAnalysis, isCrisis, upgrade } from "./mock-more.js";
 
 const KEY = "elix_mock_v2";
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && typeof saved === "object") return saved;
+    if (saved && typeof saved === "object" && !saved.reset) return upgrade(saved);
   } catch {
     /* start fresh below */
   }
-  return seed();
+  return upgrade(seed());
 }
 
 function save(state) {
@@ -126,7 +127,7 @@ function moodItem(id, mood, emotions, note, occurredAt) {
     note: note || null,
     occurred_at: occurredAt,
     mood_score: moodScore(emotions),
-    crisis: false,
+    crisis: isCrisis(note),
   };
 }
 
@@ -155,7 +156,7 @@ function listItem(entry) {
     emotions: entry.analysis ? entry.analysis.emotions : [],
     mood_score: entry.analysis ? entry.analysis.mood_score : null,
     ai_status: entry.ai_status,
-    crisis: false,
+    crisis: Boolean(entry.analysis && entry.analysis.crisis),
   };
 }
 
@@ -202,7 +203,7 @@ const byId = (list, id) => {
 
 // [method, pattern, handler(state, { params, query, body }), open to visitors]
 const ROUTES = [
-  ["GET", /^\/auth\/me$/, (s) => ({ user: s.user }), true],
+  ["GET", /^\/auth\/me$/, (s) => ({ user: s.user || s.profile }), true],
   [
     "POST",
     /^\/auth\/login$/,
@@ -248,7 +249,11 @@ const ROUTES = [
   ],
 
   ["GET", /^\/privacy$/, (s) => s.privacy],
-  ["PATCH", /^\/privacy$/, (s, { body }) => Object.assign(s.privacy, body)],
+  ["PATCH", /^\/privacy$/, (s, { body }) => {
+    if (body.ai_consent && !s.privacy.ai_consent) s.privacy.consent_at = new Date().toISOString();
+    if (body.ai_consent === false) s.privacy.consent_at = null;
+    return Object.assign(s.privacy, body);
+  }],
 
   [
     "GET",
@@ -296,7 +301,10 @@ const ROUTES = [
     /^\/moods$/,
     (s, { query }) => ({
       items: s.moods.filter(
-        (m) => !query || !query.emotion || m.emotions.some((e) => e.key === query.emotion),
+        (m) =>
+          (!query.emotion || m.emotions.some((e) => e.key === query.emotion)) &&
+          (!query.from || m.occurred_at.slice(0, 10) >= query.from) &&
+          (!query.to || m.occurred_at.slice(0, 10) <= query.to),
       ),
       next_cursor: null,
     }),
@@ -339,8 +347,14 @@ const ROUTES = [
     /^\/journal$/,
     (s, { query }) => {
       const q = ((query && query.q) || "").toLowerCase();
+      const day = (v) => String(v).slice(0, 10);
       const items = s.journal.filter(
-        (e) => !q || (e.title || "").toLowerCase().includes(q) || e.body.toLowerCase().includes(q),
+        (e) =>
+          (!q || (e.title || "").toLowerCase().includes(q) || e.body.toLowerCase().includes(q)) &&
+          (!query.from || day(e.occurred_at) >= query.from) &&
+          (!query.to || day(e.occurred_at) <= query.to) &&
+          (!query.emotion || e.emotion_tags.includes(query.emotion) || (e.analysis && e.analysis.emotions.some((x) => x.key === query.emotion))) &&
+          (!query.activity || e.activity_tags.some((a) => a.toLowerCase().includes(query.activity.toLowerCase()))),
       );
       return { items: items.map(listItem), next_cursor: null };
     },
@@ -350,7 +364,7 @@ const ROUTES = [
     /^\/journal$/,
     (s, { body }) => {
       const now = new Date().toISOString();
-      const emotions = [{ key: "calm", intensity: 3 }];
+      const analysis = fakeAnalysis(body.body);
       const item = {
         id: `j${s.next_id++}`,
         title: body.title || null,
@@ -362,7 +376,7 @@ const ROUTES = [
         emotion_tags: body.emotion_tags || [],
         activity_tags: body.activity_tags || [],
         ai_status: s.privacy.ai_consent ? "ok" : "none",
-        analysis: s.privacy.ai_consent ? analysisFor(emotions, ["other"]) : null,
+        analysis: s.privacy.ai_consent ? analysis : null,
       };
       s.journal.unshift(item);
       return item;
@@ -407,8 +421,8 @@ const ROUTES = [
     },
   ],
 
-  ["GET", /^\/notifications$/, (s) => ({ items: s.notifications, next_cursor: null })],
   ["GET", /^\/notifications\/due$/, () => ({ items: [] })],
+  ...MORE_ROUTES,
 ];
 
 export async function mockRequest(method, path, { query, body } = {}) {
@@ -421,7 +435,7 @@ export async function mockRequest(method, path, { query, body } = {}) {
     // the pages themselves are guarded by the server, so the mock treats
     // everyone on a signed-in page as the demo user
     if (!open && !state.user) state.user = { ...state.profile };
-    const result = handler(state, { params: match.slice(1), query, body: body || {} });
+    const result = handler(state, { params: match.slice(1), query: query || {}, body: body || {} });
     save(state);
     // hand back a copy, as a real response would be
     return result === null || result === undefined ? null : JSON.parse(JSON.stringify(result));
