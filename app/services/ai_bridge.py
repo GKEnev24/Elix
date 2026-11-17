@@ -7,17 +7,83 @@ Entry text is never logged here.
 
 from __future__ import annotations
 
+import threading
+from contextlib import contextmanager
 from typing import Any
 
-from flask import current_app
+from flask import current_app, request
+from flask_login import current_user
 
 from app import ai
-from app.extensions import db
+from app.extensions import db, limiter
 from app.repositories import emotions as emotions_repo
 from app.repositories import journal as journal_repo
 from app.repositories import notifications as settings_repo
 
 from .api import api_error, user_id
+
+
+# ------------------------------------------------------------------ limits
+# The model runs on this computer and one call takes seconds, so AI routes get
+# their own limits per user and per address, and only a few calls run at once.
+
+
+def _user_key() -> str:
+    if current_user.is_authenticated:
+        return f"user:{current_user.id}"
+    return f"ip:{request.remote_addr}"
+
+
+def _ai_limit() -> str:
+    return current_app.config.get("AI_RATE_LIMIT", "10 per minute; 120 per day")
+
+
+def ai_limited(view):
+    """Decorator for every route that may call the model."""
+    per_user = limiter.limit(_ai_limit, key_func=_user_key, scope="ai-user")
+    per_address = limiter.limit("60 per minute", scope="ai-address")
+    return per_address(per_user(view))
+
+
+_slots: threading.BoundedSemaphore | None = None
+_slots_size = 0
+_slots_lock = threading.Lock()
+
+
+def _semaphore() -> threading.BoundedSemaphore:
+    global _slots, _slots_size
+    size = max(1, int(current_app.config.get("AI_MAX_CONCURRENT", 2)))
+    with _slots_lock:
+        if _slots is None or _slots_size != size:
+            _slots, _slots_size = threading.BoundedSemaphore(size), size
+        return _slots
+
+
+class AIBusy(Exception):
+    """All model slots stayed taken for too long."""
+
+
+@contextmanager
+def ai_slot():
+    """Hold one of the AI_MAX_CONCURRENT model slots for the duration of a call."""
+    semaphore = _semaphore()
+    wait = float(current_app.config.get("AI_QUEUE_WAIT_SECONDS", 20))
+    if not semaphore.acquire(timeout=wait):
+        raise AIBusy()
+    try:
+        yield
+    finally:
+        semaphore.release()
+
+
+@contextmanager
+def model_call():
+    """ai_slot() for routes: answers 503 ai_busy when the model is fully booked."""
+    try:
+        with ai_slot():
+            yield
+    except AIBusy:
+        raise api_error("ai_busy", 503) from None
 
 
 def client():
@@ -70,8 +136,9 @@ def analyze_and_store(entry) -> Any:
     Commits either way and returns the fresh entry.
     """
     try:
-        analysis = analyze_text(entry.body, entry.locale)
-    except (ai.AIError, ValueError):
+        with ai_slot():
+            analysis = analyze_text(entry.body, entry.locale)
+    except (ai.AIError, ValueError, AIBusy):
         current_app.logger.warning("analysis failed for a journal entry")
         entry = journal_repo.mark_analysis_failed(db.session, user_id(), entry.id)
     else:

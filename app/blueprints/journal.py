@@ -55,6 +55,7 @@ def list_entries():
 
 @bp.post("")
 @login_required
+@ai_bridge.ai_limited
 def create_entry():
     data = body(JournalCreateIn)
     entry = journal_repo.create_entry(
@@ -78,6 +79,7 @@ def get_entry(entry_id: str):
 
 @bp.patch("/<entry_id>")
 @login_required
+@ai_bridge.ai_limited
 def update_entry(entry_id: str):
     data = body(JournalUpdateIn)
     entry = _get(entry_id)
@@ -117,6 +119,7 @@ def delete_entry(entry_id: str):
 
 @bp.post("/<entry_id>/analyze")
 @login_required
+@ai_bridge.ai_limited
 def analyze_entry(entry_id: str):
     """Run (or run again) the analysis of a saved entry."""
     ai_bridge.require_consent()

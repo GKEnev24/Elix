@@ -69,12 +69,14 @@ def _recent_factors(days: int = RECENT_DAYS):
 
 @bp.post("/ai/analyze")
 @login_required
+@ai_bridge.ai_limited
 def analyze():
     """Analyse a text without saving it."""
     ai_bridge.require_consent()
     data = body(AnalyzeIn)
     try:
-        result = ai_bridge.analyze_text(data.text, data.locale or _locale())
+        with ai_bridge.model_call():
+            result = ai_bridge.analyze_text(data.text, data.locale or _locale())
     except (ai.AIError, ValueError):
         raise api_error("ai_unavailable", 503) from None
     emotions = [{"key": e.key, "intensity": e.intensity} for e in result.emotions]
@@ -98,6 +100,7 @@ def analyze():
 
 @bp.get("/ai/compare")
 @login_required
+@ai_bridge.ai_limited
 def compare():
     ai_bridge.require_consent()
     entry_id = request.args.get("entry_id", "")
@@ -112,12 +115,13 @@ def compare():
         for p in journal_repo.previous_entries(db.session, user_id(), entry.id, limit=6)
         if p.id != entry.id
     ][:5]
-    result = ai.compare_with_previous(
-        ai_bridge.entry_input(entry),
-        [ai_bridge.entry_input(p) for p in previous],
-        _locale(),
-        client=ai_bridge.client(),
-    )
+    with ai_bridge.model_call():
+        result = ai.compare_with_previous(
+            ai_bridge.entry_input(entry),
+            [ai_bridge.entry_input(p) for p in previous],
+            _locale(),
+            client=ai_bridge.client(),
+        )
     return send(
         CompareOut(
             entry_id=entry.id,
@@ -135,6 +139,7 @@ def compare():
 
 @bp.get("/ai/summary")
 @login_required
+@ai_bridge.ai_limited
 def summary():
     ai_bridge.require_consent()
     period = request.args.get("period", "week")
@@ -145,10 +150,11 @@ def summary():
     factors = factors_repo.factors_range(db.session, user_id(), first, last)
     if not entries:
         return send(SummaryOut(period=period, date_from=first, date_to=last, entry_count=0, text=None))
-    result = ai.summarize(
-        [ai_bridge.entry_input(e) for e in entries], factors, period, _locale(),
-        client=ai_bridge.client(),
-    )
+    with ai_bridge.model_call():
+        result = ai.summarize(
+            [ai_bridge.entry_input(e) for e in entries], factors, period, _locale(),
+            client=ai_bridge.client(),
+        )
     return send(
         SummaryOut(
             period=period, date_from=first, date_to=last, entry_count=result.entry_count,
@@ -159,6 +165,7 @@ def summary():
 
 @bp.get("/ai/recommendations")
 @login_required
+@ai_bridge.ai_limited
 def recommendations():
     """Fresh suggestions with ?refresh=1, otherwise the latest saved ones."""
     ai_bridge.require_consent()
@@ -171,10 +178,11 @@ def recommendations():
     preferences = {
         "active_goals": [g.text for g in goals_repo.list_goals(db.session, user_id(), status="active")]
     }
-    result = ai.recommend(
-        profile, [ai_bridge.entry_input(e) for e in entries], _recent_factors(),
-        preferences, _locale(), client=ai_bridge.client(),
-    )
+    with ai_bridge.model_call():
+        result = ai.recommend(
+            profile, [ai_bridge.entry_input(e) for e in entries], _recent_factors(),
+            preferences, _locale(), client=ai_bridge.client(),
+        )
     if result.crisis:
         return send(RecommendationsOut(items=[], crisis=True))
     rows = goals_repo.add_recommendations(
@@ -282,6 +290,7 @@ def _get_conversation(conversation_id):
 
 @bp.post("/ai/chat")
 @login_required
+@ai_bridge.ai_limited
 def chat():
     ai_bridge.require_consent()
     data = body(ChatIn)
@@ -303,7 +312,8 @@ def chat():
         "patterns": ai.find_patterns([ai_bridge.entry_input(e) for e in entries]) if entries else None,
         "goals": [g.text for g in goals_repo.list_goals(db.session, user_id(), status="active")],
     }
-    answer = ai.reply(history, data.message, context, _locale(), client=ai_bridge.client())
+    with ai_bridge.model_call():
+        answer = ai.reply(history, data.message, context, _locale(), client=ai_bridge.client())
 
     chat_repo.add_message(
         db.session, user_id(), conversation.id, role="user", content=data.message,

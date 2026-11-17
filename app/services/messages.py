@@ -55,6 +55,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "bg": "AI анализът не е достъпен в момента. Опитай отново след малко.",
         "en": "The AI analysis is not available right now. Try again in a moment.",
     },
+    "ai_busy": {
+        "bg": "AI анализът е зает в момента. Опитай отново след минута.",
+        "en": "The AI is busy right now. Try again in a minute.",
+    },
     "rate_limited": {
         "bg": "Твърде много опити. Изчакай малко и опитай отново.",
         "en": "Too many attempts. Wait a little and try again.",
