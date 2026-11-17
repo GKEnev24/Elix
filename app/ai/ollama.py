@@ -14,7 +14,7 @@ TEMPERATURE = 0.3
 CONTEXT_TOKENS = 8192
 
 DEFAULT_URL = "http://localhost:11434"
-DEFAULT_MODEL = "qwen-local:latest"
+DEFAULT_MODEL = "gemma3:4b"
 
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": "..."}
 
