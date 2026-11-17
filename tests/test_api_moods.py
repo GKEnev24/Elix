@@ -82,6 +82,13 @@ def test_custom_emotions(signed_in, other_client):
     assert add_mood(other_client, 2, [(custom["key"], 3)]).status_code == 400
     assert other_client.delete(f"/api/emotions/{custom['id']}").status_code == 404
 
+    # the same name in other letter case or spacing is a duplicate
+    assert client.post("/api/emotions", json={"name": "  homesick ", "valence": 0}).status_code == 409
+    assert client.post("/api/emotions", json={"name": "Носталгия", "valence": 0}).status_code == 201
+    assert client.post("/api/emotions", json={"name": "носталгия", "valence": 0}).status_code == 409
+    # another user may use the same name
+    assert other_client.post("/api/emotions", json={"name": "Homesick", "valence": -1}).status_code == 201
+
     assert client.delete(f"/api/emotions/{custom['id']}").status_code == 200
 
 

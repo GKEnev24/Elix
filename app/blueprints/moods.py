@@ -154,6 +154,15 @@ def list_emotions():
 @login_required
 def create_emotion():
     data = body(EmotionCreateIn)
+    # "Носталгия" and "носталгия" are the same emotion
+    wanted = " ".join(data.name.split()).casefold()
+    taken = {
+        " ".join((e.label or "").split()).casefold()
+        for e in emotions_repo.list_emotions(db.session, user_id())
+        if not e.is_builtin
+    }
+    if wanted in taken:
+        raise api_error("invalid_input", 409, {"name": "you already have an emotion with this name"})
     try:
         emotion = emotions_repo.create_custom_emotion(
             db.session, user_id(), label=data.name, valence=data.valence, color=data.color
