@@ -26,6 +26,10 @@ DEFAULT_MODEL = "gemma3:4b"
 MAX_CONCURRENT_CALLS = max(1, int(os.environ.get("ELIX_AI_MAX_CONCURRENT", "1")))
 QUEUE_WAIT_SECONDS = float(os.environ.get("ELIX_AI_QUEUE_WAIT", "20"))
 
+# How long Ollama keeps the model in memory after the last call. Its default of
+# 5 minutes made the first request after a short pause take about 20 s.
+KEEP_ALIVE = os.environ.get("ELIX_AI_KEEP_ALIVE", "30m")
+
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": "..."}
 
 
@@ -103,6 +107,7 @@ class OllamaClient:
             "model": self.model,
             "messages": messages,
             "stream": False,
+            "keep_alive": KEEP_ALIVE,
             "options": {
                 "temperature": TEMPERATURE,
                 "num_ctx": CONTEXT_TOKENS,
@@ -144,6 +149,42 @@ class OllamaClient:
 
     def chat_text(self, messages: list[Message]) -> str:
         return self._chat(messages, None).strip()
+
+
+def warm_up(url: str | None = None, model: str | None = None) -> bool:
+    """Load the model into memory without generating anything.
+
+    Loads it with the same context size as real calls, otherwise the next real
+    call would reload it. Skipped (returns False) when a call is already running,
+    because then the model is loaded anyway, or when Ollama is not reachable.
+    """
+    client = OllamaClient(url, model)
+    gate = model_gate()
+    if not gate._slots.acquire(timeout=0):
+        return False
+    try:
+        response = requests.post(
+            f"{client.url}/api/generate",
+            json={
+                "model": client.model,
+                "prompt": "",
+                "keep_alive": KEEP_ALIVE,
+                "options": {"num_ctx": CONTEXT_TOKENS},
+            },
+            timeout=client.timeout,
+        )
+        return response.status_code == 200
+    except requests.RequestException:
+        return False
+    finally:
+        gate._slots.release()
+
+
+def start_warm_up() -> threading.Thread:
+    """Run `warm_up` in a background thread, so server start never waits for it."""
+    thread = threading.Thread(target=warm_up, name="elix-ai-warm-up", daemon=True)
+    thread.start()
+    return thread
 
 
 def get_client(client: ChatClient | None = None) -> ChatClient:
