@@ -20,12 +20,15 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         "DATABASE_URL", "postgresql+psycopg://postgres@localhost:5432/elix"
     )
-    # PostgreSQL pool: a few steady connections, short waits, stale ones replaced
+    # PostgreSQL pool: one steady connection per waitress thread plus one spare,
+    # short waits, stale ones replaced. pool_size + max_overflow stays below the
+    # app role's connection limit (30).
+    WAITRESS_THREADS = int(os.environ.get("WAITRESS_THREADS", "8"))
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
         "pool_recycle": 1800,
-        "pool_size": int(os.environ.get("DB_POOL_SIZE", "5")),
-        "max_overflow": int(os.environ.get("DB_MAX_OVERFLOW", "10")),
+        "pool_size": int(os.environ.get("DB_POOL_SIZE", str(WAITRESS_THREADS + 1))),
+        "max_overflow": int(os.environ.get("DB_MAX_OVERFLOW", "5")),
         "pool_timeout": 10,
     }
 

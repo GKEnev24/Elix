@@ -34,7 +34,7 @@ if __name__ == "__main__":
         host=host,
         port=port,
         # AI requests can take a while; enough threads that pages stay quick meanwhile
-        threads=int(os.environ.get("WAITRESS_THREADS", "8")),
+        threads=app.config["WAITRESS_THREADS"],
         connection_limit=200,
         channel_timeout=120,
         # the request body limit (1 MB) is also enforced by Flask
