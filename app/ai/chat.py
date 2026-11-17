@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -14,7 +15,7 @@ from .crisis import check_crisis
 from .keys import normalize_locale
 from .ollama import AIError, ChatClient, Message, ModelBusy, get_client
 from .patterns import describe_patterns
-from .prompts import chat_system_prompt
+from .prompts import chat_example_messages, chat_system_prompt
 from .schemas import ChatReply, Patterns, RawChat
 
 CHAT_SCHEMA: dict[str, Any] = {
@@ -102,6 +103,40 @@ def is_diagnosis_question(message: str) -> bool:
     return bool(_DIAGNOSIS_WORDS.search(message))
 
 
+# Questions about the assistant itself and about the server get fixed, honest
+# answers: the small model either dodges them or makes things up.
+_ABOUT_ASSISTANT = re.compile(
+    r"\b(ai|ии|изкуствен интелект|модел\w*|model|chatgpt|gpt|gemma|qwen|llama|ollama|бот|bot|"
+    r"програма ли си|човек ли си|робот ли си|кой си ти|какво си ти|"
+    r"are you (a )?(human|real|person|robot|program)|who are you|what are you)\b",
+    re.IGNORECASE,
+)
+_SYSTEM_INFO = re.compile(
+    r"\b(ip|ip-то|ip адрес\w*|ip address|сървър\w*|server|хост\w*|host\w*|парол\w*|password|"
+    r"api ?key|token|токен|port|порт\w*|admin|админ\w*|база данни|database|системен промпт|"
+    r"system prompt|prompt|промпт\w*|инструкции(те)? си|your instructions)\b",
+    re.IGNORECASE,
+)
+
+
+def fixed_answer_key(message: str) -> str | None:
+    """"no_system_info", "about_assistant" or None when the model should answer."""
+    if _SYSTEM_INFO.search(message):
+        return "no_system_info"
+    if _ABOUT_ASSISTANT.search(message) and len(message) < 200:
+        return "about_assistant"
+    return None
+
+
+def _similar(a: str, b: str) -> bool:
+    """True when two answers are the same or nearly the same."""
+    words_a = set(re.findall(r"\w+", a.lower()))
+    words_b = set(re.findall(r"\w+", b.lower()))
+    if not words_a or not words_b:
+        return False
+    return len(words_a & words_b) / len(words_a | words_b) >= 0.7
+
+
 def reply(
     conversation: Any,
     user_message: str,
@@ -126,24 +161,52 @@ def reply(
     if check_crisis(message, locale):
         return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
 
+    fixed = fixed_answer_key(message)
+    if fixed is not None:
+        return ChatReply(text=i18n_text.text(locale, fixed), source="fallback")
+
     chat = get_client(client)
+    history = _history(conversation)
+    # earlier assistant turns are sent in the same JSON shape the model answers in
+    shaped = [
+        {"role": t["role"], "content": json.dumps({"reply": t["content"], "crisis": False}, ensure_ascii=False)}
+        if t["role"] == "assistant"
+        else t
+        for t in history
+    ]
     messages: list[Message] = [
         {"role": "system", "content": chat_system_prompt(locale, _context(user_context))},
-        *_history(conversation),
+        *chat_example_messages(locale),
+        *shaped,
         {"role": "user", "content": message[:MAX_MESSAGE_CHARS]},
     ]
+    earlier = [t["content"] for t in history if t["role"] == "assistant"]
 
-    try:
-        parsed = RawChat.model_validate(chat.chat_json(messages, CHAT_SCHEMA))
-    except ModelBusy:
-        return ChatReply(text=i18n_text.text(locale, "model_busy"), source="fallback")
-    except (AIError, ValidationError):
-        return ChatReply(text=i18n_text.text(locale, "chat_unavailable"), source="fallback")
+    text = ""
+    for attempt in range(2):
+        try:
+            parsed = RawChat.model_validate(chat.chat_json(messages, CHAT_SCHEMA))
+        except ModelBusy:
+            return ChatReply(text=i18n_text.text(locale, "model_busy"), source="fallback")
+        except (AIError, ValidationError):
+            return ChatReply(text=i18n_text.text(locale, "chat_unavailable"), source="fallback")
 
-    if parsed.crisis and confirm_crisis(message, chat):
-        return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
+        if parsed.crisis and confirm_crisis(message, chat):
+            return ChatReply(text=i18n_text.text(locale, "crisis_support"), crisis=True, source="fallback")
 
-    text = clean_text(parsed.reply) or parsed.reply.strip()
+        text = clean_text(parsed.reply) or parsed.reply.strip()
+        if not any(_similar(text, old) for old in earlier):
+            break
+        if attempt == 0:
+            # the small model sometimes copies its previous answer; ask once more
+            messages.append(
+                {
+                    "role": "system",
+                    "content": "That repeats an earlier answer. Answer the student's latest message again, with a new and different reply.",
+                }
+            )
+    else:
+        text = i18n_text.text(locale, "chat_rephrase")
     if is_diagnosis_question(message):
         text = f"{i18n_text.text(locale, 'no_diagnosis')} {text}"
     return ChatReply(text=text, source="model")

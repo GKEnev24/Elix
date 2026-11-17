@@ -94,6 +94,16 @@ _TEXT = {
             "мислите си в дневника."
         ),
         "model_busy": "В момента има много заявки. Опитай пак след минута.",
+        "about_assistant": (
+            "Аз съм асистентът в Elix – компютърна програма, а не човек и не психолог. "
+            "Работя само на този компютър и не споделям технически подробности за себе си. "
+            "Тук съм, за да ти помогна да разбереш чувствата си – как мина денят ти?"
+        ),
+        "no_system_info": (
+            "С това не мога да помогна – не споделям технически подробности за сайта или компютъра. "
+            "Ако искаш, разкажи ми как си днес."
+        ),
+        "chat_rephrase": "Разкажи ми малко повече – какво ти е наум в момента?",
         "no_diagnosis": (
             "Не мога да кажа дали имаш някакво състояние – това може да прецени само специалист, "
             "например училищният психолог или лекар. Мога обаче да ти помогна да погледнеш какво показва дневникът ти."
@@ -137,6 +147,16 @@ _TEXT = {
             "your thoughts in the journal."
         ),
         "model_busy": "Lots of people are using this right now. Please try again in a minute.",
+        "about_assistant": (
+            "I'm the assistant inside Elix – a computer program, not a person and not a psychologist. "
+            "I run only on this computer and I don't share technical details about myself. "
+            "I'm here to help you understand your feelings – how was your day?"
+        ),
+        "no_system_info": (
+            "I can't help with that – I don't share technical details about the site or the computer. "
+            "If you like, tell me how you're doing today."
+        ),
+        "chat_rephrase": "Tell me a bit more – what's on your mind right now?",
         "no_diagnosis": (
             "I can't tell whether you have a condition – only a specialist, like the school "
             "counsellor or a doctor, can do that. What I can do is help you look at what your diary shows."

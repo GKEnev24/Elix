@@ -466,7 +466,10 @@ def test_chat_reply_uses_context_and_history():
     assert result.crisis is False and result.source == "model"
     messages = client.calls[0][0]
     assert "Ники" in messages[0]["content"] and "stress (3 times" in messages[0]["content"]
-    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    examples = 2 * len(prompts.CHAT_EXAMPLES["bg"])
+    assert [m["role"] for m in messages[1 + examples :]] == ["user", "assistant", "user"]
+    # earlier answers are shown in the same JSON shape the model must answer in
+    assert '"reply": "Как мина денят?"' in messages[-2]["content"]
     assert messages[-1]["content"] == "Пак имах контролно."
 
 
