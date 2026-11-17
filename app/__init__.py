@@ -66,6 +66,11 @@ def create_app(config_object: type | object = Config) -> Flask:
 
     register_error_handlers(app)
 
+    # compression, long caching of versioned static files, no caching of pages
+    from . import performance
+
+    performance.init_app(app)
+
     # reminders in the background, only with SCHEDULER_ENABLED=1
     from .services.reminders import start_scheduler
 
