@@ -37,7 +37,9 @@ def create_app(config_object: type | object = Config) -> Flask:
     @login_manager.unauthorized_handler
     def unauthorized():
         if request.path.startswith("/api/"):
-            return error_response("login_required", "Please sign in first.", 401)
+            from app.services.messages import message
+
+            return error_response("login_required", message("login_required"), 401)
         return redirect("/login?" + urlencode({"next": request.path}))
 
     @login_manager.user_loader

@@ -11,10 +11,22 @@ class ApiError(Exception):
         self.code = code
         self.message = message or code
         self.status = status
+        self.fields: dict[str, str] | None = None
 
 
-def error_response(code: str, message: str, status: int):
-    return jsonify({"error": code, "message": message}), status
+def error_response(code: str, message: str, status: int, fields: dict | None = None):
+    payload = {"error": code, "message": message}
+    if fields:
+        payload["fields"] = fields
+    return jsonify(payload), status
+
+
+def _text(code: str, fallback: str) -> str:
+    try:
+        from app.services.messages import MESSAGES, message
+    except ImportError:
+        return fallback
+    return message(code) if code in MESSAGES else fallback
 
 
 def _is_api_request() -> bool:
@@ -24,7 +36,13 @@ def _is_api_request() -> bool:
 def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def handle_api_error(err: ApiError):
-        return error_response(err.code, err.message, err.status)
+        return error_response(err.code, err.message, err.status, err.fields)
+
+    @app.errorhandler(429)
+    def handle_rate_limit(err):
+        if _is_api_request():
+            return error_response("rate_limited", _text("rate_limited", "Too many requests."), 429)
+        return err
 
     @app.errorhandler(CSRFError)
     def handle_csrf(err: CSRFError):
@@ -37,12 +55,12 @@ def register_error_handlers(app: Flask) -> None:
         if not _is_api_request():
             return err
         code = (err.name or "error").lower().replace(" ", "_")
-        return error_response(code, err.description or err.name, err.code or 500)
+        return error_response(code, _text(code, err.description or err.name), err.code or 500)
 
     @app.errorhandler(Exception)
     def handle_unexpected(err: Exception):
         # never put the exception text in the answer, it can hold private data
         app.logger.exception("unhandled error on %s", request.path)
         if _is_api_request():
-            return error_response("server_error", "Something went wrong.", 500)
+            return error_response("server_error", _text("server_error", "Something went wrong."), 500)
         raise err
