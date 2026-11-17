@@ -10,6 +10,10 @@ PASSWORD = "test-pass-123"
 
 @pytest.fixture()
 def app():
+    from app.services import accounts
+
+    # failed sign-ins are kept in memory by the server; every test starts clean
+    accounts._failures.clear()
     return create_app(TestConfig)
 
 

@@ -100,14 +100,18 @@ def test_profile_update(signed_in):
     assert client.patch("/api/account/profile", json={"age_group": ""}).get_json()["age_group"] is None
 
 
-def test_demo_user_from_the_seed_can_sign_in(client, api_db, app):
-    from app.extensions import db
-    from app.seed import DEMO_EMAIL, DEMO_PASSWORD, run_seed
+DEMO_TEST_PASSWORD = "demo-test-password-123"
 
+
+def test_demo_user_from_the_seed_can_sign_in(client, api_db, app, monkeypatch):
+    from app.extensions import db
+    from app.seed import DEMO_EMAIL, run_seed
+
+    monkeypatch.setenv("DEMO_PASSWORD", DEMO_TEST_PASSWORD)
     with app.app_context():
         run_seed(db.session)
         db.session.commit()
-    res = client.post("/api/auth/login", json={"email": DEMO_EMAIL, "password": DEMO_PASSWORD})
+    res = client.post("/api/auth/login", json={"email": DEMO_EMAIL, "password": DEMO_TEST_PASSWORD})
     assert res.status_code == 200, res.get_json()
     assert client.get("/api/dashboard").status_code == 200
     assert client.get("/api/stats/overview?period=month").get_json()["top_triggers"][0]["key"] == "school"
@@ -158,7 +162,9 @@ class _LimitedConfig(TestConfig):
 
 def test_login_is_rate_limited():
     from app.extensions import db
+    from app.services import accounts
 
+    accounts._failures.clear()
     app = create_app(_LimitedConfig)
     client = app.test_client()
     with app.app_context():
