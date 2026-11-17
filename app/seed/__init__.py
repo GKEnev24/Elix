@@ -48,6 +48,48 @@ FACTOR_RANGES = {
 }
 
 
+# the emotions picked at a quick check-in on each kind of day
+CHECKIN_EMOTIONS = {
+    "school": [
+        [("stress", 4), ("anxiety", 3)],
+        [("stress", 5)],
+        [("anxiety", 4), ("tiredness", 2)],
+        [("stress", 3), ("disappointment", 3), ("tiredness", 2)],
+    ],
+    "sleep": [
+        [("tiredness", 5)],
+        [("tiredness", 4), ("anger", 2)],
+        [("tiredness", 4), ("sadness", 2)],
+    ],
+    "good": [
+        [("joy", 4), ("calm", 3)],
+        [("excitement", 4), ("joy", 3)],
+        [("calm", 4), ("gratitude", 3)],
+        [("pride", 3), ("joy", 3)],
+    ],
+    "mixed": [
+        [("calm", 2), ("anxiety", 2)],
+        [("tiredness", 3), ("joy", 2)],
+        [("confusion", 3)],
+        [("gratitude", 2), ("sadness", 2), ("calm", 2)],
+    ],
+}
+
+
+def _checkin_emotions(kind: str, mood: int, rng: random.Random) -> list[tuple[str, int]]:
+    """Emotions that fit both the day and the mood the user picked."""
+    if mood <= 2:
+        kind = kind if kind in ("school", "sleep") else "sleep"
+    elif mood >= 4:
+        kind = "good"
+    else:
+        kind = "mixed"
+    return [
+        (key, min(5, max(1, intensity + rng.choice((0, 0, -1, 1)))))
+        for key, intensity in rng.choice(CHECKIN_EMOTIONS[kind])
+    ]
+
+
 def _kind(weekday: int, rng: random.Random) -> str:
     """School pressure midweek, good weekends, the rest in between."""
     r = rng.random()
@@ -96,6 +138,8 @@ def _analysis(template, rng: random.Random) -> dict:
 def seed_demo_user(session: Session, today: date | None = None) -> User:
     """Create the demo user and its data. The user must not exist yet."""
     rng = random.Random(20261117)
+    # separate, so adding check-in emotions did not change the rest of the demo data
+    emotion_rng = random.Random(20261118)
     tz = zone(DEMO_TZ)
     today = today or datetime.now(tz).date()
     now = datetime.now(UTC)
@@ -155,7 +199,13 @@ def seed_demo_user(session: Session, today: date | None = None) -> User:
 
         if rng.random() < 0.8:
             mood = min(5, max(1, round(score + 3 + rng.uniform(-0.4, 0.4))))
-            moods.create_mood(session, user.id, mood=mood, occurred_at=moment(day, 7, 14))
+            moods.create_mood(
+                session,
+                user.id,
+                mood=mood,
+                emotions=_checkin_emotions(kind, mood, emotion_rng),
+                occurred_at=moment(day, 7, 14),
+            )
 
     # the user corrected the AI once, to show both versions side by side
     corrected, _ = journal.list_entries(session, user.id, emotion="disappointment", limit=1)
