@@ -76,6 +76,8 @@ class Config:
 
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_HEADERS_ENABLED = True
+    # counts the last 60 seconds, so attempts cannot be doubled around a minute boundary
+    RATELIMIT_STRATEGY = "moving-window"
     # a ceiling for every route, per client address
     RATELIMIT_DEFAULT = os.environ.get("RATELIMIT_DEFAULT", "600 per minute")
 
