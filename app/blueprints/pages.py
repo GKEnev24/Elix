@@ -117,12 +117,7 @@ def _period(default: str, allowed: tuple[str, ...]) -> str:
 def dashboard():
     return _render(
         "dashboard.html",
-        {
-            "dashboard": views.dashboard(),
-            # saved suggestions only; fresh ones and the summary are fetched by the script
-            "recommendations": views.stored_recommendations(),
-            "summary": None,
-        },
+        {"dashboard": views.dashboard()},
     )
 
 
@@ -137,35 +132,33 @@ def mood():
     return _render(
         "mood.html",
         {
-            "moods": views.moods(MoodListQuery(limit=FIRST_PAGE)),
+            "moods": views.moods(_list_query(MoodListQuery, ("from", "to", "emotion"))[0]),
             "calendar": calendar,
             "emotions": views.emotions(),
         },
     )
 
 
-def _journal_query() -> tuple[JournalListQuery, dict]:
-    """Filters and search from the address bar; anything invalid is dropped."""
-    raw = {k: v for k, v in request.args.items() if v and k in ("q", "from", "to", "emotion", "activity")}
+def _list_query(model, keys: tuple[str, ...]):
+    """Filters from the address bar; anything invalid is dropped."""
+    raw = {k: v for k, v in request.args.items() if v and k in keys}
     try:
-        q = validate(JournalListQuery, {**raw, "limit": FIRST_PAGE})
+        return validate(model, {**raw, "limit": FIRST_PAGE}), raw
     except ApiError:
-        raw, q = {}, JournalListQuery(limit=FIRST_PAGE)
-    return q, raw
+        return model(limit=FIRST_PAGE), {}
 
 
 @bp.get("/journal")
 @login_required
 def journal():
-    q, filters = _journal_query()
+    q, _ = _list_query(JournalListQuery, ("q", "from", "to", "emotion", "activity", "cursor"))
+    try:
+        journal_page = views.journal_list(q)
+    except ApiError:  # an unknown cursor: start from the newest entries
+        journal_page = views.journal_list(JournalListQuery(limit=FIRST_PAGE))
     return _render(
         "journal.html",
-        {
-            "journal": views.journal_list(q),
-            "filters": filters,
-            "emotions": views.emotions(),
-            "privacy": views.privacy(),
-        },
+        {"emotions": views.emotions(), "privacy": views.privacy(), "journal": journal_page},
     )
 
 
@@ -189,11 +182,7 @@ def journal_entry(entry_id: str):
 def analysis():
     return _render(
         "analysis.html",
-        {
-            "privacy": views.privacy(),
-            "journal": views.journal_list(JournalListQuery(limit=5)),
-            "summary": None,  # written by the model, fetched by the script
-        },
+        {"privacy": views.privacy()},  # summaries come from the model, fetched by the script
     )
 
 
@@ -204,12 +193,12 @@ def stats():
     return _render(
         "stats.html",
         {
-            "period": period,
+            "emotions": views.emotions(),
             "overview": views.stats_overview(period),
             "distribution": views.stats_distribution(period),
             "trend": views.stats_trend(period),
             "compare_weeks": views.stats_compare_weeks(),
-            "correlations": views.stats_correlations(period),
+            "correlations": views.stats_correlations("month"),
         },
     )
 
@@ -217,8 +206,8 @@ def stats():
 @bp.get("/mood-map")
 @login_required
 def mood_map():
-    period = _period("week", ("week", "month"))
-    return _render("mood_map.html", {"period": period, "moodmap": views.mood_map(period)})
+    period = _period("month", ("week", "month"))
+    return _render("mood_map.html", {"emotions": views.emotions(), "moodmap": views.mood_map(period)})
 
 
 @bp.get("/activities")
@@ -237,7 +226,8 @@ def activities():
             "factors": views.factors_day(day),
             "correlations": views.stats_correlations("month"),
             "goals": views.goals(),
-            "recommendations": views.stored_recommendations(),
+            # the saved ones only, never the model; none without AI consent
+            "recommendations": views.stored_recommendations() if views.privacy().ai_consent else None,
         },
     )
 
@@ -248,7 +238,7 @@ def settings():
     return _render(
         "settings.html",
         {
-            "profile": views.profile(),
+            "user": views.profile(),
             "privacy": views.privacy(),
             "notification_settings": views.notification_settings(),
             "notifications": views.notifications(),
