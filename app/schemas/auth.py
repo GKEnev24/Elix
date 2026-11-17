@@ -5,9 +5,24 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import EmailStr, Field
+import re
+
+from pydantic import AfterValidator, Field
 
 from .common import Locale, Schema, UtcDateTime
+
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _email(value: str) -> str:
+    # a format check only: local addresses such as demo@elix.local must work too
+    value = value.strip().lower()
+    if not _EMAIL.match(value):
+        raise ValueError("not a valid email address")
+    return value
+
+
+EmailStr = Annotated[str, Field(max_length=254), AfterValidator(_email)]
 
 Password = Annotated[str, Field(min_length=8, max_length=200)]
 DisplayName = Annotated[str, Field(min_length=1, max_length=80)]
