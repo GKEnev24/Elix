@@ -14,7 +14,7 @@ from app.schemas.journal import (
     JournalListQuery,
     JournalUpdateIn,
 )
-from app.services import ai_bridge
+from app.services import ai_bridge, views
 from app.services.api import api_error, body, query, send, user_id
 from app.services.periods import day_range
 from app.services.serialize import journal_item, journal_out
@@ -32,25 +32,13 @@ def _locale() -> str:
 
 
 def _get(entry_id: str):
-    try:
-        return journal_repo.get_entry(db.session, user_id(), entry_id)
-    except (NotFound, ValueError):
-        raise api_error("not_found", 404) from None
+    return views.journal_row(entry_id)
 
 
 @bp.get("")
 @login_required
 def list_entries():
-    q = query(JournalListQuery)
-    start, end = day_range(q.date_from, q.date_to)
-    try:
-        rows, next_cursor = journal_repo.list_entries(
-            db.session, user_id(), q=q.q, start=start, end=end,
-            emotion=q.emotion, activity=q.activity, cursor=q.cursor, limit=q.limit,
-        )
-    except (NotFound, ValueError):
-        raise api_error("invalid_input", 400, {"cursor": "invalid cursor"}) from None
-    return send(JournalListOut(items=[journal_item(e) for e in rows], next_cursor=next_cursor))
+    return send(views.journal_list(query(JournalListQuery)))
 
 
 @bp.post("")

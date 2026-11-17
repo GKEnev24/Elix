@@ -35,7 +35,7 @@ from app.schemas.ai import (
 )
 from app.schemas.common import OkOut
 from app.schemas.journal import AnalysisOut
-from app.services import ai_bridge
+from app.services import ai_bridge, views
 from app.services.api import api_error, body, send, user_id
 from app.services.periods import period_range
 from app.services.serialize import check_crisis
@@ -206,17 +206,14 @@ def dismiss_recommendation(recommendation_id: str):
 
 
 def _recommendation(row) -> RecommendationOut:
-    return RecommendationOut(id=row.id, type=row.type, text=row.text, generated_at=row.generated_at)
+    return views.recommendation_out(row)
 
 
 # ----------------------------------------------------------------- goals
 
 
 def _goal(row) -> GoalOut:
-    return GoalOut(
-        id=row.id, text=row.text, type=row.type, due_date=row.due_date,
-        status=row.status, created_at=row.created_at,
-    )
+    return views.goal_out(row)
 
 
 @bp.get("/goals")
@@ -277,10 +274,7 @@ def _message(row) -> ChatMessageOut:
 
 
 def _conversation(row, count: int | None = None) -> ConversationOut:
-    return ConversationOut(
-        id=row.id, title=row.title, created_at=row.created_at, updated_at=row.updated_at,
-        message_count=len(row.messages) if count is None else count,
-    )
+    return views.conversation_out(row, count)
 
 
 def _get_conversation(conversation_id):

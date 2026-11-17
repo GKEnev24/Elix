@@ -14,7 +14,7 @@ from app.schemas.notifications import (
     NotificationSettingsIn,
     NotificationSettingsOut,
 )
-from app.services import reminders
+from app.services import reminders, views
 from app.services.api import api_error, body, send, user_id
 
 bp = Blueprint("notifications", __name__, url_prefix="/api/notifications")
@@ -34,8 +34,7 @@ def _settings_out(row) -> NotificationSettingsOut:
     return NotificationSettingsOut(**{field: getattr(row, field) for field in SETTING_FIELDS})
 
 
-def _out(row) -> NotificationOut:
-    return NotificationOut(id=row.id, type=row.type, text=row.text, created_at=row.created_at, read_at=row.read_at)
+_out = views.notification_out
 
 
 @bp.get("/settings")
@@ -61,9 +60,7 @@ def update_settings():
 @bp.get("")
 @login_required
 def list_notifications():
-    rows = notifications_repo.list_notifications(db.session, user_id())
-    unread = notifications_repo.unread_count(db.session, user_id())
-    return send(NotificationListOut(items=[_out(r) for r in rows], unread=unread))
+    return send(views.notifications())
 
 
 @bp.get("/due")

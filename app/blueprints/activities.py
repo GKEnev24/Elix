@@ -8,6 +8,7 @@ from flask_login import login_required
 from app.extensions import db
 from app.repositories import factors as factors_repo
 from app.schemas.activities import FactorsIn, FactorsOut, FactorsRangeOut
+from app.services import views
 from app.services.api import api_error, body, send, user_id
 from app.services.periods import local_today
 
@@ -37,8 +38,7 @@ def _out(day: date, row) -> FactorsOut:
 @bp.get("")
 @login_required
 def get_day():
-    day = _date("date", local_today())
-    return send(_out(day, factors_repo.get_factors(db.session, user_id(), day)))
+    return send(views.factors_day(_date("date", local_today())))
 
 
 @bp.put("")

@@ -18,13 +18,9 @@ bp = Blueprint("privacy", __name__, url_prefix="/api/privacy")
 
 
 def _privacy_out() -> PrivacyOut:
-    row = settings_repo.get_privacy(db.session, user_id())
-    return PrivacyOut(
-        ai_consent=row.ai_consent,
-        consent_at=row.consent_at,
-        profile_visibility=row.profile_visibility,
-        analytics_opt_in=row.analytics_opt_in,
-    )
+    from app.services import views
+
+    return views.privacy()
 
 
 @bp.get("")

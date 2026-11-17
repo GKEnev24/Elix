@@ -10,10 +10,10 @@ from app.models.catalog import is_builtin_emotion, is_custom_emotion
 from app.repositories import journal as journal_repo
 from app.repositories import moods as moods_repo
 from app.repositories._common import range_bounds
-from app.schemas.stats import EmotionEntriesOut, EmotionEntry, MoodMapOut
-from app.services import insights
+from app.schemas.stats import EmotionEntriesOut, EmotionEntry
+from app.services import views
 from app.services.api import api_error, send, user_id
-from app.services.periods import local_today, period_range, previous_range, user_tz
+from app.services.periods import local_today, user_tz
 from app.services.serialize import excerpt
 
 bp = Blueprint("moodmap", __name__, url_prefix="/api/moodmap")
@@ -28,22 +28,7 @@ def mood_map():
     period = request.args.get("period", "week")
     if period not in ("week", "month"):
         raise api_error("invalid_input", 400, {"period": "use week or month"})
-    first, last, start, end = period_range(period)
-    prev_start, prev_end = previous_range(period)
-    slices = insights.wheel(start, end)
-    counts = sum(s.count for s in slices)
-    return send(
-        MoodMapOut(
-            period=period, date_from=first, date_to=last,
-            entry_count=counts,
-            wheel=slices,
-            changes=insights.emotion_changes(slices, prev_start, prev_end),
-            trend=insights.daily_trend(first, last),
-            triggers=insights.trigger_moods(start, end),
-            by_weekday=insights.weekdays(start, end),
-            activity_links=insights.activity_links(first, last),
-        )
-    )
+    return send(views.mood_map(period))
 
 
 @bp.get("/emotion/<path:key>")

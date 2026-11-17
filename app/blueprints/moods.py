@@ -1,7 +1,5 @@
 """Mood entries, mood calendar and the emotion list."""
 
-import re
-
 from flask import Blueprint, request
 from flask_login import login_required
 from sqlalchemy.exc import IntegrityError
@@ -11,23 +9,12 @@ from app.repositories import NotFound, UnknownEmotion
 from app.repositories import emotions as emotions_repo
 from app.repositories import moods as moods_repo
 from app.schemas.common import OkOut
-from app.schemas.moods import (
-    CalendarDay,
-    EmotionCreateIn,
-    EmotionListOut,
-    MoodCalendarOut,
-    MoodCreateIn,
-    MoodListOut,
-    MoodListQuery,
-    MoodUpdateIn,
-)
+from app.schemas.moods import EmotionCreateIn, MoodCreateIn, MoodListQuery, MoodUpdateIn
+from app.services import views
 from app.services.api import api_error, body, query, send, user_id
-from app.services.periods import day_range, local_today, user_tz
 from app.services.serialize import emotion_out, mood_out
 
 bp = Blueprint("moods", __name__, url_prefix="/api")
-
-MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
 
 def _pairs(scores) -> list[tuple[str, int]]:
@@ -40,20 +27,7 @@ def _pairs(scores) -> list[tuple[str, int]]:
 @bp.get("/moods")
 @login_required
 def list_moods():
-    q = query(MoodListQuery)
-    try:
-        offset = int(q.cursor) if q.cursor else 0
-    except ValueError:
-        raise api_error("invalid_input", 400, {"cursor": "invalid cursor"}) from None
-    start, end = day_range(q.date_from, q.date_to)
-    rows = moods_repo.list_moods(
-        db.session, user_id(), start=start, end=end, emotion=q.emotion,
-        limit=q.limit + 1, offset=offset,
-    )
-    valences = emotions_repo.custom_valences(db.session, user_id())
-    page = rows[: q.limit]
-    next_cursor = str(offset + q.limit) if len(rows) > q.limit else None
-    return send(MoodListOut(items=[mood_out(r, valences) for r in page], next_cursor=next_cursor))
+    return send(views.moods(query(MoodListQuery)))
 
 
 @bp.post("/moods")
@@ -119,25 +93,7 @@ def delete_mood(entry_id: str):
 @bp.get("/moods/calendar")
 @login_required
 def calendar():
-    month = request.args.get("month") or local_today().strftime("%Y-%m")
-    match = MONTH.match(month)
-    if not match:
-        raise api_error("invalid_input", 400, {"month": "use YYYY-MM"})
-    days = moods_repo.calendar_month(
-        db.session, user_id(), int(match.group(1)), int(match.group(2)), user_tz()
-    )
-    return send(
-        MoodCalendarOut(
-            month=month,
-            days=[
-                CalendarDay(
-                    date=d["date"], count=d["count"], avg_mood=d["avg_mood"],
-                    top_emotion=d["emotions"][0] if d["emotions"] else None,
-                )
-                for d in days
-            ],
-        )
-    )
+    return send(views.mood_calendar(request.args.get("month") or None))
 
 
 # -------------------------------------------------------------- emotions
@@ -146,8 +102,7 @@ def calendar():
 @bp.get("/emotions")
 @login_required
 def list_emotions():
-    rows = emotions_repo.list_emotions(db.session, user_id())
-    return send(EmotionListOut(items=[emotion_out(e) for e in rows]))
+    return send(views.emotions())
 
 
 @bp.post("/emotions")
