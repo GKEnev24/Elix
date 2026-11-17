@@ -101,3 +101,89 @@ export function crisisCard() {
     ]),
   ]);
 }
+
+// A modal question built on <dialog>. Resolves to true when confirmed.
+// With `typeWord`, the confirm button stays off until that word is typed;
+// with `password`, the promise resolves to the typed password instead of true.
+export function confirmDialog({ title, message, confirmLabel, danger = false, typeWord, password } = {}) {
+  return new Promise((resolve) => {
+    const confirm = el("button", {
+      type: "submit",
+      class: danger ? "btn btn-danger" : "btn",
+      text: confirmLabel || t("common.dialog.confirm"),
+    });
+    const cancel = el("button", { type: "button", class: "btn btn-secondary", text: t("common.dialog.cancel") });
+    const fields = [];
+    let wordInput = null;
+    let passwordInput = null;
+
+    if (typeWord) {
+      wordInput = el("input", { class: "input", id: "dialog-word", autocomplete: "off", spellcheck: "false" });
+      fields.push(
+        el("div", { class: "field" }, [
+          el("label", { for: "dialog-word", text: t("settings.danger.typeToConfirm", { word: typeWord }) }),
+          wordInput,
+        ]),
+      );
+    }
+    if (password) {
+      passwordInput = el("input", { class: "input", id: "dialog-password", type: "password", autocomplete: "current-password" });
+      fields.push(
+        el("div", { class: "field" }, [el("label", { for: "dialog-password", text: password }), passwordInput]),
+      );
+    }
+
+    const update = () => {
+      const wordOk = !wordInput || wordInput.value.trim() === typeWord;
+      const passOk = !passwordInput || passwordInput.value.length > 0;
+      confirm.disabled = !(wordOk && passOk);
+    };
+    for (const input of [wordInput, passwordInput]) if (input) input.addEventListener("input", update);
+    update();
+
+    const form = el("form", { method: "dialog", class: "stack" }, [
+      el("h2", { id: "dialog-title", text: title || t("common.dialog.confirm") }),
+      message && el("p", { text: message }),
+      ...fields,
+      el("div", { class: "row row-end" }, [cancel, confirm]),
+    ]);
+    const dialog = el("dialog", { class: "dialog", "aria-labelledby": "dialog-title" }, [form]);
+
+    let result = false;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (confirm.disabled) return;
+      result = passwordInput ? passwordInput.value : true;
+      dialog.close();
+    });
+    cancel.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(result);
+    });
+
+    document.body.append(dialog);
+    dialog.showModal();
+    (wordInput || passwordInput || cancel).focus();
+  });
+}
+
+// sets a button's text while it works and puts it back afterwards
+export async function busy(button, label, work) {
+  const before = button.textContent;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  if (label) button.textContent = label;
+  try {
+    return await work();
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.textContent = before;
+  }
+}
+
+// a <time> element with a readable local date
+export function timeEl(value, text) {
+  return el("time", { datetime: value, text });
+}
