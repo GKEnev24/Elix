@@ -19,6 +19,8 @@ def create_app(config_object: type | object = Config) -> Flask:
     csrf.init_app(app)
     limiter.init_app(app)
     login_manager.init_app(app)
+    # a stolen "remember me" cookie from another browser does not restore a full session
+    login_manager.session_protection = "strong"
 
     # make the models known to SQLAlchemy and Alembic once they exist
     if importlib.util.find_spec("app.models") is not None:
@@ -73,6 +75,16 @@ def create_app(config_object: type | object = Config) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        )
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        if app.config.get("PRODUCTION"):
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        # answers of the API hold private data: never keep them in a shared or browser cache
+        if request.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers.setdefault("Pragma", "no-cache")
         # scripts only from /static; styles also inline, colours are set from scripts
         response.headers.setdefault(
             "Content-Security-Policy",
