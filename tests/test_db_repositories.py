@@ -270,13 +270,28 @@ def test_journal_list_search_filters_and_pages(session, ana):
 
     found = lambda **kw: [e.id for e in journal.list_entries(session, ana.id, **kw)[0]]  # noqa: E731
     assert found(q="математика") == [ids[2]]
+    assert found(q="контролно математ") == [ids[2]]  # word starts match too
     assert found(q="100%") == []
+    assert found(q="!!!") == []
     assert found(emotion="stress") == [ids[0]]
     assert found(activity="sport") == [ids[4]]
     assert found(start=at(start + timedelta(days=3), 3)) == [ids[4], ids[3]]
     assert [e.id for e in journal.entries_for_emotion(session, ana.id, "stress")] == [ids[0]]
     assert journal.previous_entries(session, ana.id, ids[3]) == [
         journal.get_entry(session, ana.id, ids[0])]
+
+
+def test_previous_entries_never_include_the_entry_itself(session, ana):
+    # one entry with an explicit time, a newer one with the default "now"
+    old = journal.create_entry(session, ana.id, body="older", locale="en",
+                               occurred_at=datetime.now(UTC) - timedelta(days=1))
+    new = journal.create_entry(session, ana.id, body="newer", locale="en")
+    for entry in (old, new):
+        journal.save_analysis(session, ana.id, entry.id, ANALYSIS)
+    session.commit()
+    session.expire_all()
+    assert [e.id for e in journal.previous_entries(session, ana.id, new.id)] == [old.id]
+    assert journal.previous_entries(session, ana.id, old.id) == []
 
 
 # -------------------------------------------------------------------- scoping
