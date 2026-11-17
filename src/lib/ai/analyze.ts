@@ -13,7 +13,7 @@ import {
 import type { Analysis, EmotionScore, Intensity, Suggestion } from "@/lib/types";
 import { keywordCheck } from "./crisis";
 import { chatJSON } from "./ollama";
-import { analysisSystemPrompt } from "./prompts";
+import { analysisMessages, CRISIS_CHECK_PROMPT } from "./prompts";
 
 // what the model is asked to produce (it does not compute moodScore)
 const OUTPUT_SCHEMA = {
@@ -145,17 +145,43 @@ function crisisFallback(locale: Locale): Analysis {
   };
 }
 
+const CRISIS_CHECK_SCHEMA = {
+  type: "object",
+  properties: { evidence: { type: "string" }, crisis: { type: "boolean" } },
+  required: ["evidence", "crisis"],
+};
+
+const crisisCheckOutput = z.object({ crisis: z.boolean() });
+
+// The model sometimes marks plain heartbreak as a crisis. Ask it one focused
+// question before showing the support card; if the check fails, keep the flag.
+async function confirmCrisis(text: string): Promise<boolean> {
+  try {
+    const raw = await chatJSON(
+      [
+        { role: "system", content: CRISIS_CHECK_PROMPT },
+        { role: "user", content: text },
+      ],
+      CRISIS_CHECK_SCHEMA,
+    );
+    return crisisCheckOutput.parse(raw).crisis;
+  } catch {
+    return true;
+  }
+}
+
 export async function analyzeEntry(text: string, locale: Locale): Promise<Analysis> {
   const keywordCrisis = keywordCheck(text);
-  const messages = [
-    { role: "system" as const, content: analysisSystemPrompt(locale) },
-    { role: "user" as const, content: text },
-  ];
+  const messages = analysisMessages(text, locale);
 
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return toAnalysis(await chatJSON(messages, OUTPUT_SCHEMA), keywordCrisis);
+      const analysis = toAnalysis(await chatJSON(messages, OUTPUT_SCHEMA), keywordCrisis);
+      if (analysis.crisis && !keywordCrisis) {
+        analysis.crisis = await confirmCrisis(text);
+      }
+      return analysis;
     } catch (err) {
       lastError = err;
     }
