@@ -29,7 +29,8 @@ export async function chatJSON(
         messages,
         stream: false,
         format: schema,
-        options: { temperature: 0.3 },
+        // the default context is too small for the prompt, examples and a long entry
+        options: { temperature: 0.3, num_ctx: 8192 },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
