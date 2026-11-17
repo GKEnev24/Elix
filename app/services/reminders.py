@@ -10,12 +10,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-import sqlalchemy as sa
 from flask import Flask
 from sqlalchemy.orm import Session
 
-from app.models import JournalEntry, MoodEntry, Notification, NotificationSettings, User
+from app.models import Notification, User
 from app.repositories import goals as goals_repo
+from app.repositories import journal as journal_repo
+from app.repositories import moods as moods_repo
 from app.repositories import notifications as notifications_repo
 from app.repositories._common import day_start, zone
 
@@ -48,18 +49,12 @@ def _text(kind: str, locale: str, **values) -> str:
     return (texts.get(locale) or texts["en"]).format(**values)[:500]
 
 
-def _has_record(session: Session, model, user_id, since: datetime) -> bool:
-    return (
-        session.scalar(
-            sa.select(model.id).where(model.user_id == user_id, model.occurred_at >= since).limit(1)
-        )
-        is not None
-    )
-
-
-def due_for_user(session: Session, user: User, now: datetime | None = None) -> list[Notification]:
+def due_for_user(
+    session: Session, user: User, now: datetime | None = None, settings=None
+) -> list[Notification]:
     """Create the reminders that are due now and return them. Flushes, does not commit."""
-    settings = notifications_repo.get_notification_settings(session, user.id)
+    if settings is None:
+        settings = notifications_repo.get_notification_settings(session, user.id)
     if not settings.enabled:
         return []
 
@@ -74,11 +69,11 @@ def due_for_user(session: Session, user: User, now: datetime | None = None) -> l
             created.append(notifications_repo.create_notification(session, user.id, type=kind, text=text))
 
     if settings.checkin_enabled and local_now.time() >= settings.checkin_time:
-        if not _has_record(session, MoodEntry, user.id, today_start):
+        if not moods_repo.has_entry_since(session, user.id, today_start):
             add("checkin", _text("checkin", user.language), today_start)
 
     if settings.journal_enabled and local_now.time() >= settings.journal_time:
-        if not _has_record(session, JournalEntry, user.id, today_start):
+        if not journal_repo.has_entry_since(session, user.id, today_start):
             add("journal", _text("journal", user.language), today_start)
 
     if (
@@ -102,18 +97,10 @@ def run_for_all_users(app: Flask) -> int:
     from app.extensions import db
 
     with app.app_context():
-        users = db.session.scalars(
-            sa.select(User)
-            .outerjoin(NotificationSettings, NotificationSettings.user_id == User.id)
-            .where(
-                User.is_active.is_(True),
-                sa.or_(NotificationSettings.enabled.is_(True), NotificationSettings.user_id.is_(None)),
-            )
-        ).all()
         total = 0
-        for user in users:
+        for user, settings in notifications_repo.users_for_reminders(db.session):
             try:
-                total += len(due_for_user(db.session, user))
+                total += len(due_for_user(db.session, user, settings=settings))
                 db.session.commit()
             except Exception:
                 db.session.rollback()
