@@ -186,6 +186,8 @@ EMPTY_READS = {
     "stats.weekday_averages": (lambda s, b: stats.weekday_averages(s, b, *FAR, TZ),
                                lambda r: all(w["count"] == 0 for w in r)),
     "stats.weekly_trend": (lambda s, b: stats.weekly_trend(s, b, *FAR, TZ), lambda r: r == []),
+    "stats.active_days": (lambda s, b: stats.active_days(s, b, *FAR, TZ), lambda r: r == set()),
+    "stats.streak_days": (lambda s, b: stats.streak_days(s, b, TZ, day=DAY), lambda r: r == 0),
     "stats.period_bundle": (
         lambda s, b: stats.period_bundle(s, b, *FAR, TZ),
         lambda r: r["counts"] == {"moods": 0, "journal": 0} and r["daily_mood"] == []

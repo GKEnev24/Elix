@@ -597,6 +597,28 @@ def test_dashboard_bundle(session, ana):
     assert out["today_checkin"] is None and out["latest_checkin"] is not None
 
 
+def test_streak_and_active_days(session, ana):
+    monday = date(2026, 3, 2)
+    # Mon and Tue a check-in, Wed an unanalysed journal entry, Thu nothing, Fri to Sun both
+    for offset in (0, 1, 4, 5, 6):
+        moods.create_mood(session, ana.id, mood=3, occurred_at=at(monday + timedelta(days=offset)))
+    for offset in (2, 5):
+        journal.create_entry(session, ana.id, body="x", locale="en",
+                             occurred_at=at(monday + timedelta(days=offset)))
+    session.commit()
+    sunday = monday + timedelta(days=6)
+    assert stats.active_days(session, ana.id, *range_bounds(monday, sunday, TZ), TZ) == {
+        monday + timedelta(days=o) for o in (0, 1, 2, 4, 5, 6)}
+    assert stats.streak_days(session, ana.id, TZ, day=sunday) == 3
+    # today without a record yet still counts the run up to yesterday
+    assert stats.streak_days(session, ana.id, TZ, day=sunday + timedelta(days=1)) == 3
+    assert stats.streak_days(session, ana.id, TZ, day=sunday + timedelta(days=2)) == 0
+    assert stats.streak_days(session, ana.id, TZ, day=monday + timedelta(days=2)) == 3
+    with QueryCounter(db.engine) as q:
+        stats.streak_days(session, ana.id, TZ, day=sunday)
+    assert q.count == 2
+
+
 def test_days_follow_the_users_time_zone(session, ana):
     # 23:30 UTC on Monday is already Tuesday in Sofia
     moods.create_mood(session, ana.id, mood=5,
