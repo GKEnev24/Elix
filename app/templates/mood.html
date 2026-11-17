@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set active = "mood" %}
+{% block title %}{{ t("mood.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("mood.title") }}</h1>
+  <p>{{ t("mood.subtitle") }}</p>
+</div>
+
+<div class="split">
+  <section class="card stack" aria-labelledby="form-title">
+    <h2 id="form-title">{{ t("mood.form.title") }}</h2>
+    <form id="mood-form" class="stack" novalidate>
+      <fieldset class="plain-fieldset stack-tight">
+        <legend class="label">{{ t("mood.form.mood") }}</legend>
+        <div class="moodrow" id="mood-buttons"></div>
+      </fieldset>
+
+      <div id="picker"></div>
+      <p class="hint">{{ t("mood.form.emotionsHint") }}</p>
+
+      <details class="disclosure" id="custom">
+        <summary>{{ t("mood.custom.add") }}</summary>
+        <div class="stack" id="custom-body">
+          <div class="field">
+            <label for="custom-name">{{ t("mood.custom.name") }}</label>
+            <input class="input" id="custom-name" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="custom-valence">{{ t("mood.custom.valence") }}</label>
+            <input class="range" id="custom-valence" type="range" min="-2" max="2" step="1" value="0" aria-describedby="custom-valence-hint">
+            <p class="hint" id="custom-valence-hint">{{ t("mood.custom.valenceHint") }}</p>
+          </div>
+          <div class="field">
+            <label for="custom-color">{{ t("mood.custom.color") }}</label>
+            <input id="custom-color" type="color" value="#8e86f2" class="color-input">
+          </div>
+          <div><button class="btn btn-secondary btn-small" type="button" id="custom-create">{{ t("mood.custom.create") }}</button></div>
+          <div class="chips" id="custom-list"></div>
+        </div>
+      </details>
+
+      <div class="field">
+        <label for="note">{{ t("mood.form.note") }}</label>
+        <textarea class="input input-short" id="note" maxlength="500" placeholder="{{ t('mood.form.notePlaceholder') }}"></textarea>
+      </div>
+      <div class="field">
+        <label for="when">{{ t("mood.form.when") }}</label>
+        <input class="input" id="when" type="datetime-local">
+      </div>
+      <p class="field-error" id="form-error" role="alert" hidden></p>
+      <div id="crisis-slot"></div>
+      <div class="row">
+        <button class="btn" type="submit" id="save">{{ t("mood.form.save") }}</button>
+        <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>{{ t("mood.form.cancelEdit") }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card stack" aria-labelledby="calendar-title">
+    <div class="row row-between">
+      <h2 id="calendar-title">{{ t("mood.calendar.title") }}</h2>
+      <div class="row">
+        <button class="iconbtn" type="button" id="cal-prev" aria-label="{{ t('mood.calendar.prev') }}">‹</button>
+        <span class="strong" id="cal-month" aria-live="polite"></span>
+        <button class="iconbtn" type="button" id="cal-next" aria-label="{{ t('mood.calendar.next') }}">›</button>
+      </div>
+    </div>
+    <div id="calendar"></div>
+    <p class="hint">{{ t("mood.calendar.legend") }}</p>
+  </section>
+</div>
+
+<section class="section" aria-labelledby="history-title">
+  <h2 id="history-title">{{ t("mood.history.title") }}</h2>
+  <form class="card filters" id="filters">
+    <div class="field">
+      <label for="f-from">{{ t("mood.history.from") }}</label>
+      <input class="input" id="f-from" name="from" type="date">
+    </div>
+    <div class="field">
+      <label for="f-to">{{ t("mood.history.to") }}</label>
+      <input class="input" id="f-to" name="to" type="date">
+    </div>
+    <div class="field">
+      <label for="f-emotion">{{ t("mood.history.emotion") }}</label>
+      <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option></select>
+    </div>
+    <div class="row filters-actions">
+      <button class="btn btn-small" type="submit">{{ t("mood.history.apply") }}</button>
+      <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
+    </div>
+  </form>
+  <div id="history" class="stack"></div>
+  <div class="row"><button class="btn btn-secondary" type="button" id="more" hidden>{{ t("common.actions.loadMore") }}</button></div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/mood.js') }}"></script>{% endblock %}

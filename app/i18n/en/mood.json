@@ -1,0 +1,65 @@
+{
+  "title": "Mood",
+  "subtitle": "Check in with how you feel, follow your days on the calendar and look back at your history.",
+  "form": {
+    "title": "New check-in",
+    "editTitle": "Edit check-in",
+    "mood": "Overall mood",
+    "emotions": "Emotions",
+    "emotionsHint": "Pick 1 to 6 and set how strong each one is.",
+    "intensityOf": "Intensity of “{name}”",
+    "note": "Short note",
+    "notePlaceholder": "What happened? (optional)",
+    "when": "Date and time",
+    "save": "Save",
+    "update": "Save changes",
+    "cancelEdit": "Cancel editing",
+    "saved": "Check-in saved.",
+    "updated": "Check-in updated.",
+    "needEmotion": "Pick at least one emotion.",
+    "needMood": "Pick an overall mood."
+  },
+  "custom": {
+    "add": "Add your own emotion",
+    "name": "Name of the emotion",
+    "valence": "How pleasant it is",
+    "valenceHint": "From −2 (very unpleasant) to +2 (very pleasant)",
+    "color": "Colour",
+    "create": "Add",
+    "created": "Emotion added.",
+    "remove": "Remove “{name}”",
+    "removed": "Emotion removed."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "prev": "Previous month",
+    "next": "Next month",
+    "legend": "A deeper colour means a better mood.",
+    "day": "{date}: {count} check-ins, average {mood} of 5",
+    "empty": "{date}: no check-ins",
+    "weekdays": [
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+      "Su"
+    ]
+  },
+  "history": {
+    "title": "History",
+    "filters": "Filters",
+    "from": "From",
+    "to": "To",
+    "emotion": "Emotion",
+    "anyEmotion": "All emotions",
+    "apply": "Show",
+    "reset": "Clear",
+    "emptyTitle": "No check-ins",
+    "emptyText": "Check in above and it will show up here.",
+    "confirmDelete": "Delete this check-in?",
+    "deleted": "Check-in deleted.",
+    "loadError": "The history could not be loaded."
+  }
+}
