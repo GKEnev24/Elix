@@ -1,0 +1,153 @@
+{#
+  Frame of every page.
+  A page sets `active` to its nav key (dashboard, mood, journal, analysis,
+  moodMap, assistant, stats, activities, settings) and fills these blocks:
+  title, content, scripts.
+#}
+{% from "_icons.html" import icon, logo %}
+{% set locale = get_locale() %}
+{% set signed_in = current_user is defined and current_user.is_authenticated %}
+{% set active = active|default("") %}
+{% set MAIN_NAV = [
+  ("dashboard", "/dashboard"),
+  ("mood", "/mood"),
+  ("journal", "/journal"),
+  ("moodMap", "/mood-map"),
+  ("assistant", "/assistant"),
+  ("stats", "/stats")
+] %}
+{% set MORE_NAV = [
+  ("analysis", "/analysis"),
+  ("activities", "/activities"),
+  ("settings", "/settings")
+] %}
+{% set TAB_NAV = [
+  ("dashboard", "/dashboard"),
+  ("mood", "/mood"),
+  ("journal", "/journal"),
+  ("moodMap", "/mood-map")
+] %}
+<!doctype html>
+<html lang="{{ locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    {% if csrf_token is defined %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
+    <title>{% block title %}{{ t("common.tagline") }}{% endblock %} · {{ t("common.appName") }}</title>
+    <meta name="description" content="{{ t('common.tagline') }}">
+    <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}" type="image/svg+xml">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{{ t("common.skipToContent") }}</a>
+    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <div class="topbar-wrap">
+      <header class="topbar{% if signed_in %} topbar-user{% endif %}">
+        <a class="brand" href="{{ '/dashboard' if signed_in else '/' }}" aria-label="{{ t('common.appName') }}, {{ t('common.home') }}">
+          {{ logo() }}<span class="brand-name">{{ t("common.appName") }}</span>
+        </a>
+
+        {% if signed_in %}
+        <nav class="mainnav" aria-label="{{ t('common.navLabel') }}">
+          {% for key, href in MAIN_NAV %}
+          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ t("common.nav." ~ key) }}</a>
+          {% endfor %}
+        </nav>
+        {% endif %}
+
+        <div class="tools">
+          <div class="langswitch" role="group" aria-label="{{ t('common.language') }}">
+            {% for code in LOCALES %}
+            <a href="/lang/{{ code }}?next={{ request.full_path.rstrip('?')|urlencode }}" hreflang="{{ code }}" aria-label="{{ t('common.localeName.' ~ code) }}"{% if code == locale %} aria-current="true"{% endif %}>{{ code }}</a>
+            {% endfor %}
+          </div>
+
+          <button class="iconbtn theme-toggle" type="button" data-theme-toggle aria-label="{{ t('common.theme.toDark') }}">
+            {{ icon("moon", "icon-moon") }}{{ icon("sun", "icon-sun") }}
+          </button>
+
+          {% if signed_in %}
+          <a class="iconbtn" href="/settings#notifications" id="bell" aria-label="{{ t('common.notifications.open') }}" title="{{ t('common.notifications.open') }}">
+            {{ icon("bell") }}<span class="badge" id="bell-count" hidden></span>
+          </a>
+
+          <details class="menu">
+            <summary class="iconbtn" aria-label="{{ t('common.nav.account') }}" title="{{ t('common.nav.account') }}">{{ icon("account") }}</summary>
+            <div class="menu-panel">
+              {% for key, href in MORE_NAV %}
+              <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ t("common.nav." ~ key) }}</a>
+              {% endfor %}
+              <button class="navlink" type="button" data-logout>{{ icon("logout") }}{{ t("common.nav.logout") }}</button>
+            </div>
+          </details>
+          {% else %}
+          <a class="btn btn-small" href="/login">{{ t("common.nav.login") }}</a>
+          {% endif %}
+        </div>
+      </header>
+    </div>
+
+    <main class="page" id="content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <a class="brand" href="/">{{ logo() }}{{ t("common.appName") }}</a>
+            <p class="muted">{{ t("common.tagline") }}</p>
+          </div>
+          <nav aria-label="{{ t('common.footerNavLabel') }}">
+            <ul class="footer-links">
+              {% if signed_in %}
+              {% for key, href in MAIN_NAV + MORE_NAV %}
+              <li><a href="{{ href }}">{{ t("common.nav." ~ key) }}</a></li>
+              {% endfor %}
+              {% else %}
+              <li><a href="/login">{{ t("common.nav.login") }}</a></li>
+              <li><a href="/register">{{ t("common.nav.register") }}</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+        <small>{{ t("common.disclaimer") }}</small>
+        <small>© {{ current_year() }} {{ t("common.appName") }}</small>
+      </div>
+    </footer>
+
+    {% if signed_in %}
+    <nav class="tabbar" aria-label="{{ t('common.navLabel') }}">
+      {% for key, href in TAB_NAV %}
+      <a class="tab" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}<span>{{ t("common.navShort." ~ key) }}</span></a>
+      {% endfor %}
+      <details class="menu">
+        <summary class="tab">{{ icon("more") }}<span>{{ t("common.navShort.more") }}</span></summary>
+        <div class="menu-panel">
+          {% for key, href in MAIN_NAV[4:] + MORE_NAV %}
+          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ t("common.nav." ~ key) }}</a>
+          {% endfor %}
+          <button class="navlink" type="button" data-logout>{{ icon("logout") }}{{ t("common.nav.logout") }}</button>
+        </div>
+      </details>
+    </nav>
+    {% endif %}
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div id="flash-data" hidden>
+      {% for kind, message in get_flashed_messages(with_categories=true) %}
+      <span data-kind="{{ kind }}" data-message="{{ message }}"></span>
+      {% endfor %}
+    </div>
+
+    <script type="application/json" id="i18n-data">{{ js_messages()|tojson }}</script>
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
