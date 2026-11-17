@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { busy, clear, el, showEmpty, showError, showSkeleton, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionName, setCustomEmotions } from "../emotions.js";
-import { formatDateTime, t } from "../i18n.js";
+import { formatDateTime, pageData, t } from "../i18n.js";
 import { setupJournalForm } from "../journal-form.js";
 
 const $ = (id) => document.getElementById(id);
@@ -31,15 +31,15 @@ function entryCard(entry) {
   ]);
 }
 
-async function load(fresh) {
+async function load(fresh, given = null) {
   const box = $("entries");
-  if (fresh) {
+  if (fresh && !given) {
     cursor = null;
     showSkeleton(box, 3);
   }
-  let data;
+  let data = given;
   try {
-    data = await api.get("/journal", { ...filters, cursor, limit: 20 });
+    if (!data) data = await api.get("/journal", { ...filters, cursor, limit: 20 });
   } catch (error) {
     showError(box, error.message || t("journal.loadError"), () => load(true));
     return;
@@ -64,7 +64,11 @@ async function load(fresh) {
     list.append(...data.items.map(entryCard));
   }
   cursor = data.next_cursor;
-  $("more").hidden = !cursor;
+  // the server-drawn "show more" is a link; with a script it loads in place
+  const more = $("more");
+  more.removeAttribute("href");
+  more.setAttribute("role", "button");
+  more.hidden = !cursor;
 }
 
 function closeComposer() {
@@ -108,8 +112,12 @@ $("filters").addEventListener("reset", () => {
 });
 
 async function init() {
+  const initial = pageData();
   try {
-    const [privacy, emotions] = await Promise.all([api.get("/privacy"), api.get("/emotions")]);
+    const [privacy, emotions] = await Promise.all([
+      initial.privacy || api.get("/privacy"),
+      initial.emotions || api.get("/emotions"),
+    ]);
     aiConsent = privacy.ai_consent;
     const custom = emotions.items.filter((e) => !e.is_builtin);
     setCustomEmotions(custom);
@@ -118,14 +126,26 @@ async function init() {
     /* defaults are fine */
   }
   $("ai-off").hidden = aiConsent;
-  $("f-emotion").append(...keys.map((key) => el("option", { value: key, text: emotionName(key) })));
+  const params = new URLSearchParams(location.search);
+  filters = Object.fromEntries(["q", "from", "to", "emotion", "activity"].map((k) => [k, params.get(k) || ""]));
+  if ($("f-emotion").options.length <= 1) {
+    $("f-emotion").append(...keys.map((key) => el("option", { value: key, text: emotionName(key) })));
+  }
   // a writing prompt from the "For you" cards opens the form with that question
   const prompt = new URLSearchParams(location.search).get("prompt");
   if (prompt || location.hash === "#new") {
     openComposer();
     if (prompt) $("entry-title").value = prompt.slice(0, 120);
   }
-  load(true);
+  // the list is already on the page; a script only needs the paging cursor
+  if (initial.journal) cursor = initial.journal.next_cursor;
+  else load(true);
+  if (initial.journal) {
+    const more = $("more");
+    more.removeAttribute("href");
+    more.setAttribute("role", "button");
+    more.hidden = !cursor;
+  }
 }
 
 init();

@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { busy, clear, confirmDialog, crisisCard, el, showEmpty, showError, showSkeleton, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
-import { formatDate, formatDateTime, formatNumber, t } from "../i18n.js";
+import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 import { emotionPicker } from "../picker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,7 @@ const moodButtons = [1, 2, 3, 4, 5].map((value) => {
   button.addEventListener("click", () => setMood(value));
   return button;
 });
-$("mood-buttons").append(...moodButtons);
+$("mood-buttons").replaceChildren(...moodButtons);
 
 function setMood(value) {
   mood = value;
@@ -41,7 +41,7 @@ function allKeys() {
 }
 
 picker = emotionPicker({ keys: allKeys() });
-$("picker").append(picker.element);
+$("picker").replaceChildren(picker.element);
 
 function resetForm() {
   editing = null;
@@ -155,7 +155,7 @@ $("custom-create").addEventListener("click", () => {
 
 async function loadEmotions() {
   try {
-    const data = await api.get("/emotions");
+    const data = pageData().emotions || (await api.get("/emotions"));
     custom = data.items.filter((e) => !e.is_builtin);
     setCustomEmotions(custom);
     picker.setKeys(allKeys());
@@ -175,16 +175,18 @@ function monthParam(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
-async function loadCalendar() {
+async function loadCalendar(given) {
   const box = $("calendar");
   $("cal-month").textContent = formatDate(month, { month: "long", year: "numeric" });
-  showSkeleton(box, 1);
-  let data;
-  try {
-    data = await api.get("/moods/calendar", { month: monthParam(month) });
-  } catch (error) {
-    showError(box, error.message, loadCalendar);
-    return;
+  let data = given;
+  if (!data) {
+    showSkeleton(box, 1);
+    try {
+      data = await api.get("/moods/calendar", { month: monthParam(month) });
+    } catch (error) {
+      showError(box, error.message, () => loadCalendar());
+      return;
+    }
   }
   box.removeAttribute("aria-busy");
   const byDay = new Map(data.days.map((d) => [String(d.date).slice(0, 10), d]));
@@ -227,6 +229,8 @@ $("cal-next").addEventListener("click", () => {
   month.setMonth(month.getMonth() + 1);
   loadCalendar();
 });
+// links in the server-drawn page still work without a script; with one, stay on the page
+for (const link of document.querySelectorAll("#cal-prev, #cal-next")) link.removeAttribute("href");
 
 // ---------- history ----------
 
@@ -274,15 +278,15 @@ function historyItem(item) {
   return li;
 }
 
-async function loadHistory(fresh = false) {
+async function loadHistory(fresh = false, given = null) {
   const box = $("history");
-  if (fresh) {
+  if (fresh && !given) {
     cursor = null;
     showSkeleton(box, 3);
   }
-  let data;
+  let data = given;
   try {
-    data = await api.get("/moods", { ...filters, cursor, limit: 20 });
+    if (!data) data = await api.get("/moods", { ...filters, cursor, limit: 20 });
   } catch (error) {
     showError(box, error.message || t("mood.history.loadError"), () => loadHistory(true));
     return;
@@ -316,6 +320,15 @@ $("filters").addEventListener("reset", () => {
 });
 
 resetForm();
-loadEmotions();
-loadCalendar();
-loadHistory(true);
+const initial = pageData();
+const params = new URLSearchParams(location.search);
+filters = { from: params.get("from") || "", to: params.get("to") || "", emotion: params.get("emotion") || "" };
+if (initial.calendar && initial.calendar.month) {
+  const [y, m] = initial.calendar.month.split("-").map(Number);
+  month = new Date(y, m - 1, 1);
+}
+loadEmotions().then(() => {
+  $("f-emotion").value = filters.emotion;
+});
+loadCalendar(initial.calendar);
+loadHistory(true, initial.moods);

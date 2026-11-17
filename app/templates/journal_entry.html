@@ -1,14 +1,32 @@
 {% extends "base.html" %}
+{% from "_render.html" import chip %}
+{% from "_analysis.html" import analysis_card %}
 {% set active = "journal" %}
-{% block title %}{{ t("journal.title") }}{% endblock %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set entry = pd.entry %}
+{% set emotions = pd.emotions or {"items": []} %}
+{% set ai_on = not pd.privacy or pd.privacy.ai_consent %}
+{% block title %}{{ (entry.title or t("journal.untitled")) if entry else t("journal.title") }}{% endblock %}
 
 {% block content %}
 <p><a href="/journal">← {{ t("journal.entry.back") }}</a></p>
 
 <div id="entry" data-entry-id="{{ entry_id }}" class="split split-wide">
   <article class="card stack" aria-labelledby="entry-heading" id="entry-view">
+    {% if entry %}
+    <h1 id="entry-heading">{{ entry.title or t("journal.untitled") }}</h1>
+    <div id="entry-content" class="stack">
+      <p class="small muted"><time datetime="{{ entry.occurred_at }}">{{ t("journal.entry.written", date=entry.occurred_at|date ~ ", " ~ (entry.occurred_at|datetime).split(", ")[-1]) }}</time></p>
+      <div class="entry-body">{{ entry.body }}</div>
+      {% if entry.emotion_tags or entry.activity_tags %}
+      <div class="chips">{% for key in entry.emotion_tags %}{{ chip(key, None, emotions) }}{% endfor %}{% for tag in entry.activity_tags %}<span class="chip chip-tone">{{ tag }}</span>{% endfor %}</div>
+      {% endif %}
+      <div class="row"><button type="button" class="btn btn-secondary btn-small">{{ t("journal.entry.edit") }}</button><button type="button" class="btn btn-danger btn-small">{{ t("journal.entry.delete") }}</button></div>
+    </div>
+    {% else %}
     <h1 id="entry-heading"><span class="skeleton" aria-hidden="true"></span><span class="sr-only">{{ t("common.state.loading") }}</span></h1>
     <div id="entry-content" class="stack"></div>
+    {% endif %}
   </article>
 
   <section class="card stack" id="entry-edit" aria-labelledby="edit-title" hidden>
@@ -19,7 +37,17 @@
   <div class="stack" id="entry-side">
     <section class="card stack" aria-labelledby="analysis-title">
       <h2 id="analysis-title">{{ t("analysis.title") }}</h2>
-      <div id="analysis"></div>
+      <div id="analysis">
+        {% if entry and entry.analysis and entry.ai_status == "ok" %}
+        {{ analysis_card(entry.analysis, emotions, with_confirm=True) }}
+        {% elif entry and entry.ai_status == "failed" and ai_on %}
+        <div class="stack"><p class="muted">{{ t("journal.entry.failed") }}</p><div><button type="button" class="btn">{{ t("journal.entry.retry") }}</button></div></div>
+        {% elif entry and ai_on %}
+        <div class="stack"><div><button type="button" class="btn">{{ t("journal.entry.analyze") }}</button></div></div>
+        {% elif entry %}
+        <section class="card card-highlight stack"><h2>{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>
+        {% endif %}
+      </div>
     </section>
     <div id="compare"></div>
   </div>

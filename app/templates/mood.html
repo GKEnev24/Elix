@@ -1,5 +1,30 @@
 {% extends "base.html" %}
+{% from "_render.html" import chip, mood_face, empty %}
 {% set active = "mood" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set emotions = pd.emotions or {"items": []} %}
+{% set ALL_KEYS = ["joy", "gratitude", "pride", "excitement", "calm", "confusion", "tiredness", "disappointment", "sadness", "anxiety", "stress", "anger", "loneliness", "fear"] + (emotions["items"]|rejectattr("is_builtin")|map(attribute="key")|list) %}
+{% macro calendar(data, y, m, today_key) -%}
+{%- set leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) -%}
+{%- set lengths = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] -%}
+{%- set by_day = {} -%}{%- for d in data.days -%}{%- set _ = by_day.update({(d.date|string)[:10]: d}) -%}{%- endfor -%}
+{#- weekday of the 1st with Monday = 0, counted from Monday 2001-01-01 -#}
+{%- set ns = namespace(n=0) -%}
+{%- for yy in range(2001, y) -%}{%- set ns.n = ns.n + (366 if (yy % 4 == 0 and (yy % 100 != 0 or yy % 400 == 0)) else 365) -%}{%- endfor -%}
+{%- for mm in range(1, m) -%}{%- set ns.n = ns.n + lengths[mm - 1] -%}{%- endfor -%}
+<div class="cal-grid cal-head" aria-hidden="true">{% for d in js_messages().mood.calendar.weekdays %}<span>{{ d }}</span>{% endfor %}</div>
+<div class="cal-grid">
+  {%- for i in range(ns.n % 7) %}<span class="cal-cell cal-blank" aria-hidden="true"></span>{% endfor -%}
+  {%- for day in range(1, lengths[m - 1] + 1) -%}
+  {%- set key = "%04d-%02d-%02d"|format(y, m, day) -%}
+  {%- set info = by_day.get(key) -%}
+  {%- set label = t("mood.calendar.day", date=key|date, count=info["count"], mood=info.avg_mood|num) if info else t("mood.calendar.empty", date=key|date) -%}
+  {%- set level = [[info.avg_mood|round|int, 1]|max, 5]|min if info else 0 -%}
+  <span class="cal-cell{% if info %} cal-has{% if level >= 4 %} cal-strong{% endif %}{% endif %}{% if key == today_key %} cal-today{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--level: {{ level }}"{% endif %}><span>{{ day }}</span></span>
+  {%- endfor -%}
+</div>
+{%- endmacro %}
+
 {% block title %}{{ t("mood.title") }}{% endblock %}
 
 {% block content %}
@@ -14,10 +39,18 @@
     <form id="mood-form" class="stack" novalidate>
       <fieldset class="plain-fieldset stack-tight">
         <legend class="label">{{ t("mood.form.mood") }}</legend>
-        <div class="moodrow" id="mood-buttons"></div>
+        <div class="moodrow" id="mood-buttons">
+          {% for value in range(1, 6) %}<button type="button" class="moodbtn" aria-pressed="false">{{ mood_face(value, 40) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></button>{% endfor %}
+        </div>
       </fieldset>
 
-      <div id="picker"></div>
+      <div id="picker">
+        <div class="stack">
+          <p class="label">{{ t("mood.form.emotions") }}</p>
+          <div class="chips">{% for key in ALL_KEYS %}<button type="button" class="chip chip-emotion" aria-pressed="false" style="--emo: {{ emotion_color(key, emotions) }}">{{ emotion_name(key, emotions) }}</button>{% endfor %}</div>
+          <div class="stack-tight"></div>
+        </div>
+      </div>
       <p class="hint">{{ t("mood.form.emotionsHint") }}</p>
 
       <details class="disclosure" id="custom">
@@ -37,7 +70,7 @@
             <input id="custom-color" type="color" value="#8e86f2" class="color-input">
           </div>
           <div><button class="btn btn-secondary btn-small" type="button" id="custom-create">{{ t("mood.custom.create") }}</button></div>
-          <div class="chips" id="custom-list"></div>
+          <div class="chips" id="custom-list">{% for item in emotions["items"]|rejectattr("is_builtin") %}<span class="chip chip-emotion" style="--emo: {{ item.color }}">{{ item.name }}<button type="button" class="chip-x" aria-label="{{ t('mood.custom.remove', name=item.name) }}">×</button></span>{% endfor %}</div>
         </div>
       </details>
 
@@ -62,12 +95,15 @@
     <div class="row row-between">
       <h2 id="calendar-title">{{ t("mood.calendar.title") }}</h2>
       <div class="row">
-        <button class="iconbtn" type="button" id="cal-prev" aria-label="{{ t('mood.calendar.prev') }}">‹</button>
-        <span class="strong" id="cal-month" aria-live="polite"></span>
-        <button class="iconbtn" type="button" id="cal-next" aria-label="{{ t('mood.calendar.next') }}">›</button>
+        {% set cal_month = pd.calendar.month if pd.calendar else "" %}
+        {% set ym = cal_month.split("-")|map("int")|list if cal_month else [0, 0] %}
+        {% set y, m = ym[0], ym[1] %}
+        <a class="iconbtn" id="cal-prev" role="button" aria-label="{{ t('mood.calendar.prev') }}"{% if cal_month %} href="?month={{ '%04d-%02d'|format(y if m > 1 else y - 1, m - 1 if m > 1 else 12) }}"{% endif %}>‹</a>
+        <span class="strong" id="cal-month" aria-live="polite">{% if cal_month %}{{ (cal_month ~ "-01")|date("month") }}{% endif %}</span>
+        <a class="iconbtn" id="cal-next" role="button" aria-label="{{ t('mood.calendar.next') }}"{% if cal_month %} href="?month={{ '%04d-%02d'|format(y if m < 12 else y + 1, m + 1 if m < 12 else 1) }}"{% endif %}>›</a>
       </div>
     </div>
-    <div id="calendar"></div>
+    <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso()) }}{% endif %}</div>
     <p class="hint">{{ t("mood.calendar.legend") }}</p>
   </section>
 </div>
@@ -77,23 +113,44 @@
   <form class="card filters" id="filters">
     <div class="field">
       <label for="f-from">{{ t("mood.history.from") }}</label>
-      <input class="input" id="f-from" name="from" type="date">
+      <input class="input" id="f-from" name="from" type="date" value="{{ request.args.get('from', '') }}">
     </div>
     <div class="field">
       <label for="f-to">{{ t("mood.history.to") }}</label>
-      <input class="input" id="f-to" name="to" type="date">
+      <input class="input" id="f-to" name="to" type="date" value="{{ request.args.get('to', '') }}">
     </div>
     <div class="field">
       <label for="f-emotion">{{ t("mood.history.emotion") }}</label>
-      <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option></select>
+      <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
     </div>
     <div class="row filters-actions">
       <button class="btn btn-small" type="submit">{{ t("mood.history.apply") }}</button>
       <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
     </div>
   </form>
-  <div id="history" class="stack"></div>
-  <div class="row"><button class="btn btn-secondary" type="button" id="more" hidden>{{ t("common.actions.loadMore") }}</button></div>
+  <div id="history" class="stack">
+    {% if pd.moods and pd.moods["items"] %}
+    <ul class="plain-list stack">
+      {% for item in pd.moods["items"] %}
+      <li class="card hover-lift history-item">
+        <div class="row">
+          {{ mood_face(item.mood, 40) }}
+          <div class="grow">
+            <p class="strong">{{ t("dashboard.moodLabel." ~ item.mood) }}</p>
+            <p class="small muted"><time datetime="{{ item.occurred_at }}">{{ item.occurred_at|datetime }}</time></p>
+          </div>
+          <div class="row"><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.edit") }}</button><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.delete") }}</button></div>
+        </div>
+        <div class="chips">{% for e in item.emotions %}{{ chip(e.key, e.intensity, emotions) }}{% endfor %}</div>
+        {% if item.note %}<p>{{ item.note }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif pd.moods %}
+    {{ empty(t("mood.history.emptyTitle"), t("mood.history.emptyText")) }}
+    {% endif %}
+  </div>
+  <div class="row"><button class="btn btn-secondary" type="button" id="more"{% if not (pd.moods and pd.moods.next_cursor) %} hidden{% endif %}>{{ t("common.actions.loadMore") }}</button></div>
 </section>
 {% endblock %}
 

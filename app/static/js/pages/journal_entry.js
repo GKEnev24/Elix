@@ -4,7 +4,7 @@ import { analysisCard, compareCard, consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
 import { clear, confirmDialog, el, showError, showLoading, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, setCustomEmotions } from "../emotions.js";
-import { formatDate, t } from "../i18n.js";
+import { formatDate, pageData, t } from "../i18n.js";
 import { setupJournalForm } from "../journal-form.js";
 
 const $ = (id) => document.getElementById(id);
@@ -115,10 +115,12 @@ async function loadCompare() {
 
 async function load() {
   try {
+    // the server sends the entry with the page; fetch only when it did not
+    const initial = pageData();
     const [loaded, privacy, emotions] = await Promise.all([
-      api.get(path),
-      api.get("/privacy").catch(() => ({ ai_consent: true })),
-      api.get("/emotions").catch(() => ({ items: [] })),
+      initial.entry || api.get(path),
+      initial.privacy || api.get("/privacy").catch(() => ({ ai_consent: true })),
+      initial.emotions || api.get("/emotions").catch(() => ({ items: [] })),
     ]);
     entry = loaded;
     aiConsent = privacy.ai_consent;

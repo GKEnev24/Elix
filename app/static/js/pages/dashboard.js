@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
-import { formatDate, formatDateTime, formatNumber, t } from "../i18n.js";
+import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 import { startTour } from "../onboarding.js";
 
 const $ = (id) => document.getElementById(id);
@@ -277,4 +277,12 @@ async function load({ quiet = false } = {}) {
 
 }
 
-load().then(() => startTour());
+// The server already drew the page; only the check-in needs a script.
+// Without page data (an older server) everything is fetched and drawn here.
+const initial = pageData().dashboard;
+if (initial) {
+  if (!initial.today.done) renderCheckin(initial.today);
+  startTour();
+} else {
+  load().then(() => startTour());
+}
