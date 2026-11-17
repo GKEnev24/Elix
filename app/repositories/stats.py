@@ -368,6 +368,38 @@ def compare_weeks(
     return {"this_week": this_week, "last_week": last_week, "mood_change": change}
 
 
+def active_days(
+    session: Session, user_id, start: datetime, end: datetime, tz: str | None = None
+) -> set[date]:
+    """Local days with at least one check-in or journal entry (analysed or not).
+
+    Reads only the timestamps, two small index scans.
+    """
+    uid = as_uuid(user_id)
+    days: set[date] = set()
+    for model in (MoodEntry, JournalEntry):
+        for (when,) in session.execute(
+            sa.select(model.occurred_at).where(
+                model.user_id == uid, model.occurred_at >= start, model.occurred_at < end)
+        ):
+            days.add(local(when, tz).date())
+    return days
+
+
+def streak_days(session: Session, user_id, tz: str | None = None, day: date | None = None,
+                max_days: int = 366) -> int:
+    """Days in a row with a record, ending on `day` (default today) or the day before."""
+    day = day or today(tz)
+    start, end = range_bounds(day - timedelta(days=max_days - 1), day, tz)
+    days = active_days(session, user_id, start, end, tz)
+    current = day if day in days else day - timedelta(days=1)
+    streak = 0
+    while current in days:
+        streak += 1
+        current -= timedelta(days=1)
+    return streak
+
+
 # ------------------------------------------------------------- page bundles
 
 
