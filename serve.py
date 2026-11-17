@@ -22,6 +22,13 @@ if __name__ == "__main__":
     proxies = app.config["TRUSTED_PROXIES"]
     mode = "production" if app.config["PRODUCTION"] else "development"
     app.logger.warning("Elix (%s) on http://%s:%s, trusted proxies: %s", mode, host, port, proxies)
+    # load the model in the background, so the first AI request does not wait ~20 s
+    try:
+        from app import ai
+
+        ai.start_warm_up()
+    except Exception:  # the site works without the model
+        app.logger.warning("AI warm-up could not start; the model loads on first use")
     serve(
         app,
         host=host,
