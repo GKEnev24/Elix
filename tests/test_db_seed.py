@@ -32,6 +32,41 @@ def demo(session, monkeypatch):
     return session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
 
 
+def test_production_skips_the_demo_unless_asked(session, monkeypatch):
+    from app.seed import demo_wanted
+
+    monkeypatch.delenv("ELIX_ENABLE_DEMO", raising=False)
+    assert demo_wanted(production=False, flag=False) is True
+    assert demo_wanted(production=True, flag=False) is False
+    assert demo_wanted(production=True, flag=True) is True
+    monkeypatch.setenv("ELIX_ENABLE_DEMO", "1")
+    assert demo_wanted(production=True, flag=False) is True
+
+    result = run_seed(session, with_demo=False)
+    assert result["demo_skipped"] and result["emotions_added"] == len(EMOTIONS)
+    assert session.scalar(sa.select(User).where(User.email == DEMO_EMAIL)) is None
+
+
+def test_seed_command_in_production(app, monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
+    monkeypatch.delenv("ELIX_ENABLE_DEMO", raising=False)
+    with app.app_context():
+        db.create_all()
+    app.config["PRODUCTION"] = True
+    runner = app.test_cli_runner()
+    try:
+        out = runner.invoke(args=["seed"]).output
+        assert "demo user skipped" in out
+        with app.app_context():
+            assert db.session.scalar(sa.select(User).where(User.email == DEMO_EMAIL)) is None
+        out = runner.invoke(args=["seed", "--with-demo"]).output
+        assert "Demo user ready" in out
+    finally:
+        with app.app_context():
+            db.session.remove()
+            db.drop_all()
+
+
 def test_no_known_password_without_env(session, monkeypatch):
     from werkzeug.security import check_password_hash
 
@@ -111,13 +146,15 @@ def test_every_checkin_has_emotions(session, demo):
 def test_seed_is_idempotent_and_can_reset(session, monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
     assert run_seed(session) == {
-        "emotions_added": len(EMOTIONS), "demo_created": True, "generated_password": None}
+        "emotions_added": len(EMOTIONS), "demo_created": True, "generated_password": None,
+        "demo_skipped": False}
     first = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
     first_id = first.id
     entries = session.scalar(sa.select(sa.func.count()).select_from(JournalEntry))
 
     assert run_seed(session) == {
-        "emotions_added": 0, "demo_created": False, "generated_password": None}
+        "emotions_added": 0, "demo_created": False, "generated_password": None,
+        "demo_skipped": False}
     assert session.scalar(sa.select(sa.func.count()).select_from(JournalEntry)) == entries
 
     assert run_seed(session, reset_demo=True)["demo_created"] is True

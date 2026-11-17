@@ -254,13 +254,27 @@ def seed_demo_user(
     return user
 
 
-def run_seed(session: Session, reset_demo: bool = False) -> dict:
+def demo_wanted(production: bool, flag: bool) -> bool:
+    """Development always gets the demo user; production only when asked for."""
+    if not production:
+        return True
+    return flag or os.environ.get("ELIX_ENABLE_DEMO", "").strip().lower() in {
+        "1", "true", "yes", "on"}
+
+
+def run_seed(session: Session, reset_demo: bool = False, with_demo: bool = True) -> dict:
     """Idempotent: adds what is missing. Returns what it did.
 
     "generated_password" is set only when a random demo password was made up
     (no DEMO_PASSWORD in the environment); it is shown once and stored nowhere.
+    With with_demo=False only the emotion catalogue is seeded and an existing
+    demo user is left alone.
     """
     added = emotions.ensure_builtin_emotions(session)
+    if not with_demo:
+        session.commit()
+        return {"emotions_added": added, "demo_created": False, "generated_password": None,
+                "demo_skipped": True}
     demo_id = session.scalar(sa.select(User.id).where(User.email == DEMO_EMAIL))
 
     if demo_id is not None and reset_demo:
@@ -274,7 +288,8 @@ def run_seed(session: Session, reset_demo: bool = False) -> dict:
         seed_demo_user(session, password=password)
         generated = password if was_generated else None
     session.commit()
-    return {"emotions_added": added, "demo_created": created, "generated_password": generated}
+    return {"emotions_added": added, "demo_created": created, "generated_password": generated,
+            "demo_skipped": False}
 
 
 def set_demo_password(session: Session, password: str) -> bool:
@@ -290,13 +305,20 @@ def set_demo_password(session: Session, password: str) -> bool:
 def register_cli(app: Flask) -> None:
     @app.cli.command("seed")
     @click.option("--reset-demo", is_flag=True, help="Delete the demo user and build it again.")
-    def seed(reset_demo: bool) -> None:
+    @click.option("--with-demo", is_flag=True,
+                  help="In production, create the demo user too (also ELIX_ENABLE_DEMO=1).")
+    def seed(reset_demo: bool, with_demo: bool) -> None:
         """Fill the emotion catalogue and create the demo user."""
+        from flask import current_app
+
         from app.extensions import db
 
-        result = run_seed(db.session, reset_demo=reset_demo)
+        wanted = demo_wanted(bool(current_app.config.get("PRODUCTION")), with_demo or reset_demo)
+        result = run_seed(db.session, reset_demo=reset_demo, with_demo=wanted)
         click.echo(f"Emotions added: {result['emotions_added']}")
-        if result["demo_created"]:
+        if result["demo_skipped"]:
+            click.echo("Production mode: demo user skipped (use --with-demo to create it).")
+        elif result["demo_created"]:
             click.echo(f"Demo user ready: {DEMO_EMAIL}")
             if result["generated_password"]:
                 click.echo(
