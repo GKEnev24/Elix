@@ -47,6 +47,13 @@ next-env.d.ts
 /prisma/dev.db*
 /src/generated
 
+# python
+.venv/
+__pycache__/
+*.pyc
+instance/
+.pytest_cache/
+
 # local tooling
 AGENTS.md
 CLAUDE.md
