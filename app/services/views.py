@@ -334,4 +334,6 @@ def conversation_out(row, count: int | None = None) -> ConversationOut:
 
 
 def conversations() -> ConversationListOut:
-    return ConversationListOut(items=[conversation_out(c) for c in chat_repo.list_conversations(db.session, user_id())])
+    # one query for the list and the message counts, however many conversations there are
+    rows = chat_repo.conversation_summaries(db.session, user_id())
+    return ConversationListOut(items=[conversation_out(c, count) for c, count in rows])
