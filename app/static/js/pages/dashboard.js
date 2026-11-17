@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, t } from "../i18n.js";
+import { startTour } from "../onboarding.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -274,11 +275,6 @@ async function load({ quiet = false } = {}) {
   renderTrend(data.trend);
   renderRecent(data.recent_entries);
 
-  const badge = $("bell-count");
-  if (badge) {
-    badge.hidden = !data.unread_notifications;
-    badge.textContent = data.unread_notifications || "";
-  }
 }
 
-load();
+load().then(() => startTour());

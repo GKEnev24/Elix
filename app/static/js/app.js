@@ -3,6 +3,7 @@
 import { t } from "./i18n.js";
 import { api } from "./api.js";
 import { toast } from "./dom.js";
+import { startNotifications } from "./notify.js";
 
 const root = document.documentElement;
 
@@ -66,3 +67,5 @@ for (const button of document.querySelectorAll("[data-logout]")) {
     }
   });
 }
+
+startNotifications();

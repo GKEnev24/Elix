@@ -1,0 +1,29 @@
+{
+  "skip": "Skip",
+  "next": "Next",
+  "back": "Back",
+  "finish": "Get started",
+  "progress": "Step {n} of {total}",
+  "steps": [
+    {
+      "title": "Welcome to Elix",
+      "text": "Here you write down how you feel, and over time you see what keeps coming back."
+    },
+    {
+      "title": "Check in within seconds",
+      "text": "Each day pick a mood and a few emotions. It takes less than a minute."
+    },
+    {
+      "title": "Journal and analysis",
+      "text": "Write freely. If you allow it, Elix suggests a possible interpretation that you can correct."
+    },
+    {
+      "title": "Map and statistics",
+      "text": "The emotion wheel and charts show what happens across the weeks."
+    },
+    {
+      "title": "You are not alone",
+      "text": "Elix is not a psychologist. If things feel very heavy, call 116 111 or talk to an adult you trust."
+    }
+  ]
+}

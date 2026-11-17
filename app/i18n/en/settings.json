@@ -1,0 +1,83 @@
+{
+  "title": "Settings",
+  "subtitle": "Profile, privacy, reminders and your data.",
+  "sections": {
+    "profile": "Profile",
+    "password": "Password",
+    "privacy": "Privacy",
+    "notifications": "Reminders",
+    "data": "Your data",
+    "danger": "Delete account"
+  },
+  "profile": {
+    "email": "Email",
+    "displayName": "Name",
+    "language": "Language",
+    "timezone": "Time zone",
+    "ageGroup": "Age",
+    "ageGroups": {
+      "none": "I would rather not say",
+      "under_13": "Under 13",
+      "13_14": "13–14",
+      "15_18": "15–18",
+      "19_plus": "19 or older"
+    },
+    "color": "Profile colour",
+    "save": "Save profile",
+    "saved": "Profile saved."
+  },
+  "password": {
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Repeat the new password",
+    "save": "Change password",
+    "saved": "Password changed.",
+    "wrong": "The current password is not correct."
+  },
+  "privacy": {
+    "aiConsent": "Allow analysis of my entries",
+    "aiConsentHint": "Texts are analysed by a model that runs on our own server. Nothing is sent outside.",
+    "visibility": "My profile is visible only to me",
+    "analytics": "Help us with anonymous usage statistics",
+    "saved": "Setting saved.",
+    "consentSince": "Allowed on {date}"
+  },
+  "notifications": {
+    "enabled": "Reminders",
+    "enabledHint": "Switch off to stop all reminders.",
+    "checkin": "Daily mood check-in",
+    "journal": "Journal reminder",
+    "time": "Time",
+    "weekly": "Weekly summary",
+    "goals": "Goal reminders",
+    "browser": "Browser notifications",
+    "browserHint": "Show reminders even when the page is not in front.",
+    "allow": "Allow notifications",
+    "granted": "Browser notifications are allowed.",
+    "denied": "The browser has blocked notifications. You can allow them in the site settings.",
+    "unsupported": "This browser does not support notifications.",
+    "inbox": "Recent notifications",
+    "inboxEmpty": "You have no notifications.",
+    "markRead": "Mark as read",
+    "saved": "Reminders saved."
+  },
+  "data": {
+    "export": "Download your data",
+    "exportHint": "All entries, check-ins and settings in one JSON file.",
+    "wipe": "Delete all entries",
+    "wipeHint": "Your account stays, but entries, check-ins and conversations are deleted for good.",
+    "wiped": "Entries deleted."
+  },
+  "danger": {
+    "text": "Your account and everything in it will be deleted for good. This cannot be undone.",
+    "open": "Delete account",
+    "dialogTitle": "Delete account",
+    "typeToConfirm": "To confirm, type “{word}”",
+    "word": "DELETE",
+    "password": "Your password",
+    "confirm": "Delete for good",
+    "cancel": "Cancel",
+    "wipeTitle": "Delete entries"
+  },
+  "loadError": "The settings could not be loaded."
+}
