@@ -1,0 +1,59 @@
+import importlib
+import importlib.util
+from urllib.parse import urlencode
+
+from flask import Flask, jsonify, redirect, request
+
+from .config import Config
+from .errors import error_response, register_error_handlers
+from .extensions import csrf, db, limiter, login_manager, migrate
+
+
+def create_app(config_object: type | object = Config) -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(config_object)
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    csrf.init_app(app)
+    limiter.init_app(app)
+    login_manager.init_app(app)
+
+    # make the models known to SQLAlchemy and Alembic once they exist
+    if importlib.util.find_spec("app.models") is not None:
+        importlib.import_module("app.models")
+
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        if request.path.startswith("/api/"):
+            return error_response("login_required", "Please sign in first.", 401)
+        return redirect("/login?" + urlencode({"next": request.path}))
+
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        # the User model arrives with app.models; until then nobody is signed in
+        try:
+            from app.models import User
+        except ImportError:
+            return None
+        return db.session.get(User, user_id)
+
+    from .blueprints import ALL_BLUEPRINTS
+
+    for blueprint in ALL_BLUEPRINTS:
+        app.register_blueprint(blueprint)
+
+    register_error_handlers(app)
+
+    @app.get("/api/health")
+    def health():
+        return jsonify({"status": "ok"})
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        return response
+
+    return app
