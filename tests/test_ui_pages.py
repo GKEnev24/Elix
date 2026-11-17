@@ -88,5 +88,10 @@ def test_scripts_never_put_text_in_inner_html():
         assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write", code), path.name
 
 
-def test_mock_layer_is_off():
-    assert "export const USE_MOCK = false;" in (STATIC / "api.js").read_text(encoding="utf-8")
+def test_no_mock_layer_or_fixed_hosts():
+    assert not (STATIC / "mock.js").exists()
+    pattern = re.compile(r"localhost|127\.0\.0\.1|https?://(?!www\.w3\.org/2000/svg)")
+    roots = [STATIC, STATIC.parent / "css", STATIC.parent.parent / "templates"]
+    for root in roots:
+        for path in root.rglob("*.*"):
+            assert not pattern.search(path.read_text(encoding="utf-8")), path.name

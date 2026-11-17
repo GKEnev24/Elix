@@ -100,7 +100,19 @@ form.addEventListener("submit", async (event) => {
     formError.textContent =
       known !== `auth.errors.${error.code}` ? known : error.message || t("common.errors.generic");
     formError.hidden = false;
-    button.disabled = false;
+    // problems the server found in single fields go under those fields
+    for (const [name, problem] of Object.entries(error.fields || {})) {
+      if (form.elements[name]) setError(name, problem);
+    }
     button.textContent = button.dataset.label;
+    // after a lockout the button stays off until the wait is over
+    if (error.retryAfter) {
+      setTimeout(() => {
+        button.disabled = false;
+        formError.hidden = true;
+      }, error.retryAfter * 1000);
+    } else {
+      button.disabled = false;
+    }
   }
 });

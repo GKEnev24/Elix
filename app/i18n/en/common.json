@@ -69,7 +69,13 @@
     "notFound": "This could not be found.",
     "rateLimited": "Too many attempts. Wait a little and try again.",
     "aiConsentRequired": "This feature needs AI analysis to be allowed in your settings.",
-    "validation": "Check the fields you filled in."
+    "validation": "Check the fields you filled in.",
+    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "rateLimitedMinutes": "Too many attempts. Try again in about {minutes} min.",
+    "busy": "Elix is busy right now. Your entry is safe, try again in a minute.",
+    "timeout": "This is taking too long. Check your connection and try again.",
+    "offline": "You seem to be offline. Try again when the connection is back.",
+    "expired": "The page has been open for too long. Reload it and try again."
   },
   "crisis": {
     "title": "You are not alone",
