@@ -23,6 +23,12 @@ def create_app(config_object: type | object = Config) -> Flask:
     if importlib.util.find_spec("app.models") is not None:
         importlib.import_module("app.models")
 
+    # translations: registers t(), get_locale() and friends as Jinja globals
+    if importlib.util.find_spec("app.i18n") is not None:
+        i18n = importlib.import_module("app.i18n")
+        if hasattr(i18n, "init_app"):
+            i18n.init_app(app)
+
     @login_manager.unauthorized_handler
     def unauthorized():
         if request.path.startswith("/api/"):
@@ -54,6 +60,13 @@ def create_app(config_object: type | object = Config) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        # scripts only from /static; styles also inline, colours are set from scripts
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+            "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        )
         return response
 
     return app
