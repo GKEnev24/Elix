@@ -44,6 +44,29 @@ def list_conversations(session: Session, user_id, *, limit: int = 50) -> list[Co
     )
 
 
+def conversation_summaries(
+    session: Session, user_id, *, limit: int = 50
+) -> list[tuple[Conversation, int]]:
+    """(conversation, message count), most recently used first, in one query.
+
+    For the conversation list: it never loads the messages themselves.
+    """
+    # counted per conversation through its index, so other users' messages are never read
+    count = (
+        sa.select(sa.func.count())
+        .where(ChatMessage.conversation_id == Conversation.id)
+        .correlate(Conversation)
+        .scalar_subquery()
+    )
+    rows = session.execute(
+        sa.select(Conversation, count)
+        .where(Conversation.user_id == as_uuid(user_id))
+        .order_by(Conversation.updated_at.desc(), Conversation.id.desc())
+        .limit(limit)
+    )
+    return [(conversation, int(n)) for conversation, n in rows]
+
+
 def add_message(
     session: Session,
     user_id,
