@@ -53,10 +53,14 @@ def weekdays(start: datetime, end: datetime) -> list[WeekdayMood]:
     return [WeekdayMood(**r) for r in stats_repo.weekday_averages(db.session, user_id(), start, end, user_tz())]
 
 
-def daily_trend(first: date, last: date) -> list[TrendPoint]:
-    """One point per local day, empty days included (avg_mood null)."""
-    start, end = range_bounds(first, last, user_tz())
-    by_day = {d["date"]: d for d in stats_repo.daily_mood(db.session, user_id(), start, end, user_tz())}
+def daily_trend(first: date, last: date, rows: list[dict] | None = None) -> list[TrendPoint]:
+    """One point per local day, empty days included (avg_mood null).
+
+    `rows` are daily_mood items already loaded (e.g. from a period bundle)."""
+    if rows is None:
+        start, end = range_bounds(first, last, user_tz())
+        rows = stats_repo.daily_mood(db.session, user_id(), start, end, user_tz())
+    by_day = {d["date"]: d for d in rows}
     points = []
     day = first
     while day <= last:
@@ -86,19 +90,10 @@ def period_summary(start: datetime, end: datetime) -> PeriodSummary:
 
 
 def streak_days() -> int:
-    """Days in a row, ending today (or yesterday), with at least one record."""
-    today = local_today()
-    start, end = range_bounds(today - timedelta(days=365), today, user_tz())
-    days = {d["date"] for d in stats_repo.daily_mood(db.session, user_id(), start, end, user_tz())}
-    # an empty journal entry (not analysed) still counts as writing that day
-    for entry in journal_repo.entries_between(db.session, user_id(), start, end):
-        days.add(local(entry.occurred_at, user_tz()).date())
-    day = today if today in days else today - timedelta(days=1)
-    streak = 0
-    while day in days:
-        streak += 1
-        day -= timedelta(days=1)
-    return streak
+    """Days in a row, ending today (or yesterday), with at least one check-in or entry.
+
+    Reads only timestamps (any journal entry counts, analysed or not)."""
+    return stats_repo.streak_days(db.session, user_id(), user_tz(), local_today())
 
 
 def _strength(r: float | None) -> str:
@@ -128,8 +123,9 @@ def correlations(first: date, last: date) -> list[Correlation]:
 # ------------------------------------------------------------------ mood map
 
 
-def wheel(start: datetime, end: datetime) -> list[WheelSlice]:
-    counts = stats_repo.emotion_frequency(db.session, user_id(), start, end)
+def wheel(start: datetime, end: datetime, counts: list[dict] | None = None) -> list[WheelSlice]:
+    if counts is None:
+        counts = stats_repo.emotion_frequency(db.session, user_id(), start, end)
     catalogue = {e.key: e for e in emotions_repo.list_emotions(db.session, user_id())}
     total = sum(c["count"] for c in counts) or 1
     slices = []
