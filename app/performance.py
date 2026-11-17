@@ -3,8 +3,8 @@
 - HTML, JSON, CSS, JS and SVG are sent compressed (brotli or gzip).
 - Static files linked with url_for("static", ...) get a ?v=<content hash>
   and are cached for a year; a changed file gets a new hash, so a new URL.
-  Without ?v= (e.g. module imports inside scripts) they are cached briefly and
-  revalidated with ETag / If-None-Match.
+  Without ?v= (e.g. module imports inside scripts) the browser revalidates
+  them on every use with ETag / If-None-Match (a cheap 304 when unchanged).
 - Pages and API answers carry user data: `private, no-store`, never kept by
   a shared cache.
 """
@@ -75,7 +75,9 @@ def init_app(app: Flask) -> None:
             if request.args.get("v") and response.status_code == 200:
                 response.headers["Cache-Control"] = f"public, max-age={ONE_YEAR}, immutable"
             else:
-                response.headers["Cache-Control"] = f"public, max-age={SHORT}, must-revalidate"
+                # unversioned (modules imported from scripts): ask every time, 304 when unchanged,
+                # so a new page script never runs with an old imported module
+                response.headers["Cache-Control"] = "public, no-cache, must-revalidate"
             return response
         # anything else may hold one person's data
         response.headers["Cache-Control"] = "private, no-store"
