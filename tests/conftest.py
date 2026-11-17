@@ -20,7 +20,12 @@ def client(app):
 
 @pytest.fixture()
 def api_db(app):
-    """Fresh tables for one API test, with the built-in emotions."""
+    """Fresh tables for one API test, with the built-in emotions.
+
+    No app context stays open while the test runs: each request gets its own,
+    like in production, so nothing (such as the signed-in user) leaks between
+    two clients.
+    """
     from app.repositories import emotions
 
     with app.app_context():
@@ -29,7 +34,8 @@ def api_db(app):
         db.create_all()
         emotions.ensure_builtin_emotions(db.session)
         db.session.commit()
-        yield db
+    yield db
+    with app.app_context():
         db.session.remove()
         db.drop_all()
 
