@@ -56,7 +56,14 @@ export function startTour({ force = false } = {}) {
     next.focus();
   }
 
-  const close = () => dialog.close();
+  let finished = false;
+  const close = () => {
+    if (finished) return;
+    finished = true;
+    markDone();
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  };
   next.addEventListener("click", () => {
     if (index === steps.length - 1) close();
     else {
@@ -69,10 +76,7 @@ export function startTour({ force = false } = {}) {
     draw();
   });
   skip.addEventListener("click", close);
-  dialog.addEventListener("close", () => {
-    markDone();
-    dialog.remove();
-  });
+  dialog.addEventListener("close", close);
 
   document.body.append(dialog);
   dialog.showModal();

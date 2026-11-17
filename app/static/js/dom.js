@@ -149,18 +149,24 @@ export function confirmDialog({ title, message, confirmLabel, danger = false, ty
     ]);
     const dialog = el("dialog", { class: "dialog", "aria-labelledby": "dialog-title" }, [form]);
 
-    let result = false;
+    // settle once, straight from the button, so the answer never waits on the
+    // "close" event (which a background tab may deliver late)
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (confirm.disabled) return;
-      result = passwordInput ? passwordInput.value : true;
-      dialog.close();
+      finish(passwordInput ? passwordInput.value : true);
     });
-    cancel.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => {
-      dialog.remove();
-      resolve(result);
-    });
+    cancel.addEventListener("click", () => finish(false));
+    // Escape closes the dialog without an answer
+    dialog.addEventListener("close", () => finish(false));
 
     document.body.append(dialog);
     dialog.showModal();
