@@ -1,15 +1,24 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from tests.test_api_journal import FakeModel, consent
 
+# a new user's days are counted in this zone; tests must use the same calendar
+USER_TZ = ZoneInfo("Europe/Sofia")
 
-def iso_days_ago(days: int, hour: int = 10) -> str:
-    moment = datetime.now(UTC).replace(hour=hour, minute=0, second=0, microsecond=0) - timedelta(days=days)
+
+def _local_day(days: int):
+    return datetime.now(USER_TZ).date() - timedelta(days=days)
+
+
+def iso_days_ago(days: int, hour: int = 12) -> str:
+    """Midday of a local day, as UTC; safe at any time the tests run."""
+    moment = datetime.combine(_local_day(days), time(hour), tzinfo=USER_TZ).astimezone(UTC)
     return moment.isoformat().replace("+00:00", "Z")
 
 
 def day_ago(days: int) -> str:
-    return (datetime.now(UTC) - timedelta(days=days)).date().isoformat()
+    return _local_day(days).isoformat()
 
 
 def fill(client, days=8):
@@ -40,7 +49,7 @@ def test_activities_put_get_range(signed_in, other_client):
     assert res.get_json()["sleep_quality"] is None and res.get_json()["stress_level"] == 3
 
     assert client.put(f"/api/activities?date={today}", json={"sleep_quality": 9}).status_code == 400
-    future = (datetime.now(UTC) + timedelta(days=3)).date().isoformat()
+    future = _local_day(-3).isoformat()
     assert client.put(f"/api/activities?date={future}", json={}).status_code == 400
 
     items = client.get(f"/api/activities/range?from={day_ago(7)}&to={today}").get_json()["items"]
