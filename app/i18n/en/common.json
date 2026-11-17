@@ -1,0 +1,76 @@
+{
+  "appName": "Elix",
+  "tagline": "Understand what you feel and why.",
+  "disclaimer": "Elix is a tool for self-observation. It is not a psychologist and does not give a diagnosis.",
+  "skipToContent": "Skip to content",
+  "home": "Home",
+  "navLabel": "Main",
+  "footerNavLabel": "Footer",
+  "nav": {
+    "dashboard": "Dashboard",
+    "mood": "Mood",
+    "journal": "Journal",
+    "analysis": "Analysis",
+    "moodMap": "Mood Map",
+    "assistant": "Assistant",
+    "stats": "Statistics",
+    "activities": "Activities",
+    "settings": "Settings",
+    "more": "More",
+    "login": "Sign in",
+    "register": "Create account",
+    "logout": "Sign out",
+    "account": "Account"
+  },
+  "navShort": {
+    "dashboard": "Home",
+    "mood": "Mood",
+    "journal": "Journal",
+    "moodMap": "Map",
+    "more": "More"
+  },
+  "language": "Language",
+  "localeName": {
+    "bg": "Български",
+    "en": "English"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "notifications": {
+    "open": "Notifications"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "retry": "Try again",
+    "back": "Back",
+    "loadMore": "Show more"
+  },
+  "state": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "empty": "Nothing here yet."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "The server cannot be reached. Check your connection and try again.",
+    "forbidden": "You do not have access to this.",
+    "notFound": "This could not be found.",
+    "rateLimited": "Too many attempts. Wait a little and try again.",
+    "aiConsentRequired": "This feature needs AI analysis to be allowed in your settings.",
+    "validation": "Check the fields you filled in."
+  },
+  "crisis": {
+    "title": "You are not alone",
+    "text": "What you wrote sounds really heavy. You do not have to carry it alone, and there are people who want to help right now.",
+    "adult": "Talk to an adult you trust: a parent, a teacher, the school counsellor.",
+    "helpline": "National helpline for children, free, open day and night",
+    "emergency": "Emergency number, if you are in immediate danger"
+  }
+}
