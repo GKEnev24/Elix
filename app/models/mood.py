@@ -6,7 +6,7 @@ from datetime import datetime
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import IdMixin, Model, TimestampMixin, user_fk
+from .base import IdMixin, Model, TimestampMixin, user_fk, utcnow
 from .catalog import INTENSITY_MAX, INTENSITY_MIN, MOOD_MAX, MOOD_MIN
 from .emotion import Emotion
 
@@ -22,7 +22,7 @@ class MoodEntry(IdMixin, TimestampMixin, Model):
     mood: Mapped[int] = mapped_column(sa.SmallInteger, nullable=False)
     note: Mapped[str | None] = mapped_column(sa.String(500))
     occurred_at: Mapped[datetime] = mapped_column(
-        sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        sa.DateTime(timezone=True), nullable=False, default=utcnow, server_default=sa.func.now()
     )
 
     emotions: Mapped[list[MoodEntryEmotion]] = relationship(

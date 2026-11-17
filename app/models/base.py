@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
@@ -22,6 +22,11 @@ def json_list(**kwargs):
     return mapped_column(
         JSONType, nullable=False, default=list, server_default=sa.text("'[]'"), **kwargs
     )
+
+
+def utcnow() -> datetime:
+    """Set in Python so the value compares the same way on every database."""
+    return datetime.now(UTC)
 
 
 def in_list(column: str, values: tuple[str, ...]) -> str:

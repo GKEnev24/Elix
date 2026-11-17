@@ -6,7 +6,7 @@ from datetime import datetime
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import IdMixin, Model, TimestampMixin, in_list, json_list, user_fk
+from .base import IdMixin, Model, TimestampMixin, in_list, json_list, user_fk, utcnow
 from .catalog import (
     AI_STATUSES,
     EMOTION_SOURCES,
@@ -47,7 +47,7 @@ class JournalEntry(IdMixin, TimestampMixin, Model):
     body: Mapped[str] = mapped_column(sa.Text, nullable=False)
     locale: Mapped[str] = mapped_column(sa.String(5), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(
-        sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        sa.DateTime(timezone=True), nullable=False, default=utcnow, server_default=sa.func.now()
     )
 
     # analysis, filled when ai_status is "ok"
