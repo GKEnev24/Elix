@@ -26,11 +26,17 @@ def get_privacy(session: Session, user_id) -> PrivacySettings:
 
 
 def set_ai_consent(session: Session, user_id, consent: bool) -> PrivacySettings:
+    """Withdrawing consent also forgets the stored AI summaries and recommendations."""
+    from .ai_cache import delete_ai_cache
+
     row = get_privacy(session, user_id)
     if row.ai_consent != consent:
         row.ai_consent = consent
         row.consent_at = datetime.now(UTC) if consent else None
         session.flush()
+    if not consent:
+        delete_ai_cache(session, user_id)
+        row = get_privacy(session, user_id)
     return row
 
 

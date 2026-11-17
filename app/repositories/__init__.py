@@ -15,6 +15,7 @@ A missing row, or one that belongs to somebody else, raises NotFound.
 
 from . import (
     account,
+    ai_cache,
     chat,
     emotions,
     factors,
@@ -31,6 +32,7 @@ __all__ = [
     "NotFound",
     "UnknownEmotion",
     "account",
+    "ai_cache",
     "chat",
     "emotions",
     "factors",

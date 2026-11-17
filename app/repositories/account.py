@@ -6,6 +6,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import (
+    AiCache,
     ChatMessage,
     Conversation,
     DailyFactors,
@@ -172,6 +173,16 @@ def export_user_data(session: Session, user_id) -> dict:
             }
             for n in rows(Notification, order=Notification.created_at)
         ],
+        "ai_results": [
+            {
+                "kind": a.kind,
+                "locale": a.locale,
+                "source": a.source,
+                "result": a.result,
+                "updated_at": _iso(a.updated_at),
+            }
+            for a in rows(AiCache, order=AiCache.kind)
+        ],
     }
 
 
@@ -203,6 +214,7 @@ def delete_user_data(session: Session, user_id) -> None:
         sa.delete(ChatMessage).where(ChatMessage.conversation_id.in_(owned(Conversation))),
         sa.delete(Conversation).where(Conversation.user_id == user_id),
         sa.delete(Notification).where(Notification.user_id == user_id),
+        sa.delete(AiCache).where(AiCache.user_id == user_id),
         sa.delete(Emotion).where(Emotion.owner_user_id == user_id),
     ]
     for statement in statements:
