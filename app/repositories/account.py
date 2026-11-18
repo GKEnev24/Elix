@@ -156,7 +156,8 @@ def export_user_data(session: Session, user_id) -> dict:
                 "title": c.title,
                 "created_at": _iso(c.created_at),
                 "messages": [
-                    {"role": m.role, "content": m.content, "created_at": _iso(m.created_at)}
+                    {"role": m.role, "content": m.content, "created_at": _iso(m.created_at),
+                     "log": m.log}
                     for m in c.messages
                 ],
             }

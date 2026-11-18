@@ -499,3 +499,23 @@ def test_wipe_and_delete_cover_every_table(session):
     session.commit()
     assert not any(counts_for(session, ana_id).values())
     assert counts_for(session, boris_id) == boris_before
+
+
+def test_chat_log_is_stored_and_exported(session):
+    ana = new_user(session, "ana")
+    conversation = chat.create_conversation(session, ana.id)
+    chat.add_message(session, ana.id, conversation.id, role="user", content="Rough day at school")
+    log = {"event": "maths test", "people": ["Mira"],
+           "emotions": [{"key": "stress", "intensity": 4}], "triggers": ["school"], "energy": 2}
+    chat.add_message(session, ana.id, conversation.id, role="assistant", content="That sounds hard.",
+                     log=log)
+    chat.add_message(session, ana.id, conversation.id, role="assistant", content="No note here.")
+    with pytest.raises(ValueError):
+        chat.add_message(session, ana.id, conversation.id, role="user", content="x", log=log)
+    session.commit()
+    session.expire_all()
+
+    messages = chat.get_conversation(session, ana.id, conversation.id).messages
+    assert [m.log for m in messages] == [None, log, None]
+    exported = account.export_user_data(session, ana.id)["conversations"][0]["messages"]
+    assert [m["log"] for m in exported] == [None, log, None]

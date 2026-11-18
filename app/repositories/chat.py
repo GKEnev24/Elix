@@ -75,9 +75,13 @@ def add_message(
     role: str,
     content: str,
     crisis: bool = False,
+    log: dict | None = None,
 ) -> ChatMessage:
+    """`log` is what the assistant noted (assistant messages only), stored as JSON."""
+    if log is not None and role != "assistant":
+        raise ValueError("only assistant messages carry a log")
     conversation = get_conversation(session, user_id, conversation_id)
-    message = ChatMessage(role=role, content=content, crisis=crisis)
+    message = ChatMessage(role=role, content=content, crisis=crisis, log=log)
     conversation.messages.append(message)
     # moves the conversation to the top of the list
     conversation.updated_at = sa.func.now()
