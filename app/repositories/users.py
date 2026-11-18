@@ -17,6 +17,18 @@ def get_by_email(session: Session, email: str) -> User | None:
     return session.scalar(sa.select(User).where(User.email == email.strip().lower()))
 
 
+def set_pin_hash(session: Session, user_id, pin_hash: str | None) -> User:
+    """Set or clear (None) the app-lock PIN. Only a hash is ever stored."""
+    from ._common import NotFound
+
+    user = session.get(User, as_uuid(user_id))
+    if user is None:
+        raise NotFound("user")
+    user.pin_hash = pin_hash
+    session.flush()
+    return user
+
+
 def add_reset_token(
     session: Session, user_id, token_hash: str, expires_at: datetime
 ) -> PasswordResetToken:

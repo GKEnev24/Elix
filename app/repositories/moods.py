@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import calendar
 from collections.abc import Iterable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Emotion, MoodEntry, MoodEntryEmotion
+from app.models.catalog import QUICK_CHECKIN_MAX_EMOTIONS
 
-from ._common import NotFound, as_uuid, local, range_bounds
+from ._common import NotFound, as_uuid, local, range_bounds, today
 from .emotions import emotions_by_key
 
 EmotionPairs = Iterable[tuple[str, int]]  # (emotion key, intensity 1-5)
@@ -34,8 +35,13 @@ def create_mood(
     emotions: EmotionPairs = (),
     note: str | None = None,
     occurred_at: datetime | None = None,
+    source: str = "full",
 ) -> MoodEntry:
-    entry = MoodEntry(user_id=as_uuid(user_id), mood=mood, note=note)
+    """source="quick" is the 10-second check-in: a mood and at most three emotions."""
+    emotions = list(emotions)
+    if source == "quick" and len(dict(emotions)) > QUICK_CHECKIN_MAX_EMOTIONS:
+        raise ValueError(f"a quick check-in has at most {QUICK_CHECKIN_MAX_EMOTIONS} emotions")
+    entry = MoodEntry(user_id=as_uuid(user_id), mood=mood, note=note, source=source)
     if occurred_at is not None:
         entry.occurred_at = occurred_at
     session.add(entry)
@@ -127,6 +133,30 @@ def has_entry_since(session: Session, user_id, since: datetime) -> bool:
         )
         is not None
     )
+
+
+def checkin_streak(
+    session: Session, user_id, tz: str | None = None, day: date | None = None,
+    max_days: int = 366,
+) -> int:
+    """Days in a row with at least one check-in, ending on `day` (default today) or the
+    day before, so a streak is not lost before today's check-in. One index scan."""
+    day = day or today(tz)
+    start, end = range_bounds(day - timedelta(days=max_days - 1), day, tz)
+    days = {
+        local(when, tz).date()
+        for (when,) in session.execute(
+            sa.select(MoodEntry.occurred_at).where(
+                MoodEntry.user_id == as_uuid(user_id), MoodEntry.occurred_at >= start,
+                MoodEntry.occurred_at < end)
+        )
+    }
+    current = day if day in days else day - timedelta(days=1)
+    streak = 0
+    while current in days:
+        streak += 1
+        current -= timedelta(days=1)
+    return streak
 
 
 def calendar_month(
