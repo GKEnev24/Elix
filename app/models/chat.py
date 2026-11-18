@@ -6,7 +6,7 @@ from datetime import datetime
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import CreatedMixin, IdMixin, Model, TimestampMixin, in_list, user_fk
+from .base import CreatedMixin, IdMixin, JSONType, Model, TimestampMixin, in_list, user_fk
 from .catalog import CHAT_ROLES
 
 
@@ -42,6 +42,9 @@ class ChatMessage(IdMixin, CreatedMixin, Model):
     crisis: Mapped[bool] = mapped_column(
         sa.Boolean, nullable=False, default=False, server_default=sa.false()
     )
+    # what the assistant noted in this reply, only on assistant messages:
+    # {"event", "people", "emotions": [{"key", "intensity"}], "triggers", "energy"}
+    log: Mapped[dict | None] = mapped_column(JSONType)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
 
