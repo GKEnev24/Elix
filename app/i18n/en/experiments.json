@@ -9,7 +9,8 @@
     "text": "Pick one of the suggestions. Tick off the days you did it.",
     "accept": "Start",
     "none": "No suggestions right now.",
-    "started": "The experiment has started."
+    "started": "The experiment has started.",
+    "length": "{days} days, {perWeek} times a week"
   },
   "active": "Active",
   "done": "Finished",

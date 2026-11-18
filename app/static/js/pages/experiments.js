@@ -74,7 +74,12 @@ function draw(data) {
   for (const s of suggestions) {
     box.append(
       el("li", { class: "row row-between suggestion" }, [
-        el("div", {}, [el("p", { class: "strong", text: s.title }), s.description && el("p", { class: "small muted", text: s.description })]),
+        el("div", {}, [
+          el("p", { class: "strong", text: s.title }),
+          s.description && el("p", { class: "small muted", text: s.description }),
+          s.why && el("p", { class: "small why", text: s.why }),
+          s.days && el("p", { class: "small muted", text: t("experiments.try.length", { days: s.days, perWeek: s.days_per_week || s.days }) }),
+        ]),
         el("button", { class: "btn btn-small", type: "button", "data-accept": s.key, text: t("experiments.try.accept") }),
       ]),
     );
