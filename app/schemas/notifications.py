@@ -8,7 +8,7 @@ from uuid import UUID
 
 from .common import Schema, UtcDateTime
 
-NotificationType = Literal["checkin", "journal", "weekly_summary", "goal"]
+NotificationType = Literal["checkin", "journal", "weekly_summary", "goal", "experiment"]
 
 
 class NotificationSettingsOut(Schema):

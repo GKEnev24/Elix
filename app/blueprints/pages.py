@@ -92,7 +92,7 @@ def set_language(code: str):
 def _json(value):
     """Response models become the same JSON the API sends; everything else stays as it is."""
     if isinstance(value, BaseModel):
-        return value.model_dump(mode="json")
+        return value.model_dump(mode="json", by_alias=True)
     return value
 
 
@@ -270,6 +270,15 @@ def settings():
             "notifications": views.notifications(),
         },
     )
+
+
+@bp.get("/experiments")
+@login_required
+def experiments_page():
+    from app.services import experiments as experiments_service
+
+    # ?try=<key> is read by the page script to highlight a suggestion
+    return _render("experiments.html", {"experiments": experiments_service.overview()})
 
 
 @bp.get("/privacy")
