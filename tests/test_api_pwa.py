@@ -56,3 +56,20 @@ def test_pages_and_api_are_still_never_cached(signed_in):
     client, _ = signed_in
     assert client.get("/dashboard").headers["Cache-Control"] == "private, no-store"
     assert client.get("/api/auth/me").headers["Cache-Control"] == "private, no-store"
+
+
+def test_offline_and_worker_never_end_a_session(signed_in):
+    """A service worker request (same cookie, other User-Agent) must not sign anyone out."""
+    client, _ = signed_in  # signed in with the test client's own User-Agent
+    assert client.get("/api/auth/me").get_json()["user"]
+    worker = {"User-Agent": "Some-Embedded-Browser ServiceWorker"}
+    for path in ("/offline", "/sw.js", "/manifest.webmanifest"):
+        client.get(path, headers=worker)
+    assert client.get("/api/auth/me").get_json()["user"], "the session was dropped"
+
+
+def test_strict_session_protection_still_applies_to_pages(signed_in):
+    """The same cookie from another browser still does not open a signed-in page."""
+    client, _ = signed_in
+    res = client.get("/api/auth/me", headers={"User-Agent": "Stolen-Cookie-Browser"})
+    assert res.get_json()["user"] is None
