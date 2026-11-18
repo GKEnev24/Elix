@@ -17,6 +17,7 @@ from app.repositories import chat as chat_repo
 from app.repositories import emotions as emotions_repo
 from app.repositories import factors as factors_repo
 from app.repositories import goals as goals_repo
+from app.repositories import school as school_repo
 from app.repositories import journal as journal_repo
 from app.repositories import moods as moods_repo
 from app.repositories import notifications as notifications_repo
@@ -34,6 +35,7 @@ from app.schemas.ai import (
 from app.schemas.auth import PrivacyOut, UserOut
 from app.schemas.journal import JournalListOut, JournalListQuery, JournalOut
 from app.schemas.moods import CalendarDay, EmotionListOut, MoodCalendarOut, MoodListOut, MoodListQuery
+from app.schemas.school import NextExamOut, SchoolEventListOut, SchoolEventOut
 from app.schemas.notifications import NotificationListOut, NotificationOut, NotificationSettingsOut
 from app.schemas.stats import (
     CompareWeeksOut,
@@ -353,3 +355,40 @@ def conversations() -> ConversationListOut:
     # one query for the list and the message counts, however many conversations there are
     rows = chat_repo.conversation_summaries(db.session, user_id())
     return ConversationListOut(items=[conversation_out(c, count) for c, count in rows])
+
+
+# ------------------------------------------------------------ school events
+
+NEXT_EXAM_KINDS = ("test", "exam", "matura")
+NEXT_EXAM_HORIZON = 60  # days ahead the countdown looks
+
+
+def school_event_out(row) -> SchoolEventOut:
+    return SchoolEventOut(id=row.id, date=row.date, kind=row.kind, title=row.title, note=row.note)
+
+
+def school_events_between(start: date, end: date) -> SchoolEventListOut:
+    rows = school_repo.events_between(db.session, user_id(), start, end)
+    return SchoolEventListOut(items=[school_event_out(r) for r in rows])
+
+
+def school_events(month: str | None = None) -> SchoolEventListOut:
+    import calendar
+
+    month = month or local_today().strftime("%Y-%m")
+    match = MONTH.match(month)
+    if not match:
+        raise api_error("invalid_input", 400, {"month": "use YYYY-MM"})
+    year, mon = int(match.group(1)), int(match.group(2))
+    first = date(year, mon, 1)
+    return school_events_between(first, date(year, mon, calendar.monthrange(year, mon)[1]))
+
+
+def next_exam() -> NextExamOut | None:
+    today = local_today()
+    for row in school_repo.events_between(db.session, user_id(), today, today + timedelta(days=NEXT_EXAM_HORIZON)):
+        if row.kind in NEXT_EXAM_KINDS:
+            return NextExamOut(
+                id=row.id, title=row.title, kind=row.kind, date=row.date, days_left=(row.date - today).days
+            )
+    return None

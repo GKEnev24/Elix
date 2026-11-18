@@ -10,6 +10,7 @@ from . import (
     pages,
     privacy,
     reports,
+    school,
     stats,
 )
 
@@ -26,4 +27,5 @@ ALL_BLUEPRINTS = [
     reports.bp,
     notifications.bp,
     ai_routes.bp,
+    school.bp,
 ]
