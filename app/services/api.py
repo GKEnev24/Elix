@@ -54,7 +54,7 @@ def query(model: type[M]) -> M:
 
 
 def send(model: BaseModel, status: int = 200):
-    return jsonify(model.model_dump(mode="json", by_alias=False)), status
+    return jsonify(model.model_dump(mode="json", by_alias=True)), status
 
 
 def user_id() -> uuid.UUID:
