@@ -108,14 +108,6 @@ class ChatIn(Schema):
     message: Annotated[str, Field(min_length=1, max_length=2000)]
 
 
-class ChatMessageOut(Schema):
-    id: UUID
-    role: Literal["user", "assistant"]
-    content: str
-    created_at: UtcDateTime
-    crisis: bool = False
-
-
 class ChatLog(Schema):
     """What one chat reply noted from the student's story. Keys are already checked."""
 
@@ -124,6 +116,15 @@ class ChatLog(Schema):
     emotions: list[EmotionScore] = []
     triggers: list[TriggerKey] = []
     energy: Annotated[int, Field(ge=1, le=5)] | None = None
+
+
+class ChatMessageOut(Schema):
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    created_at: UtcDateTime
+    crisis: bool = False
+    log: ChatLog | None = None  # assistant messages that noted something
 
 
 class ChatOut(Schema):

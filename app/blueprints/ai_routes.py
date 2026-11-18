@@ -257,8 +257,19 @@ def delete_goal(goal_id: str):
 
 def _message(row) -> ChatMessageOut:
     return ChatMessageOut(
-        id=row.id, role=row.role, content=row.content, created_at=row.created_at, crisis=row.crisis
+        id=row.id, role=row.role, content=row.content, created_at=row.created_at, crisis=row.crisis,
+        log=_stored_log(getattr(row, "log", None)),
     )
+
+
+def _stored_log(raw) -> ChatLog | None:
+    """A stored log, checked again (its shape is not enforced by the database); None if not usable."""
+    if not raw:
+        return None
+    try:
+        return ChatLog.model_validate(raw)
+    except ValidationError:
+        return None
 
 
 def _conversation(row, count: int | None = None) -> ConversationOut:
@@ -303,12 +314,12 @@ def chat():
         db.session, user_id(), conversation.id, role="user", content=data.message,
         crisis=check_crisis(data.message) or answer.crisis,
     )
+    log = _chat_log(answer)
     saved = chat_repo.add_message(
         db.session, user_id(), conversation.id, role="assistant", content=answer.text,
-        crisis=answer.crisis,
+        crisis=answer.crisis, log=log.model_dump(mode="json") if log else None,
     )
     db.session.commit()
-    log = _chat_log(answer)
     return send(
         ChatOut(conversation_id=conversation.id, reply=_message(saved), crisis=answer.crisis, log=log)
     )
