@@ -20,7 +20,9 @@
     "login": "Sign in",
     "register": "Create account",
     "logout": "Sign out",
-    "account": "Account"
+    "account": "Account",
+    "experiments": "Experiments",
+    "privacy": "Privacy"
   },
   "navShort": {
     "dashboard": "Home",
@@ -86,7 +88,8 @@
   },
   "dialog": {
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "help": {
     "label": "Need help?"
@@ -121,5 +124,16 @@
   ],
   "error": {
     "title": "Something went wrong"
+  },
+  "offline": {
+    "title": "You're offline",
+    "text": "Elix can't reach the server right now. Your entries are safe; try again when you're back online.",
+    "retry": "Try again"
+  },
+  "install": {
+    "title": "Install Elix",
+    "text": "You can add Elix as an app on your phone or computer.",
+    "action": "Install",
+    "later": "Not now"
   }
 }

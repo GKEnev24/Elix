@@ -1002,3 +1002,273 @@ fieldset:disabled .input {
 .log-card dd {
   margin: 0;
 }
+
+/* ---------- quick check-in ---------- */
+
+.quick-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--grad-primary);
+  color: var(--on-accent);
+  font: 700 0.95rem var(--font-body);
+  box-shadow: var(--shadow-lift);
+  cursor: pointer;
+}
+
+.quick-fab:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1100px) {
+  .quick-fab {
+    bottom: 24px;
+    right: 24px;
+  }
+}
+
+.quick-dialog .moodrow {
+  flex-wrap: nowrap;
+}
+
+.quick-dialog .chips .chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--emo) 30%, var(--surface-solid));
+  outline: 2px solid var(--emo);
+}
+
+.quick-actions .btn {
+  flex: 1;
+  min-height: 48px;
+}
+
+.streak {
+  margin: 0;
+}
+
+/* ---------- install offer ---------- */
+
+.install-offer {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  z-index: 22;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px 16px;
+}
+
+@media (min-width: 1100px) {
+  .install-offer {
+    bottom: 90px;
+    left: auto;
+  }
+}
+
+/* ---------- insights ---------- */
+
+.insight-text {
+  font-weight: 600;
+}
+
+.confidence-low {
+  background: var(--well);
+}
+
+.confidence-ok {
+  background: var(--accent-soft);
+}
+
+.confidence-good {
+  background: var(--success-soft);
+}
+
+.evidence {
+  display: grid;
+  gap: 6px;
+}
+
+.evidence-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 1.2fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.evidence .bar {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--well);
+  overflow: hidden;
+}
+
+.evidence .bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--grad-primary);
+}
+
+/* ---------- experiments ---------- */
+
+.suggestion {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.suggestion.is-wanted {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.days {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.day-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.day-check {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.day-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.day-check:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.day-check.is-future {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.result {
+  padding: 12px;
+  border-radius: var(--radius-field);
+  background: var(--well);
+}
+
+/* ---------- school events ---------- */
+
+.cal-event {
+  position: relative;
+}
+
+.cal-event::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--event, var(--accent));
+}
+
+.cal-event-exam,
+.cal-key.cal-event-exam {
+  --event: var(--danger);
+}
+
+.cal-event-test,
+.cal-key.cal-event-test {
+  --event: var(--accent-strong);
+}
+
+.cal-event-deadline,
+.cal-key.cal-event-deadline {
+  --event: var(--emo-excitement);
+}
+
+.cal-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--event);
+  vertical-align: middle;
+}
+
+.school summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.school-form {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .school-form {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.switch-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.switch-row input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+/* ---------- share image ---------- */
+
+.share-dialog {
+  max-width: min(520px, calc(100vw - 32px));
+}
+
+.share-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-field);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- offline ---------- */
+
+.offline-card {
+  max-width: 520px;
+  margin: 10vh auto;
+}

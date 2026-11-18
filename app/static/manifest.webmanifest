@@ -1,0 +1,14 @@
+{
+  "name": "Elix",
+  "short_name": "Elix",
+  "description": "Elix: a private mood journal",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5ff",
+  "theme_color": "#8e86f2",
+  "icons": [
+    { "src": "/static/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/static/img/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
