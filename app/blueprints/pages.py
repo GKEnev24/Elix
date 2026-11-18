@@ -134,6 +134,7 @@ def dashboard():
         "dashboard.html",
         {
             "dashboard": views.dashboard(),
+            "next_exam": views.next_exam(),  # null when nothing is coming up in 60 days
             # the last stored weekly summary (never the model); null without AI consent
             "summary": _stored_summary("week"),
         },
@@ -154,6 +155,7 @@ def mood():
             "moods": views.moods(_list_query(MoodListQuery, ("from", "to", "emotion"))[0]),
             "calendar": calendar,
             "emotions": views.emotions(),
+            "school_events": views.school_events(calendar.month),
         },
     )
 
