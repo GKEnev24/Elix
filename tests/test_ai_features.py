@@ -233,6 +233,29 @@ def test_corrections_are_capped_checked_and_only_what_was_passed():
     assert "Personal hints" not in client.calls[0][0][0]["content"]
 
 
+def test_minimum_sample_size_matches_the_catalogue():
+    from app.models.catalog import MIN_SAMPLE_DAYS
+
+    evidence = {**SLEEP, "n_a": 1, "n_b": 1, "enough_data": False}
+    assert f"{MIN_SAMPLE_DAYS}" in insight_template(evidence, "en").numbers
+    short = phrase_experiment_result(
+        {"id": "good_thing", "metric": "mood", "n_with": 1, "n_without": 1, "enough_data": True}, "en"
+    )
+    assert short.enough_data is False and str(MIN_SAMPLE_DAYS) in short.text
+
+
+def test_database_correction_hints_feed_the_analysis_prompt(app, api_db):
+    """The real hints function, scoped to one user, ends up in that user's prompt."""
+    from app.repositories import corrections
+
+    with app.app_context():
+        hints = corrections.correction_hints(api_db.session, "00000000-0000-0000-0000-000000000000")
+    assert hints == []  # an unknown user has no hints
+    client = FakeClient(GOOD)
+    analyze_entry("Кофти ден.", "bg", corrections=hints, client=client)
+    assert "Personal hints" not in client.calls[0][0][0]["content"]
+
+
 def test_school_glossary_and_exam_period_are_in_the_prompt():
     client = FakeClient(GOOD, GOOD)
     analyze_entry("Пак ме изпитаха и ми писаха двойка, класната ще каже на нашите.", "bg", client=client)

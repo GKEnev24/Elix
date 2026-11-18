@@ -24,6 +24,12 @@ class Experiment(BaseModel):
     based_on: str  # the same as a key
 
 
+def _min_sample_days() -> int:
+    from app.models.catalog import MIN_SAMPLE_DAYS
+
+    return MIN_SAMPLE_DAYS
+
+
 class ExperimentResult(BaseModel):
     """Days with the experiment against days without, for one metric."""
 
@@ -34,7 +40,7 @@ class ExperimentResult(BaseModel):
     mean_with: float | None = None
     mean_without: float | None = None
     difference: float | None = None  # mean_with - mean_without
-    min_days: int = 5
+    min_days: int = Field(default_factory=lambda: _min_sample_days())
     enough_data: bool
 
 

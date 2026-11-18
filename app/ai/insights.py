@@ -105,7 +105,10 @@ TEMPLATES = {
 }
 
 SAME_BAND = 0.1  # smaller differences are "about the same"
-DEFAULT_MIN = 5
+try:  # the minimum per group, shared with the Database's insight queries
+    from app.models.catalog import MIN_SAMPLE_DAYS as DEFAULT_MIN
+except ImportError:  # pragma: no cover
+    DEFAULT_MIN = 4
 
 _CAUSE_WORDS = re.compile(
     r"причин|кара те|заради|води до|предизвиква|защото|следствие|"
