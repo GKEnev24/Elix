@@ -16,7 +16,7 @@ TEMPERATURE = 0.3
 CONTEXT_TOKENS = 4096
 # The longest normal answer (an analysis) is about 400 tokens. When the model
 # starts rambling it runs on for 30+ seconds and the JSON breaks anyway.
-MAX_ANSWER_TOKENS = 900
+MAX_ANSWER_TOKENS = 750  # the longest real answers (6 recommendations in Bulgarian) were about 550
 
 DEFAULT_URL = "http://localhost:11434"
 DEFAULT_MODEL = "gemma3:4b"
@@ -26,9 +26,10 @@ DEFAULT_MODEL = "gemma3:4b"
 MAX_CONCURRENT_CALLS = max(1, int(os.environ.get("ELIX_AI_MAX_CONCURRENT", "1")))
 QUEUE_WAIT_SECONDS = float(os.environ.get("ELIX_AI_QUEUE_WAIT", "20"))
 
-# How long Ollama keeps the model in memory after the last call. Its default of
-# 5 minutes made the first request after a short pause take about 20 s.
-KEEP_ALIVE = os.environ.get("ELIX_AI_KEEP_ALIVE", "30m")
+# How long Ollama keeps the model in memory after the last call. The default 0
+# unloads it right away so the GPU memory is free for other programs; set
+# ELIX_AI_KEEP_ALIVE=30m to keep it loaded and avoid the ~20 s load on each call.
+KEEP_ALIVE = os.environ.get("ELIX_AI_KEEP_ALIVE", "0")
 
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": "..."}
 
