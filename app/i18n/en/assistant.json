@@ -1,6 +1,6 @@
 {
   "title": "Assistant",
-  "subtitle": "Talk about your day. The assistant asks questions that help you sort your thoughts.",
+  "subtitle": "Tell it how your day went. The assistant asks questions, helps you name your feelings and notes the main points.",
   "note": "The assistant is not a psychologist and does not give a diagnosis. If things feel very heavy, talk to an adult you trust or call 116 111.",
   "conversations": "Conversations",
   "newChat": "New conversation",
@@ -28,5 +28,21 @@
     "title": "Need help right now?",
     "helpline": "116 111 · Children's helpline",
     "emergency": "112 · Emergency"
+  },
+  "about": "Elix is a journal for self-tracking and reflection. It is not treatment and does not replace mental health care.",
+  "log": {
+    "title": "Noted from the chat",
+    "event": "What happened",
+    "people": "Who was there",
+    "emotions": "Feelings",
+    "triggers": "Related to",
+    "energy": "Energy: {value}/5",
+    "rating": "{value}/5",
+    "correct": "Correct",
+    "save": "Save as a check-in",
+    "saved": "Saved to your mood log.",
+    "cancel": "Cancel",
+    "apply": "Done",
+    "needEmotion": "Pick at least one feeling."
   }
 }

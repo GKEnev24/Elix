@@ -10,7 +10,10 @@
   <p>{{ t("assistant.subtitle") }}</p>
 </div>
 
-<p class="notice" role="note">{{ t("assistant.note") }}</p>
+<div class="notice stack-tight" role="note">
+  <p>{{ t("assistant.about") }}</p>
+  <p>{{ t("assistant.note") }}</p>
+</div>
 
 <div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>
 
