@@ -99,3 +99,21 @@ def test_saving_a_log_is_checked(chatting, other_client):
 
 def test_saving_a_log_needs_sign_in(client, api_db):
     assert client.post("/api/ai/chat/log", json={"energy": 3}).status_code == 401
+
+
+def test_the_log_is_kept_with_the_conversation(chatting, other_client):
+    client, model = chatting
+    first = client.post("/api/ai/chat", json={"message": "Maths test, I'm drained."}).get_json()
+    model.log = None
+    client.post("/api/ai/chat", json={"conversation_id": first["conversation_id"], "message": "Thanks"})
+    messages = client.get(f"/api/ai/conversations/{first['conversation_id']}").get_json()["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant", "user", "assistant"]
+    assert messages[1]["log"] == first["log"] and messages[1]["log"]["emotions"][0]["key"] == "stress"
+    assert messages[0]["log"] is None and messages[3]["log"] is None
+    # the reply itself carries it too
+    assert first["reply"]["log"] == first["log"]
+    # it is part of the data download, and private
+    export = client.get("/api/privacy/export").get_json()
+    logs = [m["log"] for c in export["conversations"] for m in c["messages"] if m["log"]]
+    assert logs and logs[0]["event"] == "Maths test after school"
+    assert other_client.get(f"/api/ai/conversations/{first['conversation_id']}").status_code == 404
