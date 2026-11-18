@@ -31,6 +31,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "bg": "Паролата не е вярна.",
         "en": "The password is not correct.",
     },
+    "wrong_pin": {
+        "bg": "Грешен ПИН.",
+        "en": "Wrong PIN.",
+    },
     "invalid_token": {
         "bg": "Връзката за нова парола е невалидна или е изтекла. Поискай нова.",
         "en": "This password reset link is not valid or has expired. Ask for a new one.",

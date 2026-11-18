@@ -32,7 +32,7 @@ from app.schemas.ai import (
     RecommendationOut,
     RecommendationsOut,
 )
-from app.schemas.auth import PrivacyOut, UserOut
+from app.schemas.auth import AiModeOut, AppLockOut, PrivacyOut, PrivacySummaryOut, UserOut
 from app.schemas.journal import JournalListOut, JournalListQuery, JournalOut
 from app.schemas.moods import CalendarDay, EmotionListOut, MoodCalendarOut, MoodListOut, MoodListQuery
 from app.schemas.school import NextExamOut, SchoolEventListOut, SchoolEventOut
@@ -392,3 +392,21 @@ def next_exam() -> NextExamOut | None:
                 id=row.id, title=row.title, kind=row.kind, date=row.date, days_left=(row.date - today).days
             )
     return None
+
+
+# --------------------------------------------------------------- privacy page
+
+APP_LOCK_RELOCK_MINUTES = 5
+
+
+def privacy_summary() -> PrivacySummaryOut:
+    from flask import current_app
+
+    from app.repositories import account as account_repo
+
+    user = current_user._get_current_object()
+    return PrivacySummaryOut(
+        counts=account_repo.data_counts(db.session, user_id()),
+        ai=AiModeOut(local=True, model=current_app.config.get("OLLAMA_MODEL") or "", consent=privacy().ai_consent),
+        app_lock=AppLockOut(enabled=bool(user.pin_hash), relock_minutes=APP_LOCK_RELOCK_MINUTES),
+    )
