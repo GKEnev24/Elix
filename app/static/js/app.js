@@ -4,6 +4,7 @@ import { t } from "./i18n.js";
 import { api } from "./api.js";
 import { toast } from "./dom.js";
 import { startNotifications } from "./notify.js";
+import { startAppLock } from "./app-lock.js";
 import { startPwa } from "./pwa.js";
 import { startQuickCheckin } from "./quick-checkin.js";
 
@@ -72,5 +73,6 @@ for (const button of document.querySelectorAll("[data-logout]")) {
 
 startNotifications();
 
+startAppLock();
 startPwa();
 startQuickCheckin();

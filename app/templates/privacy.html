@@ -37,17 +37,29 @@
 <section class="section card stack" aria-labelledby="control-title">
   <h2 id="control-title">{{ t("privacy.control.title") }}</h2>
   <div class="row">
-    <a class="btn btn-secondary" href="/api/privacy/export" download>{{ t("privacy.control.export") }}</a>
+    <a class="btn btn-secondary" id="export" href="{{ s.export_url if s and s.export_url else '/api/privacy/export' }}" download>{{ t("privacy.control.export") }}</a>
     <a class="btn btn-ghost" href="/settings#danger">{{ t("privacy.control.delete") }}</a>
   </div>
   <p class="small muted">{{ t("privacy.control.text") }}</p>
 </section>
 
-<section class="section card stack" aria-labelledby="lock-title" id="lock"{% if not (s and s.app_lock is defined and s.app_lock is not none) %} hidden{% endif %}>
+<section class="section card stack" aria-labelledby="lock-title" id="lock">
+  {% set lock_on = s and s.app_lock and s.app_lock.enabled %}
   <h2 id="lock-title">{{ t("privacy.lock.title") }}</h2>
   <p class="muted">{{ t("privacy.lock.text") }}</p>
-  <p class="strong" id="lock-state">{% if s and s.app_lock %}{{ t("privacy.lock.on") if s.app_lock.enabled else t("privacy.lock.off") }}{% endif %}</p>
-  <div><a class="btn btn-secondary btn-small" href="/settings#lock">{{ t("privacy.lock.manage") }}</a></div>
+  <p class="strong" id="lock-state">{{ t("privacy.lock.on") if lock_on else t("privacy.lock.off") }}</p>
+  <form id="lock-form" class="stack lock-settings" novalidate>
+    <div class="field" id="pin-field"{% if lock_on %} hidden{% endif %}>
+      <label for="pin">{{ t("privacy.lock.newPin") }}</label>
+      <input class="input pin-input" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="off" aria-describedby="pin-rule">
+      <p class="hint" id="pin-rule">{{ t("privacy.lock.pinRule") }}</p>
+    </div>
+    <div class="field">
+      <label for="lock-password">{{ t("privacy.lock.password") }}</label>
+      <input class="input" id="lock-password" type="password" autocomplete="current-password">
+    </div>
+    <div><button class="btn btn-secondary" type="submit" id="lock-save">{{ t("privacy.lock.remove") if lock_on else t("privacy.lock.turnOn") }}</button></div>
+  </form>
 </section>
 {% endblock %}
 

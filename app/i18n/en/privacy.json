@@ -12,7 +12,13 @@
     "experiments": "Experiments",
     "school_events": "School events",
     "notifications": "Notifications",
-    "analyses": "Analyses"
+    "analyses": "Analyses",
+    "daily_factors": "Daily factors",
+    "goals": "Goals",
+    "recommendations": "Recommendations",
+    "custom_emotions": "Your own feelings",
+    "emotion_corrections": "Corrected feelings",
+    "ai_results": "AI results"
   },
   "ai": {
     "title": "The AI runs locally",
@@ -29,9 +35,21 @@
   },
   "lock": {
     "title": "App lock",
-    "text": "A PIN asked for when Elix opens.",
+    "text": "A PIN asked for on this device after 5 minutes without use. Useful when the computer is shared.",
     "on": "On",
     "off": "Off",
-    "manage": "Manage"
+    "manage": "Manage",
+    "newPin": "New PIN",
+    "pinRule": "4 to 8 digits.",
+    "password": "Your password",
+    "turnOn": "Turn the lock on",
+    "remove": "Turn the lock off",
+    "turnedOn": "The lock is on.",
+    "turnedOff": "The lock is off.",
+    "wrongPassword": "Wrong password.",
+    "locked": "Elix is locked",
+    "pin": "PIN",
+    "unlock": "Unlock",
+    "wrong": "Wrong PIN."
   }
 }
