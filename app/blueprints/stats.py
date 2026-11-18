@@ -4,7 +4,7 @@ from flask import Blueprint, request
 from flask_login import login_required
 
 from app.extensions import db
-from app.services import views
+from app.services import ai_bridge, views
 from app.services.api import api_error, send
 
 bp = Blueprint("stats", __name__, url_prefix="/api")
@@ -58,4 +58,17 @@ def correlations():
 def dashboard():
     out = views.dashboard()
     db.session.commit()  # the privacy row may just have been created
+    return send(out)
+
+
+@bp.get("/insights")
+@login_required
+@ai_bridge.ai_limited
+def insights():
+    """Insight cards. The model may rephrase them only with AI consent; numbers come from code."""
+    from app.schemas.stats import InsightsOut
+    from app.services import insight_cards
+
+    out = InsightsOut.model_validate(insight_cards.api_insights())
+    db.session.commit()
     return send(out)

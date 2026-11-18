@@ -6,6 +6,8 @@ from datetime import date
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
+
 from .common import EmotionScore, Period, Schema, StatsPeriod, UtcDateTime
 from .journal import JournalListItem
 from .moods import MoodOut
@@ -188,3 +190,39 @@ class DashboardOut(Schema):
     ai_consent: bool  # false: the assistant shortcut asks for consent first
     unread_notifications: int
     streak_days: int = 0  # days in a row with a check-in or entry
+
+
+# ---------- insights ----------
+
+
+class InsightGroupOut(Schema):
+    count: int
+    avg_mood: float | None  # 1-5, like a check-in
+
+
+class InsightEvidenceOut(Schema):
+    with_: InsightGroupOut = Field(alias="with", serialization_alias="with")
+    without: InsightGroupOut
+    label_with: str | None = None
+    label_without: str | None = None
+
+
+class InsightOut(Schema):
+    """One insight: an association with its sample size, never a cause."""
+
+    kind: Literal["factor", "weekday", "trigger", "experiment", "activity"]
+    subject: str | None = None  # factor key, weekday 0-6 or trigger key
+    text: str
+    text_source: Literal["model", "template"]
+    days: int  # days compared in total
+    confidence: Literal["low", "ok", "good"]
+    enough_data: bool
+    difference: float | None = None  # mood difference on the -2..2 scale; null without enough data
+    evidence: InsightEvidenceOut
+
+
+class InsightsOut(Schema):
+    """GET /api/insights, and page_data.insights on /dashboard and /stats."""
+
+    items: list[InsightOut]
+    days_needed: int  # per group before a comparison says more than "not enough data yet"
