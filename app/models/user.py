@@ -29,6 +29,8 @@ class User(UserMixin, IdMixin, TimestampMixin, Model):
     )
     age_group: Mapped[str | None] = mapped_column(sa.String(20))
     avatar_color: Mapped[str | None] = mapped_column(sa.String(9))
+    # optional app-lock PIN, only its hash
+    pin_hash: Mapped[str | None] = mapped_column(sa.String(255))
     is_active: Mapped[bool] = mapped_column(
         sa.Boolean, nullable=False, default=True, server_default=sa.true()
     )

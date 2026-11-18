@@ -6,7 +6,8 @@ from datetime import date as date_type
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .base import IdMixin, Model, TimestampMixin, json_list, user_fk
+from .base import IdMixin, Model, TimestampMixin, in_list, json_list, user_fk
+from .catalog import EXAM_PERIODS
 
 
 def _scale(column: str) -> sa.CheckConstraint:
@@ -22,6 +23,7 @@ class DailyFactors(IdMixin, TimestampMixin, Model):
     __table_args__ = (
         # also the (user_id, date) index
         sa.UniqueConstraint("user_id", "date", name="uq_daily_factors_user_date"),
+        sa.CheckConstraint(in_list("exam_period", EXAM_PERIODS), name="ck_daily_factors_exam_period"),
         _scale("sleep_quality"),
         _scale("school_work"),
         _scale("social"),
@@ -51,6 +53,10 @@ class DailyFactors(IdMixin, TimestampMixin, Model):
     stress_level: Mapped[int | None] = mapped_column(sa.SmallInteger)
     events: Mapped[list[str]] = json_list()
     achievements: Mapped[list[str]] = json_list()
+    # school pressure that day: none, a test, an exam, or the matura
+    exam_period: Mapped[str] = mapped_column(
+        sa.String(10), nullable=False, default="none", server_default="none"
+    )
 
 
 # catalogue factor key -> column name, for the ones that are numbers

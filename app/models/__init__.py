@@ -3,6 +3,7 @@
 from .ai_cache import AiCache
 from .chat import ChatMessage, Conversation, Notification
 from .emotion import Emotion
+from .experiments import EmotionCorrection, Experiment, ExperimentDay, SchoolEvent
 from .factors import FACTOR_COLUMNS, DailyFactors
 from .goals import Goal, Recommendation
 from .journal import (
@@ -20,6 +21,10 @@ __all__ = [
     "ChatMessage",
     "Conversation",
     "DailyFactors",
+    "EmotionCorrection",
+    "Experiment",
+    "ExperimentDay",
+    "SchoolEvent",
     "Emotion",
     "FACTOR_COLUMNS",
     "Goal",

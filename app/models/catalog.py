@@ -155,5 +155,18 @@ TAG_TYPES = ("emotion", "activity")
 CHAT_ROLES = ("user", "assistant")
 GOAL_STATUSES = ("active", "done", "dropped")
 PROFILE_VISIBILITIES = ("private", "public")
-AI_CACHE_KINDS = ("summary_week", "summary_month", "recommendations")
+AI_CACHE_KINDS = ("summary_week", "summary_month", "recommendations", "insights")
 AI_CACHE_SOURCES = ("model", "fallback")
+
+# ------------------------------------------------- experiments and school life
+
+EXPERIMENT_STATUSES = ("draft", "active", "done", "cancelled")
+# what an experiment watches: the mood score or one of the numeric daily factors
+EXPERIMENT_TARGETS = ("mood_score",) + NUMERIC_FACTORS
+CHECKIN_SOURCES = ("quick", "full")
+QUICK_CHECKIN_MAX_EMOTIONS = 3
+EXAM_PERIODS = ("none", "test", "exam", "matura")
+SCHOOL_EVENT_KINDS = ("test", "exam", "matura", "deadline", "other")
+
+# fewest days per group before a comparison is shown as more than "not enough data yet"
+MIN_SAMPLE_DAYS = 4
