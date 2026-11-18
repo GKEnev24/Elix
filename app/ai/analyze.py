@@ -34,7 +34,7 @@ MAX_PHRASE_LENGTH = 60
 # is 4096 with up to 900 for the answer, so the entry gets roughly 400 tokens.
 # Measured: a 1500-character Bulgarian entry made a 3214-token prompt, too much;
 # 1200 characters fit. Longer entries keep their start and their end.
-MAX_ENTRY_CHARS = 1200
+MAX_ENTRY_CHARS = 1000  # lowered from 1200 to make room for the school glossary and hints
 
 
 def shorten_for_model(text: str, limit: int) -> str:
@@ -242,8 +242,15 @@ def analyze_entry(
     locale: str,
     custom_emotions: Sequence[Any] | None = None,
     client: ChatClient | None = None,
+    corrections: Sequence[Any] | None = None,
+    exam_period: bool = False,
 ) -> Analysis:
     """Analyse one entry.
+
+    `corrections` are this student's own top corrections (from
+    `top_corrections(user_id)`), each {ai_key, user_key, count, word?}; at most
+    five are used. `exam_period` marks study pressure as an exam-period stress
+    factor.
 
     Raises `ModelUnavailable` or `ModelBadOutput` when no usable analysis could be
     produced after one retry, so the caller can save the entry as failed.
@@ -263,7 +270,8 @@ def analyze_entry(
     # the keyword check sees the whole text; the model only a shortened copy
     keyword_crisis = check_crisis(text, locale)
     model_text = shorten_for_model(text, MAX_ENTRY_CHARS)
-    messages = analysis_messages(model_text, locale, custom)
+    hints = [dict(c) if not isinstance(c, dict) else c for c in corrections or []]
+    messages = analysis_messages(model_text, locale, custom, hints, exam_period)
     chat = get_client(client)
 
     last_error: AIError | None = None
