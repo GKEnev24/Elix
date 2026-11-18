@@ -304,11 +304,19 @@ def mood_map(period: str) -> MoodMapOut:
 # --------------------------------------------------------------- activities
 
 
+def factors_out(day: date, row) -> FactorsOut:
+    if row is None:
+        return FactorsOut(date=day, exists=False)
+    return FactorsOut(
+        date=day, exists=True, **factors_repo.factors_dict(row), exam_period=row.exam_period or "none"
+    )
+
+
 def factors_day(day: date) -> FactorsOut:
     row = factors_repo.get_factors(db.session, user_id(), day)
     if row is None:
         return FactorsOut(date=day, exists=False)
-    return FactorsOut(date=day, exists=True, **factors_repo.factors_dict(row))
+    return factors_out(day, row)
 
 
 def goal_out(row) -> GoalOut:

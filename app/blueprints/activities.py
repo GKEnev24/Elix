@@ -30,9 +30,7 @@ def _date(name: str, default: date | None = None) -> date:
 
 
 def _out(day: date, row) -> FactorsOut:
-    if row is None:
-        return FactorsOut(date=day, exists=False)
-    return FactorsOut(date=day, exists=True, **factors_repo.factors_dict(row))
+    return views.factors_out(day, row)
 
 
 @bp.get("")
