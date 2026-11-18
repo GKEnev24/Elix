@@ -61,5 +61,21 @@
     "confirmDelete": "Delete this check-in?",
     "deleted": "Check-in deleted.",
     "loadError": "The history could not be loaded."
+  },
+  "school": {
+    "title": "School events",
+    "date": "Date",
+    "kindLabel": "Type",
+    "name": "Name",
+    "placeholder": "E.g. maths test",
+    "add": "Add",
+    "added": "Event added.",
+    "missing": "Enter a date and a name.",
+    "remove": "Remove {title}",
+    "kind": {
+      "exam": "Exam",
+      "test": "Test",
+      "deadline": "Deadline"
+    }
   }
 }

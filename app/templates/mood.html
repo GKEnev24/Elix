@@ -4,9 +4,10 @@
 {% set pd = page_data if page_data is defined else {} %}
 {% set emotions = pd.emotions or {"items": []} %}
 {% set ALL_KEYS = ["joy", "gratitude", "pride", "excitement", "calm", "confusion", "tiredness", "disappointment", "sadness", "anxiety", "stress", "anger", "loneliness", "fear"] + (emotions["items"]|rejectattr("is_builtin")|map(attribute="key")|list) %}
-{% macro calendar(data, y, m, today_key) -%}
+{% macro calendar(data, y, m, today_key, events=[]) -%}
 {%- set leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) -%}
 {%- set lengths = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] -%}
+{%- set by_event = {} -%}{%- for e in events -%}{%- set _ = by_event.setdefault((e.date|string)[:10], []).append(e) -%}{%- endfor -%}
 {%- set by_day = {} -%}{%- for d in data.days -%}{%- set _ = by_day.update({(d.date|string)[:10]: d}) -%}{%- endfor -%}
 {#- weekday of the 1st with Monday = 0, counted from Monday 2001-01-01 -#}
 {%- set ns = namespace(n=0) -%}
@@ -20,7 +21,9 @@
   {%- set info = by_day.get(key) -%}
   {%- set label = t("mood.calendar.day", date=key|date, count=info["count"], mood=info.avg_mood|num) if info else t("mood.calendar.empty", date=key|date) -%}
   {%- set level = [[info.avg_mood|round|int, 1]|max, 5]|min if info else 0 -%}
-  <span class="cal-cell{% if info %} cal-has{% if level >= 4 %} cal-strong{% endif %}{% endif %}{% if key == today_key %} cal-today{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--level: {{ level }}"{% endif %}><span>{{ day }}</span></span>
+  {%- set evs = by_event.get(key, []) -%}
+  {%- if evs %}{% set label = label ~ ". " ~ evs|map(attribute="title")|join(", ") %}{% endif -%}
+  <span class="cal-cell{% if info %} cal-has{% if level >= 4 %} cal-strong{% endif %}{% endif %}{% if key == today_key %} cal-today{% endif %}{% if evs %} cal-event cal-event-{{ evs[0].kind }}{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--level: {{ level }}"{% endif %}><span>{{ day }}</span></span>
   {%- endfor -%}
 </div>
 {%- endmacro %}
@@ -103,8 +106,26 @@
         <a class="iconbtn" id="cal-next" role="button" aria-label="{{ t('mood.calendar.next') }}"{% if cal_month %} href="?month={{ '%04d-%02d'|format(y if m < 12 else y + 1, m + 1 if m < 12 else 1) }}"{% endif %}>›</a>
       </div>
     </div>
-    <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso()) }}{% endif %}</div>
-    <p class="hint">{{ t("mood.calendar.legend") }}</p>
+    <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
+    <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
+
+    <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
+      <summary class="strong">{{ t("mood.school.title") }}</summary>
+      <div class="stack">
+        <ul class="plain-list stack-tight" id="school-list">
+          {% for e in (pd.school_events["items"] if pd.school_events else []) %}
+          <li class="row row-between" data-id="{{ e.id }}"><span><span class="cal-key cal-event-{{ e.kind }}"></span> {{ e.date|date("short") }} · {{ e.title }}</span><button class="chip-x" type="button" data-remove aria-label="{{ t('mood.school.remove', title=e.title) }}">×</button></li>
+          {% endfor %}
+        </ul>
+        <form id="school-form" class="school-form" novalidate>
+          <div class="field"><label for="school-date">{{ t("mood.school.date") }}</label><input class="input input-date" id="school-date" type="date" required></div>
+          <div class="field"><label for="school-kind">{{ t("mood.school.kindLabel") }}</label>
+            <select class="input" id="school-kind">{% for k in ["exam", "test", "deadline"] %}<option value="{{ k }}">{{ t("mood.school.kind." ~ k) }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="school-title">{{ t("mood.school.name") }}</label><input class="input" id="school-title" maxlength="120" required placeholder="{{ t('mood.school.placeholder') }}"></div>
+          <div><button class="btn btn-small" type="submit">{{ t("mood.school.add") }}</button></div>
+        </form>
+      </div>
+    </details>
   </section>
 </div>
 

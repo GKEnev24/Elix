@@ -55,5 +55,21 @@
     "cloudy": "Cloudy",
     "rainy": "Rainy",
     "none": "No data for a forecast yet"
+  },
+  "insights": {
+    "title": "What goes together",
+    "hint": "Links in your entries. This doesn't mean one causes the other.",
+    "basedOn": "Based on {count} days",
+    "days": "{count} days",
+    "evidence": "Average mood on both groups of days",
+    "with": "With it",
+    "without": "Without it",
+    "confidence": {
+      "low": "Low confidence",
+      "ok": "Some confidence",
+      "good": "Good confidence"
+    },
+    "emptyTitle": "Not enough data yet",
+    "emptyText": "You need entries on at least {count} days before links show up."
   }
 }

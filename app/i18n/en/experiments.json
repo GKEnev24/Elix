@@ -1,0 +1,33 @@
+{
+  "title": "Experiments",
+  "subtitle": "Try a small change for a week and see whether it goes together with your mood.",
+  "dashTitle": "A small experiment",
+  "dashText": "One week, one small change, an honest result.",
+  "open": "Go to experiments",
+  "try": {
+    "title": "Try a small experiment",
+    "text": "Pick one of the suggestions. Tick off the days you did it.",
+    "accept": "Start",
+    "none": "No suggestions right now.",
+    "started": "The experiment has started."
+  },
+  "active": "Active",
+  "done": "Finished",
+  "noneActive": "No active experiments.",
+  "noneDone": "No finished experiments yet.",
+  "days": "Days I did it",
+  "stop": "Finish",
+  "confirmDelete": "Delete this experiment?",
+  "status": {
+    "active": "Active",
+    "done": "Finished",
+    "stopped": "Stopped"
+  },
+  "result": {
+    "title": "Result",
+    "with": "Days with the change",
+    "without": "Days without it",
+    "notEnough": "Not enough data yet: each group needs at least {count} days.",
+    "note": "Average mood (1–5) compared. It shows what goes together, not what causes it."
+  }
+}

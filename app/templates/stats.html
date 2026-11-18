@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_render.html" import empty %}
+{% from "_render.html" import empty, insight_list %}
 {% set active = "stats" %}
 {% set pd = page_data if page_data is defined else {} %}
 {% set period = pd.period or "week" %}
@@ -87,6 +87,12 @@
     </section>
   </div>
 </div>
+
+<section class="section" id="insights" aria-labelledby="insights-title">
+  <h2 id="insights-title">{{ t("stats.insights.title") }}</h2>
+  <p class="muted small">{{ t("stats.insights.hint") }}</p>
+  <div id="insight-list">{% if page_data is defined and "insights" in page_data %}{{ insight_list(page_data.insights) }}{% else %}<div class="state" role="status"><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
+</section>
 {% endblock %}
 
 {% block scripts %}

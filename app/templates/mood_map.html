@@ -19,6 +19,7 @@
     <a role="button" href="?period={{ p }}" data-period="{{ p }}" aria-pressed="{{ 'true' if p == period else 'false' }}">{{ t("moodmap.period." ~ p) }}</a>
     {% endfor %}
   </div>
+  <button class="btn btn-secondary btn-small" type="button" id="share"{% if not slices %} hidden{% endif %}>{{ t("moodmap.share.open") }}</button>
 </div>
 
 <div id="map-state">

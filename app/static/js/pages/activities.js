@@ -13,6 +13,7 @@ const LISTS = ["events", "achievements"];
 
 // ---------- daily factors ----------
 
+let examKnown = false;
 const lists = Object.fromEntries(LISTS.map((key) => [key, []]));
 
 function isoDay(date) {
@@ -58,6 +59,10 @@ function fill(data) {
     for (const radio of form.querySelectorAll(`input[name="${key}"]`)) radio.checked = Number(radio.value) === data[key];
   }
   for (const key of NUMBERS) form.elements[key].value = data[key] ?? "";
+  // the server knows the exam period only once it sends the field
+  examKnown = "exam_period" in data;
+  form.elements.exam_period.closest(".switch-row").hidden = !examKnown;
+  form.elements.exam_period.checked = Boolean(data.exam_period);
   for (const key of LISTS) {
     lists[key] = [...(data[key] || [])];
     drawList(key);
@@ -90,6 +95,7 @@ $("factors").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target;
   const body = { events: lists.events, achievements: lists.achievements };
+  if (examKnown) body.exam_period = form.elements.exam_period.checked;
   for (const key of SCALES) {
     const checked = form.querySelector(`input[name="${key}"]:checked`);
     body[key] = checked ? Number(checked.value) : null;

@@ -1,0 +1,37 @@
+{
+  "title": "Your data stays on this computer",
+  "subtitle": "What Elix keeps and what you can do with it.",
+  "stored": {
+    "title": "What is stored",
+    "where": "Everything is in the database on this computer.",
+    "moods": "Mood check-ins",
+    "journal": "Journal entries",
+    "conversations": "Conversations",
+    "messages": "Messages",
+    "factors": "Daily factors",
+    "experiments": "Experiments",
+    "school_events": "School events",
+    "notifications": "Notifications",
+    "analyses": "Analyses"
+  },
+  "ai": {
+    "title": "The AI runs locally",
+    "text": "The model runs on this computer. Nothing from your entries is sent to outside services.",
+    "model": "Model: {model}",
+    "consent": "You can turn AI analysis off at any time.",
+    "change": "Settings"
+  },
+  "control": {
+    "title": "You decide",
+    "export": "Download all your data",
+    "delete": "Delete account",
+    "text": "The download is a JSON file. Deleting removes everything and can't be undone."
+  },
+  "lock": {
+    "title": "App lock",
+    "text": "A PIN asked for when Elix opens.",
+    "on": "On",
+    "off": "Off",
+    "manage": "Manage"
+  }
+}

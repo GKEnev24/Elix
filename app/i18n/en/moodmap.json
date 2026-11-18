@@ -43,5 +43,16 @@
   },
   "emptyTitle": "The map is empty",
   "emptyText": "Check in with your mood or write a few entries and the map will fill up.",
-  "loadError": "The map could not be loaded."
+  "loadError": "The map could not be loaded.",
+  "share": {
+    "open": "Share image",
+    "title": "Your emotional weather",
+    "cardTitle": "My emotional weather",
+    "privacy": "The image only holds the colours and frequency of your feelings. No journal text and no names.",
+    "share": "Share",
+    "download": "Download",
+    "noShare": "This browser can't share images. Download it instead.",
+    "alt": "An image of your feelings for the period",
+    "average": "Average mood: {value} of 5"
+  }
 }

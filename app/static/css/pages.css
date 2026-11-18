@@ -140,7 +140,8 @@
   }
 
   .dash-trend,
-  .dash-recent {
+  .dash-recent,
+  .dash-insights {
     grid-column: 1 / -1;
   }
 }
@@ -166,6 +167,15 @@
 
   .dash-recent {
     grid-column: span 4;
+  }
+
+  .dash-insights {
+    grid-column: span 6;
+  }
+
+  .dash-exam,
+  .dash-experiments {
+    grid-column: span 2;
   }
 
   .dash-assistant {

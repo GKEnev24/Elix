@@ -2,6 +2,7 @@
 // weekdays, activity links, and the entries for a chosen emotion.
 
 import { api } from "../api.js";
+import { openShareCard } from "../share-card.js";
 import { lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError, showLoading } from "../dom.js";
 import { emotionColor, emotionFace, emotionName, setCustomEmotions, triggerName } from "../emotions.js";
@@ -236,6 +237,7 @@ async function load(given = null) {
     showError($("map-state"), error.message || t("moodmap.loadError"), load);
     return;
   }
+  $("share").hidden = !data.wheel.length;
   if (!data.wheel.length) {
     $("map").hidden = true;
     showEmpty($("map-state"), { title: t("moodmap.emptyTitle"), text: t("moodmap.emptyText"), action: { href: "/mood", label: t("common.nav.mood") } });
@@ -267,6 +269,8 @@ for (const button of document.querySelectorAll("[data-period]")) {
     load();
   });
 }
+
+$("share").addEventListener("click", () => data && openShareCard(data, period));
 
 // the map is already on the page; the script redraws it in place (same size)
 // so the wheel and the list react to clicks, and draws the chart
