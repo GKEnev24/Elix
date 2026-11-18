@@ -56,7 +56,13 @@
       {{ scale("sleep_quality") }}
       {{ number("sleep_hours", 24, 0.5) }}
       {{ scale("school_work") }}
-      <label class="switch-row" for="exam_period"{% if "exam_period" not in f %} hidden{% endif %}><input type="checkbox" id="exam_period" name="exam_period"{% if f.exam_period %} checked{% endif %}><span><span class="strong">{{ t("activities.examPeriod") }}</span><span class="small muted"> {{ t("activities.examPeriodHint") }}</span></span></label>
+      <div class="field"{% if "exam_period" not in f %} hidden{% endif %} data-exam>
+        <label for="exam_period">{{ t("activities.examPeriod") }}</label>
+        <select class="input" id="exam_period" name="exam_period" aria-describedby="exam-hint">
+          {% for k in ["none", "test", "exam", "matura"] %}<option value="{{ k }}"{% if (f.exam_period or "none") == k %} selected{% endif %}>{{ t("activities.examChoice." ~ k) }}</option>{% endfor %}
+        </select>
+        <p class="hint" id="exam-hint">{{ t("activities.examPeriodHint") }}</p>
+      </div>
       {{ number("physical_activity", 1440) }}
       {{ scale("social") }}
       {{ number("free_time", 1440) }}
