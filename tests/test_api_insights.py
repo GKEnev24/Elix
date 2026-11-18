@@ -129,3 +129,25 @@ def test_week_before_a_test_card(demo, lang):
         assert card["text"].startswith("In the 7 days before a test") and "stress" in card["text"]
     else:
         assert card["text"].startswith("В 7-те дни преди")
+
+
+def test_bar_labels_are_in_the_page_language(demo):
+    app, client = demo
+    app.extensions["elix_ai_client"] = Exploding()
+    client.patch("/api/privacy", json={"ai_consent": False})
+    labels = {}
+    for lang in ("bg", "en"):
+        client.set_cookie("elix_lang", lang)
+        items = client.get("/api/insights").get_json()["items"]
+        labels[lang] = {i["kind"] + ":" + str(i["subject"]): i["evidence"] for i in items}
+    sleep_en = labels["en"]["factor:sleep_quality"]
+    assert sleep_en["label_with"] == "Sleep quality ≤ 3" and sleep_en["label_without"] == "Sleep quality > 3"
+    assert labels["bg"]["factor:sleep_quality"]["label_without"] == "другите дни" or "> 3" in labels["bg"]["factor:sleep_quality"]["label_without"]
+    exam = labels["en"]["exam_week:None"]
+    assert exam["label_with"] == "before a test" and exam["label_without"] == "other days"
+    assert labels["bg"]["exam_week:None"]["label_with"] == "преди контролно"
+    weekday = next(v for k, v in labels["en"].items() if k.startswith("weekday:"))
+    assert weekday["label_with"].endswith("day") and weekday["label_without"] == "other days"
+    for lang in labels:
+        for evidence in labels[lang].values():
+            assert evidence["label_with"] not in ("condition", "") and evidence["label_without"]

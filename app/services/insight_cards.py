@@ -158,10 +158,55 @@ def _five(value: float | None) -> float | None:
     return None if value is None else round(value + 3, 2)
 
 
-def _item(card) -> dict[str, Any]:
+LABELS = {
+    "bg": {
+        "other": "другите дни",
+        "before_test": "преди контролно",
+        "weekdays": ("понеделник", "вторник", "сряда", "четвъртък", "петък", "събота", "неделя"),
+    },
+    "en": {
+        "other": "other days",
+        "before_test": "before a test",
+        "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+    },
+}
+
+
+def _number(value, locale: str) -> str:
+    text = f"{value:g}" if isinstance(value, float) else str(value)
+    return text.replace(".", ",") if locale == "bg" else text
+
+
+def _labels(data: dict, locale: str) -> tuple[str, str]:
+    """Short labels for the two bars, in the page language."""
+    words = LABELS.get(locale, LABELS["en"])
+    ev = data["evidence"]
+    kind = data["kind"]
+    if kind == "factor" and ev.get("subject") and ev.get("threshold") is not None:
+        try:
+            from app.i18n import t as translate
+
+            name = translate(f"emotions.factor.{ev['subject']}", locale=locale)
+        except ImportError:
+            name = ev["subject"]
+        limit = _number(ev["threshold"], locale)
+        # the gaps split the days at the median: "low" is up to it, "high" above it
+        if ev.get("direction") == "above":
+            return f"{name} > {limit}", f"{name} ≤ {limit}"
+        return f"{name} ≤ {limit}", f"{name} > {limit}"
+    if kind == "weekday" and str(ev.get("subject", "")).isdigit():
+        return words["weekdays"][int(ev["subject"]) % 7], words["other"]
+    if kind == "exam_week":
+        return words["before_test"], words["other"]
+    groups = ev["groups"]
+    return groups[0].get("label") or "", words["other"]
+
+
+def _item(card, locale: str | None = None) -> dict[str, Any]:
     data = card.model_dump() if hasattr(card, "model_dump") else dict(card)
     groups = data["evidence"]["groups"]
     with_, without = groups[0], groups[1]
+    label_with, label_without = _labels(data, locale or _locale())
     return {
         "kind": data["kind"],
         "subject": data["evidence"].get("subject"),
@@ -174,8 +219,8 @@ def _item(card) -> dict[str, Any]:
         "evidence": {
             "with": {"count": with_["n"], "avg_mood": _five(with_.get("avg_mood"))},
             "without": {"count": without["n"], "avg_mood": _five(without.get("avg_mood"))},
-            "label_with": with_.get("label"),
-            "label_without": without.get("label"),
+            "label_with": label_with,
+            "label_without": label_without,
         },
     }
 
