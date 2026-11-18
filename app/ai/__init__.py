@@ -13,7 +13,25 @@ from .cache import (
     summarize_cached,
     summary_hash,
 )
+from .checkin import NoteSuggestion, suggest_emotions_from_note
+from .experiments import (
+    Experiment,
+    ExperimentResult,
+    ExperimentText,
+    phrase_experiment_result,
+    suggest_experiments,
+)
 from .i18n_text import text as ai_text
+from .insights import (
+    Insight,
+    InsightCard,
+    InsightEvidence,
+    describe_insights,
+    describe_insights_cached,
+    insight_template,
+    insights_hash,
+    phrase_insight,
+)
 from .ollama import (
     AIError,
     ModelBadOutput,
@@ -46,6 +64,21 @@ __all__ = [
     "ModelBadOutput",
     "ModelBusy",
     "CachedResult",
+    "Experiment",
+    "ExperimentResult",
+    "ExperimentText",
+    "Insight",
+    "InsightCard",
+    "InsightEvidence",
+    "NoteSuggestion",
+    "describe_insights",
+    "describe_insights_cached",
+    "insight_template",
+    "insights_hash",
+    "phrase_experiment_result",
+    "phrase_insight",
+    "suggest_emotions_from_note",
+    "suggest_experiments",
     "ai_text",
     "configure_limits",
     "is_fresh",
