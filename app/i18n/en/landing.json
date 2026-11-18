@@ -1,0 +1,43 @@
+{
+  "title": "A journal that listens",
+  "eyebrow": "A journal that listens",
+  "intro": "Write a few lines about your day. Elix points out the emotions in them, what may have set them off, and a couple of small steps that can help. Over time you start to see what keeps coming back.",
+  "start": "Create account",
+  "login": "I already have an account",
+  "toDashboard": "Go to the dashboard",
+  "howTitle": "How it works",
+  "steps": {
+    "write": {
+      "title": "Write",
+      "text": "Describe your day in your own words, in Bulgarian or English, or just check in with your mood."
+    },
+    "understand": {
+      "title": "Understand",
+      "text": "See which emotions show up, what likely triggered them, and 2–3 small things to try."
+    },
+    "notice": {
+      "title": "Notice",
+      "text": "The Mood Map and statistics show the patterns across days and weeks."
+    }
+  },
+  "featuresTitle": "What is inside",
+  "features": {
+    "mood": {
+      "title": "Mood in seconds",
+      "text": "A daily check-in with emotions and intensity, a calendar and a history."
+    },
+    "map": {
+      "title": "Mood Map",
+      "text": "An emotion wheel showing what you feel most often and how it changes."
+    },
+    "assistant": {
+      "title": "An assistant to talk to",
+      "text": "It asks questions that help you reflect and suggests breathing and relaxation exercises."
+    },
+    "privacy": {
+      "title": "Your data is yours",
+      "text": "Entries are private. You decide whether they are analysed, and you can download or delete them at any time."
+    }
+  },
+  "safetyTitle": "Good to know"
+}

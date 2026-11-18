@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ t("landing.title") }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">{{ t("landing.eyebrow") }}</p>
+  <h1 class="text-sheen">{{ t("common.tagline") }}</h1>
+  <p class="lead">{{ t("landing.intro") }}</p>
+  <div class="row">
+    {% if current_user is defined and current_user.is_authenticated %}
+    <a class="btn" href="/dashboard">{{ t("landing.toDashboard") }}</a>
+    {% else %}
+    <a class="btn" href="/register">{{ t("landing.start") }}</a>
+    <a class="btn btn-secondary" href="/login">{{ t("landing.login") }}</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section reveal" aria-labelledby="how-title">
+  <h2 id="how-title">{{ t("landing.howTitle") }}</h2>
+  <ol class="grid grid-3 plain-list">
+    {% for step in ["write", "understand", "notice"] %}
+    <li class="card hover-lift stack">
+      <span class="step-number" aria-hidden="true">{{ loop.index }}</span>
+      <h3>{{ t("landing.steps." ~ step ~ ".title") }}</h3>
+      <p class="muted">{{ t("landing.steps." ~ step ~ ".text") }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="section reveal" aria-labelledby="features-title">
+  <h2 id="features-title">{{ t("landing.featuresTitle") }}</h2>
+  <ul class="grid grid-2 plain-list">
+    {% for key, symbol in [("mood", "mood"), ("map", "moodMap"), ("assistant", "assistant"), ("privacy", "settings")] %}
+    <li class="card hover-lift feature">
+      <span class="feature-icon">{{ icon(symbol) }}</span>
+      <div class="stack-tight">
+        <h3>{{ t("landing.features." ~ key ~ ".title") }}</h3>
+        <p class="muted">{{ t("landing.features." ~ key ~ ".text") }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section card card-highlight reveal stack-tight" aria-labelledby="safety-title">
+  <h2 id="safety-title">{{ t("landing.safetyTitle") }}</h2>
+  <p>{{ t("common.disclaimer") }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set code = code|default(500) %}
+{% set kind = "notFound" if code == 404 else ("forbidden" if code == 403 else ("rateLimited" if code == 429 else ("busy" if code in [502, 503, 504] else "generic"))) %}
+{% block title %}{{ t("common.error.title") }}{% endblock %}
+
+{% block content %}
+<section class="card stack error-page" aria-labelledby="error-title">
+  <p class="eyebrow">{{ code }}</p>
+  <h1 id="error-title">{{ t("common.error.title") }}</h1>
+  <p class="muted">{{ t("common.errors." ~ kind) }}</p>
+  <div class="row">
+    <a class="btn" href="/">{{ t("common.home") }}</a>
+    {% if current_user is defined and current_user.is_authenticated %}<a class="btn btn-secondary" href="/dashboard">{{ t("common.nav.dashboard") }}</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

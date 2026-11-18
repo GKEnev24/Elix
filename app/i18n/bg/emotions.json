@@ -1,0 +1,52 @@
+{
+  "emotion": {
+    "joy": "Радост",
+    "gratitude": "Благодарност",
+    "pride": "Гордост",
+    "excitement": "Вълнение",
+    "calm": "Спокойствие",
+    "confusion": "Объркване",
+    "tiredness": "Умора",
+    "disappointment": "Разочарование",
+    "sadness": "Тъга",
+    "anxiety": "Тревожност",
+    "stress": "Стрес",
+    "anger": "Гняв",
+    "loneliness": "Самота",
+    "fear": "Страх"
+  },
+  "trigger": {
+    "school": "Училище",
+    "family": "Семейство",
+    "friends": "Приятели",
+    "relationships": "Връзки",
+    "health": "Здраве",
+    "sleep": "Сън",
+    "self": "Аз самият",
+    "future": "Бъдещето",
+    "work": "Работа",
+    "other": "Друго"
+  },
+  "suggestion": {
+    "breathing": "Дишане",
+    "mindfulness": "Осъзнатост",
+    "relaxation": "Отпускане",
+    "journaling_prompt": "Идея за писане",
+    "habit": "Навик",
+    "time_management": "Време",
+    "study_break": "Почивка от учене",
+    "goal": "Цел"
+  },
+  "factor": {
+    "sleep_quality": "Качество на съня",
+    "sleep_hours": "Часове сън",
+    "school_work": "Училище и работа",
+    "physical_activity": "Движение",
+    "social": "Време с хора",
+    "free_time": "Свободно време",
+    "stress_level": "Ниво на стрес",
+    "events": "Събития",
+    "achievements": "Постижения"
+  },
+  "intensity": "Сила {value} от 5"
+}

@@ -1,0 +1,19 @@
+{# Building blocks shared by the sign-in pages. #}
+
+{% macro field(name, label, type="text", autocomplete="", hint="", minlength=None) -%}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input class="input" id="{{ name }}" name="{{ name }}" type="{{ type }}" required
+    {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+    {%- if minlength %} minlength="{{ minlength }}"{% endif %}
+    {%- if type == "email" %} inputmode="email" autocapitalize="none" spellcheck="false"{% endif %}
+    aria-describedby="{% if hint %}{{ name }}-hint {% endif %}{{ name }}-error">
+  {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" id="{{ name }}-error" hidden></p>
+</div>
+{%- endmacro %}
+
+{% macro submit(label) -%}
+<p class="field-error" data-form-error role="alert" hidden></p>
+<button class="btn" type="submit" data-label="{{ label }}" data-working="{{ t('auth.working') }}">{{ label }}</button>
+{%- endmacro %}

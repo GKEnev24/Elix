@@ -1,0 +1,341 @@
+"""`flask seed`: the emotion catalogue and a demo user with six weeks of data.
+
+Register it once in the app factory:
+
+    from app.seed import register_cli
+    register_cli(app)
+"""
+
+from __future__ import annotations
+
+import os
+import random
+import secrets
+from datetime import UTC, date, datetime, time, timedelta
+
+import click
+import sqlalchemy as sa
+from flask import Flask
+from sqlalchemy.orm import Session
+from werkzeug.security import generate_password_hash
+
+from app.models import User
+from app.repositories import account, chat, emotions, factors, goals, journal, moods, notifications
+from app.repositories._common import zone
+
+from .entries import GOOD, MIXED, SCHOOL, SLEEP, SUGGESTIONS
+
+DEMO_EMAIL = "demo@elix.local"
+DEMO_TZ = "Europe/Sofia"
+DAYS = 42
+
+POOLS = {"school": SCHOOL, "sleep": SLEEP, "good": GOOD, "mixed": MIXED}
+
+# what a day of each kind looks like: (low, high) per factor
+FACTOR_RANGES = {
+    "school": {"sleep_hours": (6.0, 7.0), "sleep_quality": (2, 3), "school_work": (4, 5),
+               "stress_level": (4, 5), "physical_activity": (0, 20), "social": (2, 3),
+               "free_time": (30, 90)},
+    "sleep": {"sleep_hours": (4.0, 5.5), "sleep_quality": (1, 2), "school_work": (3, 4),
+              "stress_level": (3, 4), "physical_activity": (0, 15), "social": (1, 3),
+              "free_time": (30, 90)},
+    "good": {"sleep_hours": (8.0, 9.5), "sleep_quality": (4, 5), "school_work": (1, 2),
+             "stress_level": (1, 2), "physical_activity": (40, 120), "social": (4, 5),
+             "free_time": (180, 360)},
+    "mixed": {"sleep_hours": (6.5, 8.0), "sleep_quality": (3, 4), "school_work": (2, 4),
+              "stress_level": (2, 3), "physical_activity": (10, 45), "social": (2, 4),
+              "free_time": (60, 180)},
+}
+
+
+# the emotions picked at a quick check-in on each kind of day
+CHECKIN_EMOTIONS = {
+    "school": [
+        [("stress", 4), ("anxiety", 3)],
+        [("stress", 5)],
+        [("anxiety", 4), ("tiredness", 2)],
+        [("stress", 3), ("disappointment", 3), ("tiredness", 2)],
+    ],
+    "sleep": [
+        [("tiredness", 5)],
+        [("tiredness", 4), ("anger", 2)],
+        [("tiredness", 4), ("sadness", 2)],
+    ],
+    "good": [
+        [("joy", 4), ("calm", 3)],
+        [("excitement", 4), ("joy", 3)],
+        [("calm", 4), ("gratitude", 3)],
+        [("pride", 3), ("joy", 3)],
+    ],
+    "mixed": [
+        [("calm", 2), ("anxiety", 2)],
+        [("tiredness", 3), ("joy", 2)],
+        [("confusion", 3)],
+        [("gratitude", 2), ("sadness", 2), ("calm", 2)],
+    ],
+}
+
+
+def _checkin_emotions(kind: str, mood: int, rng: random.Random) -> list[tuple[str, int]]:
+    """Emotions that fit both the day and the mood the user picked."""
+    if mood <= 2:
+        kind = kind if kind in ("school", "sleep") else "sleep"
+    elif mood >= 4:
+        kind = "good"
+    else:
+        kind = "mixed"
+    return [
+        (key, min(5, max(1, intensity + rng.choice((0, 0, -1, 1)))))
+        for key, intensity in rng.choice(CHECKIN_EMOTIONS[kind])
+    ]
+
+
+def _kind(weekday: int, rng: random.Random) -> str:
+    """School pressure midweek, good weekends, the rest in between."""
+    r = rng.random()
+    if weekday >= 5:
+        return "good" if r < 0.85 else "mixed"
+    if 1 <= weekday <= 3:
+        if r < 0.62:
+            return "school"
+        return "sleep" if r < 0.88 else "mixed"
+    if weekday == 4:
+        return "good" if r < 0.5 else "mixed"
+    if r < 0.55:
+        return "mixed"
+    return "sleep" if r < 0.8 else "school"
+
+
+def _factors(kind: str, rng: random.Random) -> dict:
+    values = {}
+    for key, (low, high) in FACTOR_RANGES[kind].items():
+        if isinstance(low, float):
+            values[key] = round(rng.uniform(low, high) * 2) / 2
+        else:
+            values[key] = rng.randint(low, high)
+    return values
+
+
+def _analysis(template, rng: random.Random) -> dict:
+    locale, _, emotion_list, triggers, stress_factors, topics, reflection, types = template
+    return {
+        "emotions": [
+            # small variation so a repeated text does not look identical in the charts
+            {"key": key, "intensity": min(5, max(1, intensity + rng.choice((0, 0, 0, -1, 1))))}
+            for key, intensity in emotion_list
+        ],
+        "triggers": triggers,
+        "stress_factors": stress_factors,
+        "topics": topics,
+        "reflection": reflection,
+        "suggestions": [
+            {"type": t, "text": rng.choice(SUGGESTIONS[locale][t])} for t in types
+        ],
+        "crisis": False,
+    }
+
+
+def demo_password() -> tuple[str, bool]:
+    """(password, generated). The password comes from DEMO_PASSWORD in .env.
+
+    No password is written in the code: once the app is reachable from other
+    computers, a known password would let anyone into the demo account.
+    """
+    password = os.environ.get("DEMO_PASSWORD", "").strip()
+    if password:
+        return password, False
+    return secrets.token_urlsafe(12), True
+
+
+def seed_demo_user(
+    session: Session, today: date | None = None, password: str | None = None
+) -> User:
+    """Create the demo user and its data. The user must not exist yet."""
+    rng = random.Random(20261117)
+    # separate, so adding check-in emotions did not change the rest of the demo data
+    emotion_rng = random.Random(20261118)
+    tz = zone(DEMO_TZ)
+    today = today or datetime.now(tz).date()
+    now = datetime.now(UTC)
+
+    user = User(
+        email=DEMO_EMAIL,
+        password_hash=generate_password_hash(password or demo_password()[0]),
+        display_name="Алекс",
+        language="bg",
+        timezone=DEMO_TZ,
+        age_group="15-18",
+        avatar_color="#7cc6a4",
+    )
+    session.add(user)
+    session.flush()
+    notifications.set_ai_consent(session, user.id, True)
+    notifications.get_notification_settings(session, user.id)
+
+    bags: dict[str, list] = {kind: [] for kind in POOLS}
+
+    def take(kind: str):
+        if not bags[kind]:
+            bags[kind] = rng.sample(POOLS[kind], len(POOLS[kind]))
+        return bags[kind].pop()
+
+    def moment(day: date, hour_from: int, hour_to: int) -> datetime:
+        local = datetime.combine(
+            day, time(rng.randint(hour_from, hour_to), rng.randrange(60)), tzinfo=tz
+        )
+        return min(local.astimezone(UTC), now - timedelta(minutes=rng.randint(5, 50)))
+
+    for days_ago in range(DAYS - 1, -1, -1):
+        day = today - timedelta(days=days_ago)
+        kind = _kind(day.weekday(), rng)
+        values = _factors(kind, rng)
+        if kind == "good" and rng.random() < 0.3:
+            values["achievements"] = ["Свърших всичко, което си бях планирал"]
+        if kind == "school" and rng.random() < 0.4:
+            values["events"] = ["Контролно"]
+        factors.upsert_factors(session, user.id, day, values)
+
+        # a few days without a journal entry look more real, the latest days stay filled
+        if days_ago <= 2 or rng.random() > 0.1:
+            template = take(kind)
+            entry = journal.create_entry(
+                session,
+                user.id,
+                body=template[1],
+                locale=template[0],
+                occurred_at=moment(day, 16, 21),
+                activity_tags=["sport"] if kind == "good" and rng.random() < 0.4 else [],
+            )
+            entry = journal.save_analysis(session, user.id, entry.id, _analysis(template, rng))
+            score = entry.mood_score
+        else:
+            score = {"school": -1.5, "sleep": -1.2, "good": 1.6, "mixed": 0.0}[kind]
+
+        if rng.random() < 0.8:
+            mood = min(5, max(1, round(score + 3 + rng.uniform(-0.4, 0.4))))
+            moods.create_mood(
+                session,
+                user.id,
+                mood=mood,
+                emotions=_checkin_emotions(kind, mood, emotion_rng),
+                occurred_at=moment(day, 7, 14),
+            )
+
+    # the user corrected the AI once, to show both versions side by side
+    corrected, _ = journal.list_entries(session, user.id, emotion="disappointment", limit=1)
+    if corrected:
+        journal.set_user_emotions(
+            session, user.id, corrected[0].id, [("disappointment", 3), ("anger", 2)]
+        )
+
+    emotions.create_custom_emotion(session, user.id, label="носталгия", valence=-1)
+    goals.create_goal(session, user.id, text="Лягам преди 23:00 през учебните дни", type="habit")
+    goals.create_goal(session, user.id, text="Уча по математика по 25 минути всеки ден",
+                      type="time_management", due_date=today + timedelta(days=7))
+    done = goals.create_goal(session, user.id, text="Разходка навън три пъти тази седмица",
+                             type="habit")
+    goals.update_goal(session, user.id, done.id, status="done")
+    goals.add_recommendations(session, user.id, [
+        ("habit", "Забелязва се, че след по-дълъг сън дните ти са по-леки. "
+                  "Опитай да лягаш по-рано преди контролно."),
+        ("study_break", "В средата на седмицата напрежението се трупа. "
+                        "Кратки почивки по време на учене могат да помогнат."),
+    ])
+    conversation = chat.create_conversation(session, user.id)
+    chat.add_message(session, user.id, conversation.id, role="user",
+                     content="Защо в сряда винаги ми е най-тежко?")
+    chat.add_message(session, user.id, conversation.id, role="assistant",
+                     content="В записите ти сряда често съвпада с контролни и по-малко сън. "
+                             "Това може да е част от причината. Какво обикновено се случва "
+                             "във вторник вечер?")
+    notifications.create_notification(session, user.id, type="weekly_summary",
+                                      text="Седмичното ти обобщение е готово.")
+    session.flush()
+    return user
+
+
+def demo_wanted(production: bool, flag: bool) -> bool:
+    """Development always gets the demo user; production only when asked for."""
+    if not production:
+        return True
+    return flag or os.environ.get("ELIX_ENABLE_DEMO", "").strip().lower() in {
+        "1", "true", "yes", "on"}
+
+
+def run_seed(session: Session, reset_demo: bool = False, with_demo: bool = True) -> dict:
+    """Idempotent: adds what is missing. Returns what it did.
+
+    "generated_password" is set only when a random demo password was made up
+    (no DEMO_PASSWORD in the environment); it is shown once and stored nowhere.
+    With with_demo=False only the emotion catalogue is seeded and an existing
+    demo user is left alone.
+    """
+    added = emotions.ensure_builtin_emotions(session)
+    if not with_demo:
+        session.commit()
+        return {"emotions_added": added, "demo_created": False, "generated_password": None,
+                "demo_skipped": True}
+    demo_id = session.scalar(sa.select(User.id).where(User.email == DEMO_EMAIL))
+
+    if demo_id is not None and reset_demo:
+        account.delete_user(session, demo_id)
+        demo_id = None
+
+    created = demo_id is None
+    generated = None
+    if created:
+        password, was_generated = demo_password()
+        seed_demo_user(session, password=password)
+        generated = password if was_generated else None
+    session.commit()
+    return {"emotions_added": added, "demo_created": created, "generated_password": generated,
+            "demo_skipped": False}
+
+
+def set_demo_password(session: Session, password: str) -> bool:
+    """Change the demo account's password without rebuilding its data."""
+    user = session.scalar(sa.select(User).where(User.email == DEMO_EMAIL))
+    if user is None:
+        return False
+    user.password_hash = generate_password_hash(password)
+    session.commit()
+    return True
+
+
+def register_cli(app: Flask) -> None:
+    @app.cli.command("seed")
+    @click.option("--reset-demo", is_flag=True, help="Delete the demo user and build it again.")
+    @click.option("--with-demo", is_flag=True,
+                  help="In production, create the demo user too (also ELIX_ENABLE_DEMO=1).")
+    def seed(reset_demo: bool, with_demo: bool) -> None:
+        """Fill the emotion catalogue and create the demo user."""
+        from flask import current_app
+
+        from app.extensions import db
+
+        wanted = demo_wanted(bool(current_app.config.get("PRODUCTION")), with_demo or reset_demo)
+        result = run_seed(db.session, reset_demo=reset_demo, with_demo=wanted)
+        click.echo(f"Emotions added: {result['emotions_added']}")
+        if result["demo_skipped"]:
+            click.echo("Production mode: demo user skipped (use --with-demo to create it).")
+        elif result["demo_created"]:
+            click.echo(f"Demo user ready: {DEMO_EMAIL}")
+            if result["generated_password"]:
+                click.echo(
+                    f"No DEMO_PASSWORD in .env, so a random one was set: "
+                    f"{result['generated_password']}  (shown only now)"
+                )
+        else:
+            click.echo("Demo user already exists (use --reset-demo to rebuild it).")
+
+    @app.cli.command("set-demo-password")
+    def set_demo_password_command() -> None:
+        """Give the demo account the DEMO_PASSWORD from .env, keeping its data."""
+        from app.extensions import db
+
+        password, generated = demo_password()
+        if generated:
+            raise click.ClickException("Set DEMO_PASSWORD in .env first.")
+        if not set_demo_password(db.session, password):
+            raise click.ClickException("No demo user yet, run flask seed.")
+        click.echo(f"Demo password updated for {DEMO_EMAIL}.")

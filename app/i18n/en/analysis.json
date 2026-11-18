@@ -1,0 +1,63 @@
+{
+  "title": "Analysis",
+  "subtitle": "Write how you feel and see what may be behind it. The text is not saved.",
+  "label": "Possible interpretation",
+  "labelHint": "This is a guess, not a diagnosis. You know best what you feel.",
+  "input": "What is on your mind?",
+  "placeholder": "Describe a situation or how you feel…",
+  "run": "Analyse",
+  "running": "Reading your text… this can take up to a minute.",
+  "save": "Save as a journal entry",
+  "saved": "Saved to your journal.",
+  "emotions": "Emotions",
+  "triggers": "What may be behind them",
+  "stressFactors": "What may be causing tension",
+  "topics": "Topics",
+  "reflection": "Reflection",
+  "suggestions": "Small steps to try",
+  "openBreathing": "Open the breathing exercise",
+  "moodScore": "Mood in the entry: {value}",
+  "confirm": {
+    "question": "Is this close to what you feel?",
+    "yes": "Yes, it is close",
+    "correct": "Correct it",
+    "save": "Save correction",
+    "cancel": "Cancel",
+    "confirmed": "Thanks! Your version will be shown.",
+    "yours": "Your version",
+    "aiWas": "First guess: {list}"
+  },
+  "compare": {
+    "title": "Compared with earlier entries",
+    "trend": {
+      "improving": "Looks a little better",
+      "worsening": "Looks heavier",
+      "stable": "About the same",
+      "unknown": "Not enough entries yet"
+    },
+    "stress": {
+      "up": "tension may have gone up",
+      "down": "tension may have gone down",
+      "same": "tension is about the same"
+    },
+    "newEmotions": "New emotions",
+    "newTopics": "New topics",
+    "repeated": "Repeating causes"
+  },
+  "summary": {
+    "title": "Summary",
+    "week": "Week",
+    "month": "Month",
+    "empty": "Not enough entries for a summary yet.",
+    "count": "{count} entries",
+    "range": "{from} – {to}"
+  },
+  "consent": {
+    "title": "Analysis is switched off",
+    "text": "To analyse your texts, Elix sends them to a language model that runs on our own server. Nothing goes to outside services. You can stop this at any time.",
+    "allow": "Allow analysis",
+    "later": "Not now",
+    "done": "Analysis is allowed."
+  },
+  "error": "The analysis did not work. Please try again in a moment."
+}

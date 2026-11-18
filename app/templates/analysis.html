@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set active = "analysis" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set ai_off = pd.privacy and not pd.privacy.ai_consent %}
+{% set sw = pd.summary_week %}
+{% block title %}{{ t("analysis.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("analysis.title") }}</h1>
+  <p>{{ t("analysis.subtitle") }}</p>
+</div>
+
+<div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>
+
+<div class="split">
+  <section class="card stack" aria-labelledby="input-title">
+    <h2 id="input-title" class="sr-only">{{ t("analysis.input") }}</h2>
+    <form id="analyze-form" class="stack" novalidate>
+      <div class="field">
+        <label for="text">{{ t("analysis.input") }}</label>
+        <textarea class="input" id="text" maxlength="5000" placeholder="{{ t('analysis.placeholder') }}" aria-describedby="text-error"></textarea>
+        <p class="field-error" id="text-error" hidden></p>
+      </div>
+      <div class="row">
+        <button class="btn" type="submit" id="run"{% if ai_off %} disabled{% endif %}>{{ t("analysis.run") }}</button>
+        <button class="btn btn-secondary" type="button" id="save" hidden>{{ t("analysis.save") }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card stack" aria-labelledby="result-title" aria-live="polite">
+    <h2 id="result-title">{{ t("analysis.label") }}</h2>
+    <div id="result"><p class="muted">{{ t("analysis.labelHint") }}</p></div>
+  </section>
+</div>
+
+<section class="section" aria-labelledby="summary-title">
+  <div class="row row-between">
+    <h2 id="summary-title">{{ t("analysis.summary.title") }}</h2>
+    <div class="segmented" role="group" aria-label="{{ t('analysis.summary.title') }}">
+      <button type="button" data-period="week" aria-pressed="true">{{ t("analysis.summary.week") }}</button>
+      <button type="button" data-period="month" aria-pressed="false">{{ t("analysis.summary.month") }}</button>
+    </div>
+  </div>
+  <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% elif sw and not sw.needs_refresh %}<div class="stack-tight"><p class="small muted">{{ t("analysis.summary.range", from=sw.date_from|date("short"), to=sw.date_to|date("short")) }} · {{ t("analysis.summary.count", count=sw.entry_count) }}</p><p class="{{ 'summary-text' if sw.text else 'muted' }}">{{ sw.text or t("analysis.summary.empty") }}</p>{% if sw.text %}<p class="small muted">{{ t("analysis.labelHint") }}</p>{% endif %}</div>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/analysis.js') }}"></script>{% endblock %}

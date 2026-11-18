@@ -1,0 +1,47 @@
+{
+  "title": "Mood Map",
+  "subtitle": "Your personal map of feelings: which ones show up most often. Pick a feeling to see the entries with it.",
+  "period": {
+    "label": "Period",
+    "week": "Week",
+    "month": "Month"
+  },
+  "wheel": "Emotion wheel",
+  "wheelAlt": "Emotion wheel: {list}",
+  "sliceLabel": "{name}: {count} times, average intensity {intensity}",
+  "center": "{count} entries",
+  "pick": "Pick an emotion on the wheel or in the list.",
+  "frequency": "How often",
+  "changes": "Change from the period before",
+  "more": "+{n}",
+  "less": "−{n}",
+  "same": "no change",
+  "trend": "How the weather changed",
+  "triggers": "What is behind the emotions",
+  "triggerMood": "{count} times, average mood {mood}",
+  "weekdays": "By day of the week",
+  "weekdayNames": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "links": "Links with activities",
+  "linksNote": "These are things that happen together in your data, not causes.",
+  "link": {
+    "more_often": "On days with more “{factor}”, “{emotion}” shows up more often ({days} days)",
+    "less_often": "On days with more “{factor}”, “{emotion}” shows up less often ({days} days)"
+  },
+  "entries": "Entries with “{name}”",
+  "entriesSummary": "{count} times, average intensity {intensity}",
+  "kind": {
+    "journal": "Journal",
+    "mood": "Check-in"
+  },
+  "emptyTitle": "The map is empty",
+  "emptyText": "Check in with your mood or write a few entries and the map will fill up.",
+  "loadError": "The map could not be loaded."
+}

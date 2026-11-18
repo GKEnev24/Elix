@@ -1,0 +1,52 @@
+{
+  "emotion": {
+    "joy": "Joy",
+    "gratitude": "Gratitude",
+    "pride": "Pride",
+    "excitement": "Excitement",
+    "calm": "Calm",
+    "confusion": "Confusion",
+    "tiredness": "Tiredness",
+    "disappointment": "Disappointment",
+    "sadness": "Sadness",
+    "anxiety": "Anxiety",
+    "stress": "Stress",
+    "anger": "Anger",
+    "loneliness": "Loneliness",
+    "fear": "Fear"
+  },
+  "trigger": {
+    "school": "School",
+    "family": "Family",
+    "friends": "Friends",
+    "relationships": "Relationships",
+    "health": "Health",
+    "sleep": "Sleep",
+    "self": "Myself",
+    "future": "The future",
+    "work": "Work",
+    "other": "Other"
+  },
+  "suggestion": {
+    "breathing": "Breathing",
+    "mindfulness": "Mindfulness",
+    "relaxation": "Relaxation",
+    "journaling_prompt": "Writing idea",
+    "habit": "Habit",
+    "time_management": "Time",
+    "study_break": "Study break",
+    "goal": "Goal"
+  },
+  "factor": {
+    "sleep_quality": "Sleep quality",
+    "sleep_hours": "Hours of sleep",
+    "school_work": "School and work",
+    "physical_activity": "Movement",
+    "social": "Time with people",
+    "free_time": "Free time",
+    "stress_level": "Stress level",
+    "events": "Events",
+    "achievements": "Achievements"
+  },
+  "intensity": "Intensity {value} of 5"
+}

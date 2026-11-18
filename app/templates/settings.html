@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% set active = "settings" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set u = pd.user or pd.profile or {} %}
+{% set pr = pd.privacy or {} %}
+{% set ns = pd.notification_settings or {} %}
+{% block title %}{{ t("settings.title") }}{% endblock %}
+
+{% macro toggle(id, label, hint="", on=False) -%}
+<div class="switch-row">
+  <div>
+    <label for="{{ id }}" class="strong">{{ label }}</label>
+    {% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  </div>
+  <input class="switch" type="checkbox" role="switch" id="{{ id }}"{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}{% if on %} checked{% endif %}>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("settings.title") }}</h1>
+  <p>{{ t("settings.subtitle") }}</p>
+</div>
+
+<nav class="chips settings-nav" aria-label="{{ t('settings.title') }}">
+  {% for key in ["profile", "password", "privacy", "notifications", "data", "danger"] %}
+  <a class="chip" href="#{{ key }}">{{ t("settings.sections." ~ key) }}</a>
+  {% endfor %}
+</nav>
+
+<div id="settings-state"></div>
+
+<div class="stack" id="settings">
+  <section class="card stack" id="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title">{{ t("settings.sections.profile") }}</h2>
+    <form class="stack" id="profile-form" novalidate>
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="p-email">{{ t("settings.profile.email") }}</label>
+          <input class="input" id="p-email" type="email" readonly value="{{ u.email or '' }}">
+        </div>
+        <div class="field">
+          <label for="p-name">{{ t("settings.profile.displayName") }}</label>
+          <input class="input" id="p-name" maxlength="80" required autocomplete="nickname" value="{{ u.display_name or '' }}">
+        </div>
+        <div class="field">
+          <label for="p-language">{{ t("settings.profile.language") }}</label>
+          <select class="input" id="p-language">
+            {% for code in LOCALES %}<option value="{{ code }}"{% if (u.language or get_locale()) == code %} selected{% endif %}>{{ t("common.localeName." ~ code) }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="p-timezone">{{ t("settings.profile.timezone") }}</label>
+          <input class="input" id="p-timezone" maxlength="64" list="timezones" autocomplete="off" value="{{ u.timezone or '' }}">
+          <datalist id="timezones"><option value="Europe/Sofia"><option value="Europe/London"><option value="Europe/Berlin"><option value="UTC"></datalist>
+        </div>
+        <div class="field">
+          <label for="p-age">{{ t("settings.profile.ageGroup") }}</label>
+          <select class="input" id="p-age">
+            {% for value, key in [("", "none"), ("under_13", "under_13"), ("13-14", "13_14"), ("15-18", "15_18"), ("19+", "19_plus")] %}<option value="{{ value }}"{% if (u.age_group or "") == value %} selected{% endif %}>{{ t("settings.profile.ageGroups." ~ key) }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="p-color">{{ t("settings.profile.color") }}</label>
+          <input class="color-input" id="p-color" type="color" value="{{ u.avatar_color or '#8e86f2' }}">
+        </div>
+      </div>
+      <div><button class="btn" type="submit" id="profile-save">{{ t("settings.profile.save") }}</button></div>
+    </form>
+  </section>
+
+  <section class="card stack" id="password" aria-labelledby="password-title">
+    <h2 id="password-title">{{ t("settings.sections.password") }}</h2>
+    <form class="stack" id="password-form" novalidate>
+      <div class="field">
+        <label for="pw-current">{{ t("settings.password.current") }}</label>
+        <input class="input" id="pw-current" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="pw-new">{{ t("settings.password.new") }}</label>
+        <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-new-hint">
+        <p class="hint" id="pw-new-hint">{{ t("auth.fields.passwordHint") }}</p>
+      </div>
+      <div class="field">
+        <label for="pw-repeat">{{ t("settings.password.repeat") }}</label>
+        <input class="input" id="pw-repeat" type="password" autocomplete="new-password" required>
+      </div>
+      <p class="field-error" id="password-error" role="alert" hidden></p>
+      <div><button class="btn" type="submit" id="password-save">{{ t("settings.password.save") }}</button></div>
+    </form>
+  </section>
+
+  <section class="card stack" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">{{ t("settings.sections.privacy") }}</h2>
+    {{ toggle("pr-ai", t("settings.privacy.aiConsent"), t("settings.privacy.aiConsentHint"), pr.ai_consent) }}
+    <p class="small muted" id="pr-ai-since">{% if pr.ai_consent and pr.consent_at %}{{ t("settings.privacy.consentSince", date=pr.consent_at|date) }}{% endif %}</p>
+    {{ toggle("pr-private", t("settings.privacy.visibility"), "", pr.profile_visibility == "private") }}
+    {{ toggle("pr-analytics", t("settings.privacy.analytics"), "", pr.analytics_opt_in) }}
+  </section>
+
+  <section class="card stack" id="notifications" aria-labelledby="notifications-title">
+    <h2 id="notifications-title">{{ t("settings.sections.notifications") }}</h2>
+    {{ toggle("n-enabled", t("settings.notifications.enabled"), t("settings.notifications.enabledHint"), ns.enabled) }}
+    <fieldset class="plain-fieldset stack" id="n-details"{% if ns and not ns.enabled %} disabled{% endif %}>
+      <div class="switch-row">
+        <label class="strong" for="n-checkin">{{ t("settings.notifications.checkin") }}</label>
+        <div class="row">
+          <label class="sr-only" for="n-checkin-time">{{ t("settings.notifications.time") }}</label>
+          <input class="input input-time" type="time" id="n-checkin-time" value="{{ (ns.checkin_time or '')[:5] }}">
+          <input class="switch" type="checkbox" role="switch" id="n-checkin"{% if ns.checkin_enabled %} checked{% endif %}>
+        </div>
+      </div>
+      <div class="switch-row">
+        <label class="strong" for="n-journal">{{ t("settings.notifications.journal") }}</label>
+        <div class="row">
+          <label class="sr-only" for="n-journal-time">{{ t("settings.notifications.time") }}</label>
+          <input class="input input-time" type="time" id="n-journal-time" value="{{ (ns.journal_time or '')[:5] }}">
+          <input class="switch" type="checkbox" role="switch" id="n-journal"{% if ns.journal_enabled %} checked{% endif %}>
+        </div>
+      </div>
+      {{ toggle("n-weekly", t("settings.notifications.weekly"), "", ns.weekly_summary_enabled) }}
+      {{ toggle("n-goals", t("settings.notifications.goals"), "", ns.goal_reminders_enabled) }}
+    </fieldset>
+    <div class="stack-tight">
+      <p class="strong">{{ t("settings.notifications.browser") }}</p>
+      <p class="hint">{{ t("settings.notifications.browserHint") }}</p>
+      <p class="small" id="n-permission" aria-live="polite"></p>
+      <div><button class="btn btn-secondary btn-small" type="button" id="n-allow">{{ t("settings.notifications.allow") }}</button></div>
+    </div>
+    <div class="stack-tight">
+      <div class="row row-between">
+        <h3>{{ t("settings.notifications.inbox") }}</h3>
+        <button class="btn btn-ghost btn-small" type="button" id="n-read-all">{{ t("common.notifications.markAll") }}</button>
+      </div>
+      <ul class="plain-list stack-tight" id="n-inbox">
+        {% for n in (pd.notifications["items"] if pd.notifications else []) %}
+        <li class="inbox-item{% if not n.read_at %} unread{% endif %}"><div class="grow"><p>{{ n.text }}</p><p class="small muted">{{ n.created_at|datetime }}</p></div>{% if not n.read_at %}<button type="button" class="btn btn-ghost btn-small">{{ t("settings.notifications.markRead") }}</button>{% endif %}</li>
+        {% else %}
+        {% if pd.notifications %}<li class="muted">{{ t("settings.notifications.inboxEmpty") }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="card stack" id="data" aria-labelledby="data-title">
+    <h2 id="data-title">{{ t("settings.sections.data") }}</h2>
+    <div class="stack-tight">
+      <a class="btn btn-secondary" href="/api/privacy/export" download id="export">{{ t("settings.data.export") }}</a>
+      <p class="hint">{{ t("settings.data.exportHint") }}</p>
+    </div>
+    <div class="stack-tight">
+      <div><button class="btn btn-danger" type="button" id="wipe">{{ t("settings.data.wipe") }}</button></div>
+      <p class="hint">{{ t("settings.data.wipeHint") }}</p>
+    </div>
+  </section>
+
+  <section class="card stack danger-zone" id="danger" aria-labelledby="danger-title">
+    <h2 id="danger-title">{{ t("settings.sections.danger") }}</h2>
+    <p>{{ t("settings.danger.text") }}</p>
+    <div><button class="btn btn-danger" type="button" id="delete-account">{{ t("settings.danger.open") }}</button></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/settings.js') }}"></script>{% endblock %}

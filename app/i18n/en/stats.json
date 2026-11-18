@@ -1,0 +1,59 @@
+{
+  "title": "Emotional weather",
+  "subtitle": "Your personal numbers: how your mood has changed and what goes along with it. Download a PDF report if you want to show it to someone.",
+  "period": {
+    "label": "Period",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
+  },
+  "export": "Download PDF",
+  "cards": {
+    "checkins": "Check-ins",
+    "entries": "Entries",
+    "average": "Average mood",
+    "streak": "Days in a row"
+  },
+  "streakValue": "{n} days",
+  "trend": "How the weather changed",
+  "topEmotions": "Most frequent emotions",
+  "distribution": "Mood distribution",
+  "emotionShare": "Share of emotions",
+  "weeks": "This week and last week",
+  "thisWeek": "This week",
+  "lastWeek": "Last week",
+  "delta": {
+    "up": "{value} better than last week",
+    "down": "{value} lower than last week",
+    "same": "The same as last week",
+    "none": "Not enough data to compare"
+  },
+  "correlations": "Activities and mood",
+  "correlationsNote": "Shows which things happen together on your days. It is an association, not a cause.",
+  "strength": {
+    "none": "no link",
+    "weak": "weak link",
+    "moderate": "moderate link",
+    "strong": "strong link"
+  },
+  "direction": {
+    "positive": "more of it goes with a better mood",
+    "negative": "more of it goes with a lower mood"
+  },
+  "fewDays": "not enough days yet ({days})",
+  "chartTable": "Chart data",
+  "progress": "Summary for the period",
+  "progressText": "In this period you have {checkins} check-ins and {entries} entries. The emotion that comes up most is “{emotion}”.",
+  "progressEmpty": "No data for a report yet.",
+  "emptyTitle": "No statistics yet",
+  "emptyText": "Statistics show up after you have checked in a few times.",
+  "loadError": "The statistics could not be loaded.",
+  "weather": {
+    "label": "Weather for the period",
+    "sunny": "Mostly sunny",
+    "partly": "Sunny spells",
+    "cloudy": "Cloudy",
+    "rainy": "Rainy",
+    "none": "No data for a forecast yet"
+  }
+}

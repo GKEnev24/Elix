@@ -1,0 +1,57 @@
+{# The analysis card drawn on the server; the same markup as analysisCard() in static/js/analysis-view.js #}
+{% from "_render.html" import face, crisis %}
+
+{% macro analysis_card(a, emotions=None, with_confirm=False) -%}
+<div class="analysis stack">
+  <div class="row row-between">
+    <span class="eyebrow">{{ t("analysis.label") }}</span>
+    <span class="small muted">{{ t("analysis.moodScore", value=mood_five(a.mood_score)) }}</span>
+  </div>
+  <p class="small muted">{{ t("analysis.labelHint") }}</p>
+  <section class="stack-tight">
+    <h3>{{ t("analysis.confirm.yours") if a.user_emotions else t("analysis.emotions") }}</h3>
+    <ul class="tiles plain-list">
+      {% for e in a.emotions %}
+      <li class="tile" style="--emo: {{ emotion_color(e.key, emotions) }}">
+        <span class="animate-bob">{{ face(e.key, 40, emotions) }}</span>
+        <span class="strong">{{ emotion_name(e.key, emotions) }}</span>
+        <span class="dots" aria-hidden="true">{% for n in range(1, 6) %}<i{% if n <= e.intensity %} class="on"{% endif %}></i>{% endfor %}</span>
+        <span class="small muted">{{ t("emotions.intensity", value=e.intensity) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% if a.crisis %}
+  {{ crisis() }}
+  {% else %}
+  {% if a.triggers %}<section class="stack-tight"><h3>{{ t("analysis.triggers") }}</h3><div class="chips">{% for key in a.triggers %}<span class="chip chip-tone">{{ t("emotions.trigger." ~ key) }}</span>{% endfor %}</div></section>{% endif %}
+  {% if a.stress_factors %}<section class="stack-tight"><h3>{{ t("analysis.stressFactors") }}</h3><div class="chips">{% for x in a.stress_factors %}<span class="chip">{{ x }}</span>{% endfor %}</div></section>{% endif %}
+  {% if a.topics %}<section class="stack-tight"><h3>{{ t("analysis.topics") }}</h3><div class="chips">{% for x in a.topics %}<span class="chip">{{ x }}</span>{% endfor %}</div></section>{% endif %}
+  {% if a.reflection %}<div class="card card-reflection stack-tight"><h3>{{ t("analysis.reflection") }}</h3><p>{{ a.reflection }}</p></div>{% endif %}
+  {% if a.suggestions %}
+  <section class="stack-tight">
+    <h3>{{ t("analysis.suggestions") }}</h3>
+    <ul class="suggestions plain-list">
+      {% for s in a.suggestions %}<li><span class="suggestion-dot" aria-hidden="true"></span><div><span class="strong">{{ t("emotions.suggestion." ~ s.type) }}. </span><span>{{ s.text }}</span></div></li>{% endfor %}
+    </ul>
+    {% if a.suggestions|selectattr("type", "equalto", "breathing")|list %}<div><a class="btn btn-mint btn-small" href="/activities#breathe">{{ t("analysis.openBreathing") }}</a></div>{% endif %}
+  </section>
+  {% endif %}
+  {% endif %}
+  {% if with_confirm %}
+  <div class="confirm stack-tight">
+    {% if a.confirmed %}
+    <p class="small muted">{% if a.user_emotions %}{{ t("analysis.confirm.aiWas", list=ai_names(a.ai_emotions, emotions)) }}{% else %}{{ t("analysis.confirm.confirmed") }}{% endif %}</p>
+    {% else %}
+    <p class="strong">{{ t("analysis.confirm.question") }}</p>
+    <div class="row"><button type="button" class="btn btn-small">{{ t("analysis.confirm.yes") }}</button><button type="button" class="btn btn-secondary btn-small">{{ t("analysis.confirm.correct") }}</button></div>
+    {% endif %}
+  </div>
+  {% endif %}
+  <p class="small muted">{{ t("common.disclaimer") }}</p>
+</div>
+{%- endmacro %}
+
+{% macro ai_names(list, emotions) -%}
+{%- for e in list %}{{ emotion_name(e.key, emotions) }}{% if not loop.last %}, {% endif %}{% endfor -%}
+{%- endmacro %}
