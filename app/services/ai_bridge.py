@@ -125,9 +125,27 @@ def entry_input(entry) -> dict[str, Any]:
     }
 
 
+def _exam_period_today() -> bool:
+    from app.repositories import factors as factors_repo
+
+    from .periods import local_today
+
+    row = factors_repo.get_factors(db.session, user_id(), local_today())
+    return bool(row is not None and (row.exam_period or "none") != "none")
+
+
 def analyze_text(text: str, locale: str) -> ai.Analysis:
-    """Raises ai.AIError when the model gave nothing usable."""
-    return ai.analyze_entry(text, locale, custom_emotions(), client=client())
+    """Raises ai.AIError when the model gave nothing usable.
+
+    The user's own past corrections (at most 3) and today's exam period help the model.
+    """
+    from app.repositories import corrections as corrections_repo
+
+    hints = corrections_repo.correction_hints(db.session, user_id(), limit=3)
+    return ai.analyze_entry(
+        text, locale, custom_emotions(), client=client(),
+        corrections=hints, exam_period=_exam_period_today(),
+    )
 
 
 def analyze_and_store(entry) -> Any:

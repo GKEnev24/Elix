@@ -5,6 +5,7 @@ from flask_login import login_required
 
 from app.extensions import db
 from app.repositories import NotFound, UnknownEmotion
+from app.repositories import corrections as corrections_repo
 from app.repositories import journal as journal_repo
 from app.schemas.common import OkOut
 from app.schemas.journal import (
@@ -129,8 +130,15 @@ def confirm_analysis(entry_id: str):
         pairs = [(link.emotion.key, link.intensity) for link in entry.ai_emotions]
     else:
         pairs = [(e.key, e.intensity) for e in data.emotions]
+    ai_pairs = [(link.emotion.key, link.intensity) for link in entry.ai_emotions]
     try:
         entry = journal_repo.set_user_emotions(db.session, user_id(), entry_id, pairs)
+        # remember what the user changed, so later analyses of their entries can learn from it
+        if sorted(k for k, _ in pairs) != sorted(k for k, _ in ai_pairs):
+            corrections_repo.add_emotion_correction(
+                db.session, user_id(), entry.id, ai_pairs, pairs,
+                trigger_words=list(entry.stress_factors or [])[:3] or None,
+            )
     except UnknownEmotion:
         db.session.rollback()
         raise api_error("unknown_emotion", 400, {"emotions": "unknown emotion"}) from None
