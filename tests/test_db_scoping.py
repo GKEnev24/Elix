@@ -15,6 +15,10 @@ from app.repositories import (
     account,
     ai_cache,
     chat,
+    corrections,
+    experiments,
+    insights,
+    school,
     emotions,
     factors,
     goals,
@@ -25,8 +29,8 @@ from app.repositories import (
     users,
 )
 
-MODULES = (account, ai_cache, chat, emotions, factors, goals, journal, moods, notifications,
-           stats, users)
+MODULES = (account, ai_cache, chat, corrections, emotions, experiments, factors, goals,
+           insights, journal, moods, notifications, school, stats, users)
 HASH = "a" * 64
 TZ = "Europe/Sofia"
 DAY = date(2026, 3, 4)
@@ -86,9 +90,18 @@ def fill(session, user) -> dict:
                                    expires_at=at + timedelta(hours=1)))
     ai_cache.put_ai_cache(session, user.id, "summary_week", "en", HASH,
                           {"text": "A calmer week."}, "model")
+    experiment = experiments.create_experiment(
+        session, user.id, title="walk", action_text="walk", start_date=DAY,
+        end_date=DAY + timedelta(days=6))
+    experiments.set_experiment_day(session, user.id, experiment.id, DAY, True)
+    event = school.create_event(session, user.id, day=DAY, kind="test", title="maths")
+    corrections.add_emotion_correction(session, user.id, entry.id, [("stress", 4)],
+                                       [("disappointment", 4)])
+    factors.upsert_factors(session, user.id, DAY, {"exam_period": "test"})
     session.commit()
     return {"emotion": own.id, "mood": mood.id, "entry": entry.id, "goal": goal.id,
-            "tip": tip.id, "conversation": conversation.id, "note": note.id}
+            "tip": tip.id, "conversation": conversation.id, "note": note.id,
+            "experiment": experiment.id, "event": event.id}
 
 
 def snapshot(session, user_id) -> str:
@@ -123,6 +136,23 @@ FOREIGN_IDS = {
     "moods.delete_mood": lambda s, b, a: moods.delete_mood(s, b, a["mood"]),
     "moods.get_mood": lambda s, b, a: moods.get_mood(s, b, a["mood"]),
     "moods.update_mood": lambda s, b, a: moods.update_mood(s, b, a["mood"], mood=1),
+    "experiments.get_experiment": lambda s, b, a: experiments.get_experiment(
+        s, b, a["experiment"]),
+    "experiments.update_experiment": lambda s, b, a: experiments.update_experiment(
+        s, b, a["experiment"], title="x"),
+    "experiments.cancel_experiment": lambda s, b, a: experiments.cancel_experiment(
+        s, b, a["experiment"]),
+    "experiments.delete_experiment": lambda s, b, a: experiments.delete_experiment(
+        s, b, a["experiment"]),
+    "experiments.set_experiment_day": lambda s, b, a: experiments.set_experiment_day(
+        s, b, a["experiment"], DAY, False),
+    "experiments.experiment_result": lambda s, b, a: experiments.experiment_result(
+        s, b, a["experiment"], TZ),
+    "school.get_event": lambda s, b, a: school.get_event(s, b, a["event"]),
+    "school.update_event": lambda s, b, a: school.update_event(s, b, a["event"], title="x"),
+    "school.delete_event": lambda s, b, a: school.delete_event(s, b, a["event"]),
+    "corrections.add_emotion_correction": lambda s, b, a: corrections.add_emotion_correction(
+        s, b, a["entry"], [("joy", 1)], [("calm", 1)]),
     "notifications.mark_read": lambda s, b, a: notifications.mark_read(s, b, a["note"]),
 }
 
@@ -188,6 +218,39 @@ EMPTY_READS = {
     "stats.weekly_trend": (lambda s, b: stats.weekly_trend(s, b, *FAR, TZ), lambda r: r == []),
     "stats.active_days": (lambda s, b: stats.active_days(s, b, *FAR, TZ), lambda r: r == set()),
     "stats.streak_days": (lambda s, b: stats.streak_days(s, b, TZ, day=DAY), lambda r: r == 0),
+    "experiments.list_experiments": (lambda s, b: experiments.list_experiments(s, b),
+                                     lambda r: r == []),
+    "experiments.active_experiments_due": (
+        lambda s, b: experiments.active_experiments_due(s, b, DAY), lambda r: r == []),
+    "school.events_between": (lambda s, b: school.events_between(s, b, DAY, DAY),
+                              lambda r: r == []),
+    "corrections.correction_hints": (lambda s, b: corrections.correction_hints(s, b),
+                                     lambda r: r == []),
+    "corrections.top_corrections": (lambda s, b: corrections.top_corrections(s, b),
+                                    lambda r: r == []),
+    "moods.checkin_streak": (lambda s, b: moods.checkin_streak(s, b, TZ, day=DAY),
+                             lambda r: r == 0),
+    "account.data_counts": (lambda s, b: account.data_counts(s, b),
+                            lambda r: not any(r.values())),
+    "insights.mood_by_sleep": (lambda s, b: insights.mood_by_sleep(s, b, DAY, DAY, TZ),
+                               lambda r: r["n"] == 0),
+    "insights.mood_by_stress": (lambda s, b: insights.mood_by_stress(s, b, DAY, DAY, TZ),
+                                lambda r: r["n"] == 0),
+    "insights.mood_by_exercise": (lambda s, b: insights.mood_by_exercise(s, b, DAY, DAY, TZ),
+                                  lambda r: r["n"] == 0),
+    "insights.factor_mood_gaps": (lambda s, b: insights.factor_mood_gaps(s, b, DAY, DAY, TZ),
+                                  lambda r: all(g["n_low"] + g["n_high"] == 0 for g in r)),
+    "insights.mood_by_weekday": (lambda s, b: insights.mood_by_weekday(s, b, DAY, DAY, TZ),
+                                 lambda r: r["n"] == 0),
+    "insights.low_day_triggers": (lambda s, b: insights.low_day_triggers(s, b, DAY, DAY, TZ),
+                                  lambda r: r["n"] == 0),
+    "insights.recent_trend": (lambda s, b: insights.recent_trend(s, b, TZ, day=DAY),
+                              lambda r: r["recent"]["n"] == r["previous"]["n"] == 0),
+    "insights.mood_before_tests": (lambda s, b: insights.mood_before_tests(s, b, DAY, DAY, TZ),
+                                   lambda r: r["events"] == 0 and r["before"]["n"] == 0),
+    "insights.insights_bundle": (lambda s, b: insights.insights_bundle(s, b, TZ, day=DAY),
+                                 lambda r: r["sleep"]["n"] == 0 and r["trend"]["recent"]["n"] == 0
+                                 and r["before_tests"]["events"] == 0),
     "stats.period_bundle": (
         lambda s, b: stats.period_bundle(s, b, *FAR, TZ),
         lambda r: r["counts"] == {"moods": 0, "journal": 0} and r["daily_mood"] == []
@@ -224,6 +287,11 @@ OWN_WRITES = {
     "ai_cache.put_ai_cache": lambda s, b: ai_cache.put_ai_cache(
         s, b, "summary_week", "en", "b" * 64, {"text": "boris"}, "model"),
     "ai_cache.delete_ai_cache": lambda s, b: ai_cache.delete_ai_cache(s, b),
+    "experiments.create_experiment": lambda s, b: experiments.create_experiment(
+        s, b, title="mine", action_text="mine", start_date=DAY, end_date=DAY),
+    "school.create_event": lambda s, b: school.create_event(
+        s, b, day=DAY, kind="exam", title="mine"),
+    "users.set_pin_hash": lambda s, b: users.set_pin_hash(s, b, "pin-hash"),
     "account.delete_user": lambda s, b: account.delete_user(s, b),  # last: removes boris
 }
 
@@ -433,6 +501,10 @@ EXPORTED = {
     "chat_messages": "conversations",
     "notifications": "notifications",
     "ai_cache": "ai_results",
+    "experiments": "experiments",
+    "experiment_days": "experiments",
+    "school_events": "school_events",
+    "emotion_corrections": "emotion_corrections",
 }
 NOT_EXPORTED = {"password_reset_tokens"}
 
@@ -469,6 +541,8 @@ def counts_for(session, user_id) -> dict:
                                   " journal_entries p ON p.id = x.entry_id WHERE p.user_id = :u",
         "journal_tags": "SELECT count(*) FROM journal_tags x JOIN journal_entries p"
                         " ON p.id = x.entry_id WHERE p.user_id = :u",
+        "experiment_days": "SELECT count(*) FROM experiment_days x JOIN experiments p"
+                           " ON p.id = x.experiment_id WHERE p.user_id = :u",
         "chat_messages": "SELECT count(*) FROM chat_messages x JOIN conversations p"
                          " ON p.id = x.conversation_id WHERE p.user_id = :u",
     }
