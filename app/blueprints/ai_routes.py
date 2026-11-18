@@ -9,6 +9,13 @@ from flask import Blueprint, request
 from flask_login import current_user, login_required
 
 from app import ai
+from pydantic import ValidationError
+
+from app.models.catalog import mood_score
+from app.repositories import UnknownEmotion
+from app.repositories import emotions as emotions_repo
+from app.repositories import moods as moods_repo
+from app.services.serialize import mood_out
 from app.extensions import db
 from app.repositories import NotFound
 from app.repositories import chat as chat_repo
@@ -19,6 +26,8 @@ from app.schemas.ai import (
     AnalyzeIn,
     AnalyzeOut,
     ChatIn,
+    ChatLog,
+    ChatLogSaveIn,
     ChatMessageOut,
     ChatOut,
     CompareOut,
@@ -299,7 +308,51 @@ def chat():
         crisis=answer.crisis,
     )
     db.session.commit()
-    return send(ChatOut(conversation_id=conversation.id, reply=_message(saved), crisis=answer.crisis))
+    log = _chat_log(answer)
+    return send(
+        ChatOut(conversation_id=conversation.id, reply=_message(saved), crisis=answer.crisis, log=log)
+    )
+
+
+def _chat_log(answer) -> ChatLog | None:
+    """The reply's log as the API sends it; dropped in a crisis and when nothing valid is left."""
+    raw = getattr(answer, "log", None)
+    if raw is None or answer.crisis:
+        return None
+    try:
+        return ChatLog.model_validate(raw.model_dump(mode="json"))
+    except ValidationError:
+        # app.ai already checks every key; this only guards the API shape
+        return None
+
+
+@bp.post("/ai/chat/log")
+@login_required
+def save_chat_log():
+    """Keep a chat log as a mood check-in, so it counts in the statistics and the Mood Map."""
+    data = body(ChatLogSaveIn)
+    if not data.emotions and data.energy is None and data.mood is None:
+        raise api_error("invalid_input", 400, {"emotions": "give at least one emotion, the energy or the mood"})
+    pairs = [(e.key, e.intensity) for e in data.emotions]
+    mood = data.mood
+    if mood is None and pairs:
+        score = mood_score(pairs, emotions_repo.custom_valences(db.session, user_id()))
+        mood = max(1, min(5, round(score + 3)))  # -2..2 onto 1..5
+    if mood is None:
+        mood = data.energy
+    note = data.event.strip()
+    if data.people:
+        note = f"{note} ({', '.join(data.people)})" if note else ", ".join(data.people)
+    try:
+        entry = moods_repo.create_mood(
+            db.session, user_id(), mood=mood, emotions=pairs, note=note[:500] or None,
+            occurred_at=data.occurred_at,
+        )
+    except UnknownEmotion:
+        db.session.rollback()
+        raise api_error("unknown_emotion", 400, {"emotions": "unknown emotion"}) from None
+    db.session.commit()
+    return send(mood_out(entry), 201)
 
 
 @bp.get("/ai/conversations")
