@@ -19,6 +19,8 @@
 {% set MORE_NAV = [
   ("analysis", "/analysis"),
   ("activities", "/activities"),
+  ("experiments", "/experiments"),
+  ("privacy", "/privacy"),
   ("settings", "/settings")
 ] %}
 {% set TAB_NAV = [
@@ -37,6 +39,9 @@
     <title>{% block title %}{{ t("common.tagline") }}{% endblock %} · {{ t("common.appName") }}</title>
     <meta name="description" content="{{ t('common.tagline') }}">
     <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#f6f5ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14132b" media="(prefers-color-scheme: dark)">
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
@@ -138,6 +143,10 @@
         </div>
       </details>
     </nav>
+    {% endif %}
+
+    {% if signed_in %}
+    <button class="quick-fab" type="button" id="quick-fab" aria-haspopup="dialog" aria-label="{{ t('dashboard.quick.open') }}" title="{{ t('dashboard.quick.open') }}">{{ icon("plus") }}<span class="quick-fab-label">{{ t("dashboard.quick.short") }}</span></button>
     {% endif %}
 
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>

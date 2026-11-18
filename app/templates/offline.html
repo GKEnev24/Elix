@@ -1,0 +1,27 @@
+{#- Stands alone on purpose: the service worker keeps a copy, so it holds no user data. -#}
+{% from "_icons.html" import logo %}
+{% set locale = get_locale() %}
+<!doctype html>
+<html lang="{{ locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ t("common.offline.title") }} · {{ t("common.appName") }}</title>
+    <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
+    <script src="/static/js/theme.js"></script>
+    <link rel="stylesheet" href="/static/css/tokens.css">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+  </head>
+  <body>
+    <main class="page" id="content">
+      <section class="card stack offline-card" aria-labelledby="offline-title">
+        <span class="brand">{{ logo() }}{{ t("common.appName") }}</span>
+        <h1 id="offline-title">{{ t("common.offline.title") }}</h1>
+        <p>{{ t("common.offline.text") }}</p>
+        <div><a class="btn" href="/dashboard">{{ t("common.offline.retry") }}</a></div>
+      </section>
+    </main>
+  </body>
+</html>

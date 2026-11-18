@@ -56,5 +56,26 @@
     "title": "Want to talk it through?",
     "text": "The assistant asks questions that help you sort your thoughts. It is not a psychologist.",
     "open": "Open the assistant"
+  },
+  "quick": {
+    "open": "Quick mood check-in",
+    "short": "Check in",
+    "title": "How are you right now?",
+    "pick": "Pick up to {max} feelings (optional)",
+    "max": "You can pick up to {max} feelings.",
+    "note": "Note (optional)",
+    "notePlaceholder": "A word or a sentence",
+    "save": "Save",
+    "saved": "Saved.",
+    "streak": "{count} days in a row"
+  },
+  "exam": {
+    "title": "Exam coming up",
+    "inDays": "In {count} days",
+    "today": "Today",
+    "tip": "Short breaks and sleep help more than studying late."
+  },
+  "insights": {
+    "all": "All insights"
   }
 }
