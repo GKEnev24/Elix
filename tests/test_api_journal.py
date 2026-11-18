@@ -219,3 +219,43 @@ def test_goals(signed_in, other_client):
     assert [g["id"] for g in client.get("/api/goals?status=done").get_json()["items"]] == [goal["id"]]
     assert other_client.patch(f"/api/goals/{goal['id']}", json={"status": "done"}).status_code == 404
     assert client.delete(f"/api/goals/{goal['id']}").status_code == 200
+
+
+def test_corrections_are_remembered_and_used_as_hints(signed_in, model, app):
+    from app.extensions import db
+    from app.repositories import corrections
+
+    client, user = signed_in
+    consent(client)
+    entry = write(client).get_json()
+    url = f"/api/journal/{entry['id']}/analysis/confirm"
+    client.post(url, json={})  # accepting changes nothing to learn from
+    # the user swaps stress for tiredness and keeps disappointment: one replacement
+    client.post(url, json={"emotions": [{"key": "tiredness", "intensity": 3}, {"key": "disappointment", "intensity": 3}]})
+    with app.app_context():
+        hints = corrections.correction_hints(db.session, user["id"])
+    assert hints[0]["ai_key"] == "stress" and hints[0]["user_key"] == "tiredness"
+    assert hints[0]["word"] == "maths test"  # the entry's stress factor goes with it
+
+    # the next analysis receives the user's hints and today's exam period
+    seen = {}
+    import app.ai as ai_module
+
+    original = ai_module.analyze_entry
+
+    def spy(*args, **kwargs):
+        seen.update(corrections=kwargs.get("corrections"), exam_period=kwargs.get("exam_period"))
+        return original(*args, **kwargs)
+
+    ai_module.analyze_entry = spy
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        today = datetime.now(ZoneInfo("Europe/Sofia")).date().isoformat()
+        client.put(f"/api/activities?date={today}", json={"exam_period": "exam"})
+        write(client, "Another hard day.")
+    finally:
+        ai_module.analyze_entry = original
+    assert seen["exam_period"] is True
+    assert seen["corrections"] and seen["corrections"][0]["user_key"] == "tiredness"
