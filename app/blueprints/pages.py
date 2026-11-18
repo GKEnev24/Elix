@@ -309,8 +309,15 @@ def service_worker():
 @bp.get("/offline")
 def offline():
     """The page the service worker shows without a connection. No user data."""
+    from flask import g
     from jinja2 import TemplateNotFound
 
+    from app.extensions import login_manager
+
+    # Render as an anonymous visitor without reading the session: with strict session
+    # protection, a request from the service worker (other User-Agent) would otherwise
+    # end the user's session.
+    g._login_user = login_manager.anonymous_user()
     try:
         response = make_response(render_template("offline.html"))
     except TemplateNotFound:
