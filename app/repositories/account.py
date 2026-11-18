@@ -7,6 +7,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import (
     AiCache,
+    EmotionCorrection,
+    Experiment,
+    ExperimentDay,
+    SchoolEvent,
     ChatMessage,
     Conversation,
     DailyFactors,
@@ -184,6 +188,62 @@ def export_user_data(session: Session, user_id) -> dict:
             }
             for a in rows(AiCache, order=AiCache.kind)
         ],
+        "experiments": [
+            {
+                "title": x.title,
+                "action_text": x.action_text,
+                "hypothesis": x.hypothesis,
+                "target": x.target,
+                "planned_days_per_week": x.planned_days_per_week,
+                "start_date": x.start_date.isoformat(),
+                "end_date": x.end_date.isoformat(),
+                "status": x.status,
+                "from_suggestion": x.from_suggestion,
+                "days": [{"date": d.date.isoformat(), "done": d.done} for d in x.days],
+            }
+            for x in rows(Experiment, selectinload(Experiment.days), order=Experiment.start_date)
+        ],
+        "school_events": [
+            {"date": e.date.isoformat(), "kind": e.kind, "title": e.title, "note": e.note}
+            for e in rows(SchoolEvent, order=SchoolEvent.date)
+        ],
+        "emotion_corrections": [
+            {
+                "ai_emotion_key": c.ai_emotion_key,
+                "user_emotion_key": c.user_emotion_key,
+                "trigger_words": c.trigger_words,
+                "created_at": _iso(c.created_at),
+            }
+            for c in rows(EmotionCorrection, order=EmotionCorrection.created_at)
+        ],
+    }
+
+
+def data_counts(session: Session, user_id) -> dict[str, int]:
+    """How many rows the user has of each kind of data, for the privacy page.
+
+    One small count per table; nothing is loaded.
+    """
+    uid = as_uuid(user_id)
+
+    def count(model, *where):
+        return session.scalar(sa.select(sa.func.count()).select_from(model).where(*where))
+
+    return {
+        "moods": count(MoodEntry, MoodEntry.user_id == uid),
+        "journal": count(JournalEntry, JournalEntry.user_id == uid),
+        "daily_factors": count(DailyFactors, DailyFactors.user_id == uid),
+        "conversations": count(Conversation, Conversation.user_id == uid),
+        "messages": count(ChatMessage, ChatMessage.conversation_id.in_(
+            sa.select(Conversation.id).where(Conversation.user_id == uid))),
+        "goals": count(Goal, Goal.user_id == uid),
+        "recommendations": count(Recommendation, Recommendation.user_id == uid),
+        "notifications": count(Notification, Notification.user_id == uid),
+        "custom_emotions": count(Emotion, Emotion.owner_user_id == uid),
+        "experiments": count(Experiment, Experiment.user_id == uid),
+        "school_events": count(SchoolEvent, SchoolEvent.user_id == uid),
+        "emotion_corrections": count(EmotionCorrection, EmotionCorrection.user_id == uid),
+        "ai_results": count(AiCache, AiCache.user_id == uid),
     }
 
 
@@ -216,6 +276,10 @@ def delete_user_data(session: Session, user_id) -> None:
         sa.delete(Conversation).where(Conversation.user_id == user_id),
         sa.delete(Notification).where(Notification.user_id == user_id),
         sa.delete(AiCache).where(AiCache.user_id == user_id),
+        sa.delete(EmotionCorrection).where(EmotionCorrection.user_id == user_id),
+        sa.delete(ExperimentDay).where(ExperimentDay.experiment_id.in_(owned(Experiment))),
+        sa.delete(Experiment).where(Experiment.user_id == user_id),
+        sa.delete(SchoolEvent).where(SchoolEvent.user_id == user_id),
         sa.delete(Emotion).where(Emotion.owner_user_id == user_id),
     ]
     for statement in statements:
