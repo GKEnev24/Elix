@@ -20,7 +20,20 @@ from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash
 
 from app.models import User
-from app.repositories import account, chat, emotions, factors, goals, journal, moods, notifications
+from app.repositories import (
+    account,
+    chat,
+    corrections,
+    emotions,
+    experiments,
+    factors,
+    goals,
+    journal,
+    moods,
+    notifications,
+    school,
+    stats,
+)
 from app.repositories._common import zone
 
 from .entries import GOOD, MIXED, SCHOOL, SLEEP, SUGGESTIONS
@@ -147,6 +160,51 @@ def demo_password() -> tuple[str, bool]:
     return secrets.token_urlsafe(12), True
 
 
+STREAK_DAYS = 12
+
+
+def _correct(session: Session, user_id, entry, user_emotions, trigger_words=None) -> None:
+    ai = [(x.emotion.key, x.intensity) for x in entry.ai_emotions]
+    journal.set_user_emotions(session, user_id, entry.id, user_emotions)
+    corrections.add_emotion_correction(session, user_id, entry.id, ai, user_emotions,
+                                       trigger_words=trigger_words)
+
+
+def _seed_experiments(session: Session, user_id, today: date, rng: random.Random) -> None:
+    """A finished experiment with enough days to compare, and one still running."""
+    tz = DEMO_TZ
+    start, end = today - timedelta(days=34), today - timedelta(days=14)
+    walk = experiments.create_experiment(
+        session, user_id, title="Разходка след училище",
+        action_text="10 минути разходка навън, преди да седна да уча",
+        hypothesis="Може би в дните с разходка ще се чувствам по-спокойно.",
+        start_date=start, end_date=end, planned_days_per_week=4, status="active",
+        from_suggestion=True,
+    )
+    from app.repositories._common import range_bounds
+
+    daily = {d["date"]: d["avg_mood"]
+             for d in stats.daily_mood(session, user_id, *range_bounds(start, end, tz), tz)}
+    middle = sorted(daily.values())[len(daily) // 2] if daily else 0
+    day = start
+    while day <= end:
+        # walked more often on the easier days, which is what the result then shows
+        better = daily.get(day, middle) >= middle
+        experiments.set_experiment_day(session, user_id, walk.id, day,
+                                       rng.random() < (0.85 if better else 0.15))
+        day += timedelta(days=1)
+    experiments.update_experiment(session, user_id, walk.id, status="done")
+
+    phone = experiments.create_experiment(
+        session, user_id, title="Телефонът настрана преди сън",
+        action_text="Оставям телефона в другата стая 30 минути преди лягане",
+        target="sleep_hours", start_date=today - timedelta(days=5),
+        end_date=today + timedelta(days=9), planned_days_per_week=5,
+    )
+    for back, done in ((5, True), (4, False), (3, True), (2, True), (1, False)):
+        experiments.set_experiment_day(session, user_id, phone.id, today - timedelta(days=back), done)
+
+
 def seed_demo_user(
     session: Session, today: date | None = None, password: str | None = None
 ) -> User:
@@ -185,10 +243,24 @@ def seed_demo_user(
         )
         return min(local.astimezone(UTC), now - timedelta(minutes=rng.randint(5, 50)))
 
+    # separate random sources for the newer parts, so the older demo days stay as they were
+    extra_rng = random.Random(20261119)
+    # a test on the Thursday of every other week; the three days before it are school-heavy
+    test_days = []
+    for weeks_ago in (5, 3, 1):
+        thursday = today - timedelta(days=today.weekday()) - timedelta(weeks=weeks_ago, days=-3)
+        if thursday < today:
+            test_days.append(thursday)
+    before_test = {t - timedelta(days=i) for t in test_days for i in (1, 2, 3)}
+
     for days_ago in range(DAYS - 1, -1, -1):
         day = today - timedelta(days=days_ago)
         kind = _kind(day.weekday(), rng)
+        if day in before_test or day in test_days:
+            kind = "school"
         values = _factors(kind, rng)
+        if day in test_days:
+            values["exam_period"] = "exam" if day == test_days[0] else "test"
         if kind == "good" and rng.random() < 0.3:
             values["achievements"] = ["Свърших всичко, което си бях планирал"]
         if kind == "school" and rng.random() < 0.4:
@@ -211,22 +283,41 @@ def seed_demo_user(
         else:
             score = {"school": -1.5, "sleep": -1.2, "good": 1.6, "mixed": 0.0}[kind]
 
-        if rng.random() < 0.8:
+        # check-ins most days; every day of the last 12 (a 12-day streak), none the day before
+        wanted = rng.random() < 0.8
+        if days_ago < STREAK_DAYS or (days_ago != STREAK_DAYS and wanted):
             mood = min(5, max(1, round(score + 3 + rng.uniform(-0.4, 0.4))))
+            source = "quick" if extra_rng.random() < 0.7 else "full"
+            picked = _checkin_emotions(kind, mood, emotion_rng)
             moods.create_mood(
                 session,
                 user.id,
                 mood=mood,
-                emotions=_checkin_emotions(kind, mood, emotion_rng),
+                emotions=picked[:3] if source == "quick" else picked,
                 occurred_at=moment(day, 7, 14),
+                source=source,
             )
 
-    # the user corrected the AI once, to show both versions side by side
+    # the user corrected the AI a few times, to show both versions side by side and to
+    # give the corrections memory something to learn from
     corrected, _ = journal.list_entries(session, user.id, emotion="disappointment", limit=1)
     if corrected:
-        journal.set_user_emotions(
-            session, user.id, corrected[0].id, [("disappointment", 3), ("anger", 2)]
-        )
+        _correct(session, user.id, corrected[0], [("disappointment", 3), ("anger", 2)])
+    angry, _ = journal.list_entries(session, user.id, emotion="anger", limit=6)
+    for entry in [e for e in angry if any(x.emotion.key == "anger" for x in e.ai_emotions)][:2]:
+        changed = [(x.emotion.key, x.intensity) for x in entry.ai_emotions if x.emotion.key != "anger"]
+        _correct(session, user.id, entry, changed + [("disappointment", 3)],
+                 trigger_words=["яд ме е"])
+
+    for test in test_days:
+        school.create_event(session, user.id, day=test, kind="exam" if test == test_days[0] else "test",
+                            title="Изпит по математика" if test == test_days[0] else "Контролно по химия")
+    school.create_event(session, user.id, day=today + timedelta(days=5), kind="test",
+                        title="Контролно по история")
+    school.create_event(session, user.id, day=today + timedelta(days=9), kind="deadline",
+                        title="Проект по биология", note="Предаване до 18:00")
+
+    _seed_experiments(session, user.id, today, extra_rng)
 
     emotions.create_custom_emotion(session, user.id, label="носталгия", valence=-1)
     goals.create_goal(session, user.id, text="Лягам преди 23:00 през учебните дни", type="habit")
