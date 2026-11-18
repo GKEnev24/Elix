@@ -17,6 +17,16 @@ function describe(canvas, pairs) {
   canvas.setAttribute("aria-label", pairs.map(([label, value]) => `${label}: ${value}`).join(", "));
 }
 
+// an average mood of 1..5 as a simple weather word
+function drawWeather(o) {
+  const node = $("weather");
+  if (!node) return;
+  const five = o.avg_mood === null || o.avg_mood === undefined ? null : o.avg_mood + 3;
+  const sky = five === null ? "none" : five >= 4 ? "sunny" : five >= 3 ? "partly" : five >= 2 ? "cloudy" : "rainy";
+  node.querySelector(".weather-icon").className = `weather-icon weather-${sky}`;
+  node.querySelector("strong").textContent = t(`stats.weather.${sky}`);
+}
+
 function drawKpis(o) {
   const item = (label, value) => el("div", { class: "card kpi" }, [el("dt", { text: label }), el("dd", { text: value })]);
   clear($("kpis")).append(
@@ -94,6 +104,7 @@ async function load(given = null) {
   }
 
   drawKpis(overview);
+  drawWeather(overview);
 
   const points = trend.points.map((p) => ({ label: shortDate(p.start), value: five(p.avg_mood) }));
   describe($("trend-chart"), points.filter((p) => p.value !== null).map((p) => [p.label, formatNumber(p.value)]));

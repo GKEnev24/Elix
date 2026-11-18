@@ -40,6 +40,11 @@
 
   <section class="card card-highlight stack-tight" aria-labelledby="progress-title">
     <h2 id="progress-title">{{ t("stats.progress") }}</h2>
+    {% if o %}
+    {% set five = (o.avg_mood + 3) if o.avg_mood is not none else none %}
+    {% set sky = "none" if five is none else ("sunny" if five >= 4 else ("partly" if five >= 3 else ("cloudy" if five >= 2 else "rainy"))) %}
+    <p class="weather" id="weather"><span class="weather-icon weather-{{ sky }}" aria-hidden="true"></span><span><span class="label">{{ t("stats.weather.label") }}:</span> <strong>{{ t("stats.weather." ~ sky) }}</strong></span></p>
+    {% endif %}
     <p id="progress">{% if o %}{% if o.checkin_count + o.entry_count == 0 %}{{ t("stats.progressEmpty") }}{% else %}{{ t("stats.progressText", checkins=o.checkin_count, entries=o.entry_count, emotion=emotion_name(o.top_emotions[0].key) if o.top_emotions else "–") }}{% endif %}{% endif %}</p>
   </section>
 
