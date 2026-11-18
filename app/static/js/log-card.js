@@ -4,7 +4,7 @@
 
 import { api } from "./api.js";
 import { busy, el, toast } from "./dom.js";
-import { emotionColor, emotionName, moodScore, triggerName } from "./emotions.js";
+import { emotionColor, emotionName, triggerName } from "./emotions.js";
 import { t } from "./i18n.js";
 import { emotionPicker } from "./picker.js";
 
@@ -22,12 +22,6 @@ function emotionChips(emotions) {
       return chip;
     }),
   );
-}
-
-// the 1..5 mood of a check-in, from the feelings (and the energy when there are none)
-function moodFrom(log) {
-  if (log.emotions.length) return Math.max(1, Math.min(5, Math.round(moodScore(log.emotions) + 3)));
-  return log.energy || 3;
 }
 
 // returns an <li> for the message list, or null when nothing was logged
@@ -61,15 +55,18 @@ export function logCard(log) {
     correct.addEventListener("click", drawEditor);
     save.addEventListener("click", () =>
       busy(save, t("common.state.saving"), async () => {
-        if (!state.emotions.length) {
+        if (!state.emotions.length && !state.energy) {
           toast(t("assistant.log.needEmotion"), "error");
           return;
         }
         try {
-          await api.post("/moods", {
-            mood: moodFrom(state),
+          // the server works out the mood and the note from the log
+          await api.post("/ai/chat/log", {
+            event: state.event || "",
+            people: state.people,
             emotions: state.emotions.slice(0, 6),
-            note: state.event ? state.event.slice(0, 500) : null,
+            triggers: state.triggers,
+            energy: state.energy || null,
           });
           toast(t("assistant.log.saved"), "success");
           save.remove();
