@@ -8,6 +8,7 @@ without a second request. No page waits for the AI model: AI parts come from
 stored results or are fetched by the script after load.
 """
 
+import os
 from datetime import date
 from uuid import UUID
 
@@ -273,3 +274,47 @@ def settings():
 @login_required
 def assistant():
     return _render("assistant.html", {"conversations": views.conversations(), "privacy": views.privacy()})
+
+
+# ---------- installable app (PWA) ----------
+# Frontend writes app/static/manifest.webmanifest, app/static/sw.js and
+# templates/offline.html; they are served from the site root so the service
+# worker may control every page.
+
+
+def _static_file(name: str, mimetype: str):
+    from flask import current_app, send_from_directory
+
+    folder = current_app.static_folder or ""
+    if not os.path.isfile(os.path.join(folder, name)):
+        abort(404)
+    response = send_from_directory(folder, name, mimetype=mimetype, max_age=0)
+    # always ask again (cheap 304 with the ETag), so an update reaches every browser
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@bp.get("/manifest.webmanifest")
+def manifest():
+    return _static_file("manifest.webmanifest", "application/manifest+json")
+
+
+@bp.get("/sw.js")
+def service_worker():
+    response = _static_file("sw.js", "text/javascript")
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
+@bp.get("/offline")
+def offline():
+    """The page the service worker shows without a connection. No user data."""
+    from jinja2 import TemplateNotFound
+
+    try:
+        response = make_response(render_template("offline.html"))
+    except TemplateNotFound:
+        abort(404)
+    # it holds nothing private, so the worker and the browser may keep it
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response

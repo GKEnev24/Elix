@@ -21,6 +21,8 @@ from flask_compress import Compress
 compress = Compress()
 
 ONE_YEAR = 60 * 60 * 24 * 365
+# app files served from the site root (PWA); the same for every visitor
+PUBLIC_ROOT_FILES = {"/manifest.webmanifest", "/sw.js", "/offline"}
 SHORT = 300
 
 
@@ -79,6 +81,8 @@ def init_app(app: Flask) -> None:
                 # so a new page script never runs with an old imported module
                 response.headers["Cache-Control"] = "public, no-cache, must-revalidate"
             return response
+        if request.path in PUBLIC_ROOT_FILES:
+            return response  # set by the route itself; these hold no user data
         # anything else may hold one person's data
         response.headers["Cache-Control"] = "private, no-store"
         response.headers.setdefault("Pragma", "no-cache")
