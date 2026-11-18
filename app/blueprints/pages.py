@@ -272,6 +272,12 @@ def settings():
     )
 
 
+@bp.get("/privacy")
+@login_required
+def privacy_page():
+    return _render("privacy.html", {"summary": views.privacy_summary()})
+
+
 @bp.get("/assistant")
 @login_required
 def assistant():

@@ -123,3 +123,43 @@ class DeleteDataIn(Schema):
     """DELETE /api/privacy/data wipes the entries and keeps the account."""
 
     password: str
+
+
+# ---------- privacy page ----------
+
+Pin = Annotated[str, Field(pattern=r"^[0-9]{4,8}$")]
+
+
+class AiModeOut(Schema):
+    local: bool = True  # the model runs on this computer; nothing is sent outside
+    model: str
+    consent: bool
+
+
+class AppLockOut(Schema):
+    enabled: bool
+    relock_minutes: int  # the page locks again after this many minutes in the background
+
+
+class PrivacySummaryOut(Schema):
+    """GET /api/privacy/summary: what is stored, where the AI runs, and the choices."""
+
+    counts: dict[str, int]
+    ai: AiModeOut
+    app_lock: AppLockOut
+    export_url: str = "/api/privacy/export"
+    delete_data_url: str = "/api/privacy/data"
+    delete_account_url: str = "/api/account"
+
+
+class PinSetIn(Schema):
+    pin: Pin
+    password: str  # the account password, so nobody at an unlocked screen can set it
+
+
+class PinClearIn(Schema):
+    password: str
+
+
+class PinCheckIn(Schema):
+    pin: Annotated[str, Field(min_length=1, max_length=8)]
