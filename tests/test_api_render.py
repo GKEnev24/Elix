@@ -42,8 +42,8 @@ def page_data(res) -> dict:
 
 # the contract agreed with Frontend: each value is the matching API answer
 PAGES = {
-    "/dashboard": {"dashboard", "summary"},
-    "/mood": {"emotions", "moods", "calendar"},
+    "/dashboard": {"dashboard", "summary", "next_exam"},
+    "/mood": {"emotions", "moods", "calendar", "school_events"},
     "/journal": {"emotions", "privacy", "journal"},
     "/analysis": {"privacy", "summary_week", "summary_month"},
     "/stats": {"emotions", "overview", "distribution", "trend", "compare_weeks", "correlations"},
