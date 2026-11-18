@@ -5,6 +5,7 @@ import { api } from "../api.js";
 import { compareBarChart, emotionBarChart, emotionDoughnut, lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError } from "../dom.js";
 import { emotionName, setCustomEmotions } from "../emotions.js";
+import { insightList } from "../insights.js";
 import { formatDate, formatNumber, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -152,3 +153,11 @@ for (const button of document.querySelectorAll("[data-period]")) {
   .then((list) => setCustomEmotions(list.items.filter((e) => !e.is_builtin)))
   .catch(() => {})
   .finally(() => load(pageData().overview ? pageData() : null));
+
+// insights: with the page, or asked for once
+if (!("insights" in pageData())) {
+  api
+    .get("/insights")
+    .then((data) => clear(document.getElementById("insight-list")).append(insightList(data)))
+    .catch(() => clear(document.getElementById("insight-list")).append(insightList(null)));
+}

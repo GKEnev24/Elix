@@ -43,5 +43,7 @@
     "title": "How activities go with your mood",
     "note": "These are things that happen together in your data, not causes. At least 7 days are needed for it to mean something.",
     "link": "See everything in the statistics"
-  }
+  },
+  "examPeriod": "Exam period",
+  "examPeriodHint": "Mark it if you're in an exam session or have many tests."
 }

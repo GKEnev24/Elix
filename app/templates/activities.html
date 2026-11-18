@@ -56,6 +56,7 @@
       {{ scale("sleep_quality") }}
       {{ number("sleep_hours", 24, 0.5) }}
       {{ scale("school_work") }}
+      <label class="switch-row" for="exam_period"{% if "exam_period" not in f %} hidden{% endif %}><input type="checkbox" id="exam_period" name="exam_period"{% if f.exam_period %} checked{% endif %}><span><span class="strong">{{ t("activities.examPeriod") }}</span><span class="small muted"> {{ t("activities.examPeriodHint") }}</span></span></label>
       {{ number("physical_activity", 1440) }}
       {{ scale("social") }}
       {{ number("free_time", 1440) }}

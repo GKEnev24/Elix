@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_render.html" import chip, face, mood_face, empty, crisis, entry_card, MOOD_FACE %}
+{% from "_render.html" import chip, face, mood_face, empty, crisis, entry_card, insight_list, MOOD_FACE %}
 {% set active = "dashboard" %}
 {% set d = page_data.dashboard if page_data is defined and page_data.dashboard else None %}
 {% block title %}{{ t("dashboard.title") }}{% endblock %}
@@ -53,7 +53,10 @@
 
 <div class="dash" id="dashboard">
   <section class="card stack dash-checkin" aria-labelledby="checkin-title">
-    <h2 id="checkin-title">{{ t("dashboard.checkin.title") }}</h2>
+    <div class="row row-between">
+      <h2 id="checkin-title">{{ t("dashboard.checkin.title") }}</h2>
+      <p class="small muted streak" id="streak">{% if d and d.streak_days and d.streak_days >= 2 %}{{ t("dashboard.quick.streak", count=d.streak_days) }}{% endif %}</p>
+    </div>
     <div id="checkin">
       {% if d and d.today.done and d.today.entry %}
       <div class="stack">
@@ -80,6 +83,16 @@
       {% endif %}
     </div>
   </section>
+
+  {% set exam = page_data.next_exam if page_data is defined else None %}
+  {% if exam and exam.days_left is not none and exam.days_left <= 14 %}
+  <section class="card stack-tight dash-exam" aria-labelledby="exam-title">
+    <h2 id="exam-title">{{ icon("exam") }} {{ t("dashboard.exam.title") }}</h2>
+    <p class="strong">{{ exam.title }}</p>
+    <p class="muted">{{ t("dashboard.exam.today") if exam.days_left == 0 else t("dashboard.exam.inDays", count=exam.days_left) }} · {{ exam.date|date }}</p>
+    <p class="small muted">{{ t("dashboard.exam.tip") }}</p>
+  </section>
+  {% endif %}
 
   <section class="card card-highlight stack-tight dash-motivation" aria-labelledby="motivation-title">
     <h2 id="motivation-title">{{ t("dashboard.motivationTitle") }}</h2>
@@ -131,6 +144,23 @@
       {% elif d %}
       {{ empty(t("dashboard.recent.emptyTitle"), t("dashboard.recent.emptyText"), "/journal#new", t("dashboard.recent.write")) }}
       {% endif %}
+    </div>
+  </section>
+
+  <section class="card stack dash-insights" aria-labelledby="insights-title"{% if page_data is not defined or "insights" not in page_data %} hidden{% endif %}>
+    <div class="row row-between">
+      <h2 id="insights-title">{{ t("stats.insights.title") }}</h2>
+      <a href="/stats#insights">{{ t("dashboard.insights.all") }}</a>
+    </div>
+    <div id="insights">{% if page_data is defined and "insights" in page_data %}{{ insight_list(page_data.insights) }}{% endif %}</div>
+  </section>
+
+  <section class="card feature dash-experiments" aria-labelledby="experiments-title">
+    <span class="feature-icon">{{ icon("experiments") }}</span>
+    <div class="stack">
+      <h2 id="experiments-title">{{ t("experiments.dashTitle") }}</h2>
+      <p class="muted">{{ t("experiments.dashText") }}</p>
+      <div><a class="btn btn-secondary btn-small" href="/experiments">{{ t("experiments.open") }}</a></div>
     </div>
   </section>
 

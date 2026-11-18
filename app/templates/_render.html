@@ -61,3 +61,29 @@
   </a>
 </li>
 {%- endmacro %}
+
+{# insight cards, the same as static/js/insights.js draws #}
+{% macro insight_list(data) -%}
+{%- set items = (data["items"] if data else []) or [] -%}
+{%- if not items -%}
+<div class="state"><p class="strong">{{ t("stats.insights.emptyTitle") }}</p><p class="muted">{{ t("stats.insights.emptyText", count=(data.days_needed if data and data.days_needed else 7)) }}</p></div>
+{%- else -%}
+<ul class="plain-list stack insights">
+{%- for item in items %}
+{%- set level = item.confidence if item.confidence in ["low", "ok", "good"] else "low" %}
+<li class="card insight stack-tight">
+  <p class="insight-text">{{ item.text }}</p>
+  <div class="row small muted"><span>{{ t("stats.insights.basedOn", count=item.days or 0) }}</span><span class="chip confidence confidence-{{ level }}">{{ t("stats.insights.confidence." ~ level) }}</span></div>
+  {%- set ev = item.evidence %}
+  {%- if ev and ev.with and ev.without and ev.with.avg_mood is not none and ev.without.avg_mood is not none %}
+  <ul class="plain-list evidence" aria-label="{{ t('stats.insights.evidence') }}">
+    {%- for group, label in [(ev.with, ev.label_with or t("stats.insights.with")), (ev.without, ev.label_without or t("stats.insights.without"))] %}
+    <li class="evidence-row"><span class="small">{{ label }} · {{ t("stats.insights.days", count=group.count) }}</span><span class="bar" aria-hidden="true"><span class="bar-fill" style="width: {{ [[((group.avg_mood - 1) / 4 * 100)|round|int, 4]|max, 100]|min }}%"></span></span><span class="small strong">{{ group.avg_mood|num }}</span></li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</li>
+{%- endfor %}
+</ul>
+{%- endif -%}
+{%- endmacro %}

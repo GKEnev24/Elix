@@ -175,6 +175,65 @@ function monthParam(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// school events (exam, test, deadline) for the shown month
+let schoolEvents = (initialEvents() || {}).items || [];
+function initialEvents() {
+  return pageData().school_events || null;
+}
+
+function drawSchoolList() {
+  const list = clear($("school-list"));
+  for (const e of schoolEvents) {
+    const remove = el("button", { class: "chip-x", type: "button", "aria-label": t("mood.school.remove", { title: e.title }), text: "×" });
+    remove.addEventListener("click", async () => {
+      try {
+        await api.delete(`/school-events/${encodeURIComponent(e.id)}`);
+        schoolEvents = schoolEvents.filter((x) => x.id !== e.id);
+        loadCalendar(lastCalendar);
+        drawSchoolList();
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    });
+    list.append(
+      el("li", { class: "row row-between" }, [
+        el("span", {}, [el("span", { class: `cal-key cal-event-${e.kind}` }), ` ${formatDate(e.date, { day: "numeric", month: "short" })} · ${e.title}`]),
+        remove,
+      ]),
+    );
+  }
+}
+
+async function loadSchoolEvents() {
+  try {
+    schoolEvents = (await api.get("/school-events", { month: monthParam(month) })).items || [];
+  } catch {
+    schoolEvents = [];
+  }
+  drawSchoolList();
+}
+
+$("school-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const body = { date: $("school-date").value, kind: $("school-kind").value, title: $("school-title").value.trim() };
+  if (!body.date || !body.title) {
+    toast(t("mood.school.missing"), "error");
+    return;
+  }
+  try {
+    const saved = await api.post("/school-events", body);
+    if (body.date.slice(0, 7) === monthParam(month)) schoolEvents.push(saved);
+    $("school-title").value = "";
+    drawSchoolList();
+    loadCalendar(lastCalendar);
+    toast(t("mood.school.added"), "success");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+});
+
+let lastCalendar = null;
+
 async function loadCalendar(given) {
   const box = $("calendar");
   $("cal-month").textContent = formatDate(month, { month: "long", year: "numeric" });
@@ -189,6 +248,7 @@ async function loadCalendar(given) {
     }
   }
   box.removeAttribute("aria-busy");
+  lastCalendar = data;
   const byDay = new Map(data.days.map((d) => [String(d.date).slice(0, 10), d]));
   const first = new Date(month);
   const offset = (first.getDay() + 6) % 7; // Monday first
@@ -207,6 +267,13 @@ async function loadCalendar(given) {
     const cell = el("span", { class: `cal-cell${info ? " cal-has" : ""}${date.toDateString() === todayKey ? " cal-today" : ""}`, role: "img", "aria-label": label, title: label }, [
       el("span", { text: String(day) }),
     ]);
+    const evs = schoolEvents.filter((e) => String(e.date).slice(0, 10) === key);
+    if (evs.length) {
+      cell.classList.add("cal-event", `cal-event-${evs[0].kind}`);
+      const full = `${label}. ${evs.map((e) => e.title).join(", ")}`;
+      cell.setAttribute("aria-label", full);
+      cell.title = full;
+    }
     if (info) {
       const level = Math.max(1, Math.min(5, Math.round(info.avg_mood)));
       cell.style.setProperty("--level", String(level));
@@ -221,12 +288,14 @@ async function loadCalendar(given) {
   );
 }
 
-$("cal-prev").addEventListener("click", () => {
+$("cal-prev").addEventListener("click", async () => {
   month.setMonth(month.getMonth() - 1);
+  await loadSchoolEvents();
   loadCalendar();
 });
-$("cal-next").addEventListener("click", () => {
+$("cal-next").addEventListener("click", async () => {
   month.setMonth(month.getMonth() + 1);
+  await loadSchoolEvents();
   loadCalendar();
 });
 // links in the server-drawn page still work without a script; with one, stay on the page
@@ -342,4 +411,5 @@ loadEmotions().then(() => {
   $("f-emotion").value = filters.emotion;
 });
 loadCalendar(initial.calendar);
+if (!initial.school_events) loadSchoolEvents().then(() => schoolEvents.length && loadCalendar(lastCalendar));
 loadHistory(true, initial.moods);

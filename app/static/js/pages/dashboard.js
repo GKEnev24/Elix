@@ -4,7 +4,9 @@ import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
+import { insightList } from "../insights.js";
 import { startTour } from "../onboarding.js";
+import { streakText } from "../quick-checkin.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -274,8 +276,24 @@ async function load({ quiet = false } = {}) {
   renderSummary("month", data.month);
   renderTrend(data.trend);
   renderRecent(data.recent_entries);
+  $("streak").textContent = streakText(data.streak_days);
 
 }
+
+// insights come with the page when the server has them; otherwise ask once
+async function loadInsights() {
+  try {
+    const data = await api.get("/insights");
+    clear($("insights")).append(insightList(data));
+    $("insights").closest("section").hidden = false;
+  } catch {
+    /* no insights yet: the card stays hidden */
+  }
+}
+if (!("insights" in pageData())) loadInsights();
+
+// a check-in from the floating button redraws the page
+document.addEventListener("elix:checkin", () => load());
 
 // The server already drew the page; only the check-in needs a script.
 // Without page data (an older server) everything is fetched and drawn here.

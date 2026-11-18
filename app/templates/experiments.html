@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set active = "experiments" %}
+{% set pd = page_data if page_data is defined else {} %}
+{% set ex = pd.experiments %}
+{% block title %}{{ t("experiments.title") }}{% endblock %}
+
+{#- one experiment; static/js/pages/experiments.js draws the same markup -#}
+{% macro experiment_card(item) -%}
+<li class="card stack experiment" data-id="{{ item.id }}">
+  <div class="row row-between">
+    <h3>{{ item.title }}</h3>
+    <span class="chip chip-tone">{{ t("experiments.status." ~ item.status) }}</span>
+  </div>
+  {% if item.description %}<p class="muted">{{ item.description }}</p>{% endif %}
+  <p class="small muted">{{ item.start_date|date("short") }} – {{ item.end_date|date("short") }}</p>
+  {% if item.status == "active" and item.days %}
+  <fieldset class="days">
+    <legend class="small">{{ t("experiments.days") }}</legend>
+    <div class="day-checks">
+      {% for day in item.days %}
+      <label class="day-check{% if day.future %} is-future{% endif %}"><input type="checkbox" data-day="{{ day.date }}"{% if day.done %} checked{% endif %}{% if day.future %} disabled{% endif %}><span>{{ day.date|date("short") }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endif %}
+  {% if item.result %}{{ result_card(item.result) }}{% endif %}
+  <div class="row">
+    {% if item.status == "active" %}<button class="btn btn-ghost btn-small" type="button" data-action="stop">{{ t("experiments.stop") }}</button>{% endif %}
+    <button class="btn btn-ghost btn-small" type="button" data-action="delete">{{ t("common.actions.delete") }}</button>
+  </div>
+</li>
+{%- endmacro %}
+
+{% macro result_card(r) -%}
+<div class="result stack-tight">
+  <p class="label">{{ t("experiments.result.title") }}</p>
+  {% if not r.enough_data %}
+  <p class="muted">{{ t("experiments.result.notEnough", count=r.days_needed or 3) }}</p>
+  {% endif %}
+  <dl class="stats">
+    <div><dt>{{ t("experiments.result.with") }}</dt><dd>{% if r.with.avg_mood is not none %}{{ r.with.avg_mood|num }}{% else %}–{% endif %} <span class="small muted">· {{ t("stats.insights.days", count=r.with.count) }}</span></dd></div>
+    <div><dt>{{ t("experiments.result.without") }}</dt><dd>{% if r.without.avg_mood is not none %}{{ r.without.avg_mood|num }}{% else %}–{% endif %} <span class="small muted">· {{ t("stats.insights.days", count=r.without.count) }}</span></dd></div>
+  </dl>
+  {% if r.enough_data and r.text %}<p>{{ r.text }}</p>{% endif %}
+  <p class="small muted">{{ t("experiments.result.note") }}</p>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("experiments.title") }}</h1>
+  <p>{{ t("experiments.subtitle") }}</p>
+</div>
+
+<section class="card card-highlight stack" aria-labelledby="try-title">
+  <h2 id="try-title">{{ t("experiments.try.title") }}</h2>
+  <p class="muted">{{ t("experiments.try.text") }}</p>
+  <ul class="plain-list stack-tight" id="suggestions">
+    {% for s in (ex.suggestions if ex else []) %}
+    <li class="row row-between suggestion"><div><p class="strong">{{ s.title }}</p>{% if s.description %}<p class="small muted">{{ s.description }}</p>{% endif %}</div><button class="btn btn-small" type="button" data-accept="{{ s.key }}">{{ t("experiments.try.accept") }}</button></li>
+    {% else %}
+    <li class="muted" data-empty>{{ t("experiments.try.none") if ex else t("common.state.loading") }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="active-title">
+  <h2 id="active-title">{{ t("experiments.active") }}</h2>
+  <ul class="plain-list stack" id="active">
+    {% for item in (ex.active if ex else []) %}{{ experiment_card(item) }}{% else %}<li class="muted">{{ t("experiments.noneActive") }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="done-title">
+  <h2 id="done-title">{{ t("experiments.done") }}</h2>
+  <ul class="plain-list stack" id="done">
+    {% for item in (ex.done if ex else []) %}{{ experiment_card(item) }}{% else %}<li class="muted">{{ t("experiments.noneDone") }}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/experiments.js') }}"></script>{% endblock %}
