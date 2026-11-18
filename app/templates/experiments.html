@@ -58,7 +58,7 @@
   <p class="muted">{{ t("experiments.try.text") }}</p>
   <ul class="plain-list stack-tight" id="suggestions">
     {% for s in (ex.suggestions if ex else []) %}
-    <li class="row row-between suggestion"><div><p class="strong">{{ s.title }}</p>{% if s.description %}<p class="small muted">{{ s.description }}</p>{% endif %}</div><button class="btn btn-small" type="button" data-accept="{{ s.key }}">{{ t("experiments.try.accept") }}</button></li>
+    <li class="row row-between suggestion"><div><p class="strong">{{ s.title }}</p>{% if s.description %}<p class="small muted">{{ s.description }}</p>{% endif %}{% if s.why %}<p class="small why">{{ s.why }}</p>{% endif %}{% if s.days %}<p class="small muted">{{ t("experiments.try.length", days=s.days, perWeek=s.days_per_week or s.days) }}</p>{% endif %}</div><button class="btn btn-small" type="button" data-accept="{{ s.key }}">{{ t("experiments.try.accept") }}</button></li>
     {% else %}
     <li class="muted" data-empty>{{ t("experiments.try.none") if ex else t("common.state.loading") }}</li>
     {% endfor %}

@@ -411,5 +411,6 @@ loadEmotions().then(() => {
   $("f-emotion").value = filters.emotion;
 });
 loadCalendar(initial.calendar);
-if (!initial.school_events) loadSchoolEvents().then(() => schoolEvents.length && loadCalendar(lastCalendar));
+if (initial.school_events) drawSchoolList(); // the remove buttons need the script
+else loadSchoolEvents().then(() => schoolEvents.length && loadCalendar(lastCalendar));
 loadHistory(true, initial.moods);

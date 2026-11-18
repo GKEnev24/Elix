@@ -75,7 +75,9 @@
     "kind": {
       "exam": "Exam",
       "test": "Test",
-      "deadline": "Deadline"
+      "deadline": "Deadline",
+      "matura": "Matura",
+      "other": "Other"
     }
   }
 }

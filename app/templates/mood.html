@@ -107,7 +107,7 @@
       </div>
     </div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
-    <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
+    <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-matura"></span> {{ t("mood.school.kind.matura") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
 
     <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
       <summary class="strong">{{ t("mood.school.title") }}</summary>
@@ -120,7 +120,7 @@
         <form id="school-form" class="school-form" novalidate>
           <div class="field"><label for="school-date">{{ t("mood.school.date") }}</label><input class="input input-date" id="school-date" type="date" required></div>
           <div class="field"><label for="school-kind">{{ t("mood.school.kindLabel") }}</label>
-            <select class="input" id="school-kind">{% for k in ["exam", "test", "deadline"] %}<option value="{{ k }}">{{ t("mood.school.kind." ~ k) }}</option>{% endfor %}</select></div>
+            <select class="input" id="school-kind">{% for k in ["test", "exam", "matura", "deadline", "other"] %}<option value="{{ k }}">{{ t("mood.school.kind." ~ k) }}</option>{% endfor %}</select></div>
           <div class="field"><label for="school-title">{{ t("mood.school.name") }}</label><input class="input" id="school-title" maxlength="120" required placeholder="{{ t('mood.school.placeholder') }}"></div>
           <div><button class="btn btn-small" type="submit">{{ t("mood.school.add") }}</button></div>
         </form>

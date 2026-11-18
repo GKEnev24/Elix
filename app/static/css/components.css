@@ -1207,9 +1207,19 @@ fieldset:disabled .input {
   --event: var(--accent-strong);
 }
 
+.cal-event-matura,
+.cal-key.cal-event-matura {
+  --event: var(--emo-anger);
+}
+
 .cal-event-deadline,
 .cal-key.cal-event-deadline {
   --event: var(--emo-excitement);
+}
+
+.cal-event-other,
+.cal-key.cal-event-other {
+  --event: var(--muted);
 }
 
 .cal-key {
@@ -1271,4 +1281,34 @@ fieldset:disabled .input {
 .offline-card {
   max-width: 520px;
   margin: 10vh auto;
+}
+
+/* ---------- app lock ---------- */
+
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg);
+}
+
+.lock-form {
+  width: min(360px, 100%);
+}
+
+.pin-input {
+  max-width: 220px;
+  font-size: 1.4rem;
+  letter-spacing: 0.4em;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+.why {
+  margin-top: 4px;
 }

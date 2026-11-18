@@ -88,7 +88,7 @@
   {% if exam and exam.days_left is not none and exam.days_left <= 14 %}
   <section class="card stack-tight dash-exam" aria-labelledby="exam-title">
     <h2 id="exam-title">{{ icon("exam") }} {{ t("dashboard.exam.title") }}</h2>
-    <p class="strong">{{ exam.title }}</p>
+    <p class="strong">{{ exam.title }}{% if exam.kind %} <span class="chip chip-tone">{{ t("mood.school.kind." ~ exam.kind) }}</span>{% endif %}</p>
     <p class="muted">{{ t("dashboard.exam.today") if exam.days_left == 0 else t("dashboard.exam.inDays", count=exam.days_left) }} · {{ exam.date|date }}</p>
     <p class="small muted">{{ t("dashboard.exam.tip") }}</p>
   </section>
