@@ -27,7 +27,7 @@ from .summary import summarize
 # Bump when a prompt or the shape of a result changes, so old stored results stop matching.
 CACHE_VERSION = "1"
 
-Kind = Literal["summary_week", "summary_month", "recommendations"]
+Kind = Literal["summary_week", "summary_month", "recommendations", "insights"]
 
 
 class CachedResult(BaseModel):
