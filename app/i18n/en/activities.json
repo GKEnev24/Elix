@@ -45,5 +45,11 @@
     "link": "See everything in the statistics"
   },
   "examPeriod": "Exam period",
-  "examPeriodHint": "Mark it if you're in an exam session or have many tests."
+  "examPeriodHint": "Mark it if you're in a stretch of tests, exams or the matura.",
+  "examChoice": {
+    "none": "No",
+    "test": "Tests",
+    "exam": "Exams",
+    "matura": "Matura"
+  }
 }
