@@ -1,4 +1,5 @@
 import importlib
+import os
 import importlib.util
 import uuid
 from urllib.parse import urlencode
@@ -8,6 +9,17 @@ from flask import Flask, jsonify, redirect, request
 from .config import Config
 from .errors import error_response, register_error_handlers
 from .extensions import csrf, db, limiter, login_manager, migrate
+
+
+class _OfflineModel:
+    """Stand-in model client for tests: every call fails as if Ollama were not running."""
+
+    def chat_json(self, messages, schema):
+        from app.ai import ModelUnavailable
+
+        raise ModelUnavailable("the model is switched off in tests")
+
+    chat_text = chat_json
 
 
 def create_app(config_object: type | object = Config) -> Flask:
@@ -70,6 +82,11 @@ def create_app(config_object: type | object = Config) -> Flask:
     from . import performance
 
     performance.init_app(app)
+
+    # Tests never reach the real model (it takes graphics memory): unless ELIX_LIVE_AI is set,
+    # a test app answers every model call with "unavailable". Tests put in a fake client.
+    if app.config.get("TESTING") and not os.environ.get("ELIX_LIVE_AI"):
+        app.extensions.setdefault("elix_ai_client", _OfflineModel())
 
     # reminders in the background, only with SCHEDULER_ENABLED=1
     from .services.reminders import start_scheduler
