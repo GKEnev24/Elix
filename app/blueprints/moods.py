@@ -9,8 +9,10 @@ from app.repositories import NotFound, UnknownEmotion
 from app.repositories import emotions as emotions_repo
 from app.repositories import moods as moods_repo
 from app.schemas.common import OkOut
-from app.schemas.moods import EmotionCreateIn, MoodCreateIn, MoodListQuery, MoodUpdateIn
-from app.services import views
+from app.schemas.moods import CheckinIn, CheckinOut, EmotionCreateIn, MoodCreateIn, MoodListQuery, MoodUpdateIn
+from app.services import insights, views
+from app.services.periods import local_today, user_tz
+from app.repositories._common import range_bounds
 from app.services.api import api_error, body, query, send, user_id
 from app.services.serialize import emotion_out, mood_out
 
@@ -138,3 +140,26 @@ def delete_emotion(emotion_id: str):
         raise api_error("not_found", 404) from None
     db.session.commit()
     return send(OkOut())
+
+
+# ------------------------------------------------------------- quick check-in
+
+
+@bp.post("/checkin")
+@login_required
+def quick_checkin():
+    """One tap: a mood (1-5), up to three emotions, an optional note. Answers with the new streak."""
+    data = body(CheckinIn)
+    try:
+        entry = moods_repo.create_mood(
+            db.session, user_id(), mood=data.mood, emotions=_pairs(data.emotions),
+            note=data.note or None, occurred_at=data.occurred_at,
+        )
+    except UnknownEmotion:
+        db.session.rollback()
+        raise api_error("unknown_emotion", 400, {"emotions": "unknown emotion"}) from None
+    db.session.commit()
+    today = local_today()
+    start, end = range_bounds(today, today, user_tz())
+    today_count = len(moods_repo.list_moods(db.session, user_id(), start=start, end=end, limit=100))
+    return send(CheckinOut(entry=mood_out(entry), streak_days=insights.streak_days(), today_count=today_count), 201)
