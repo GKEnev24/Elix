@@ -187,3 +187,4 @@ class DashboardOut(Schema):
     motivation: str  # message of the day in the user's language
     ai_consent: bool  # false: the assistant shortcut asks for consent first
     unread_notifications: int
+    streak_days: int = 0  # days in a row with a check-in or entry

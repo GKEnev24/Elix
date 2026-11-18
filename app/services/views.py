@@ -277,6 +277,7 @@ def dashboard() -> DashboardOut:
         motivation=message_for(today, _locale()),
         ai_consent=privacy_row.ai_consent,
         unread_notifications=notifications_repo.unread_count(db.session, user_id()),
+        streak_days=insights.streak_days(),
     )
 
 
