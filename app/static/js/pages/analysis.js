@@ -75,9 +75,12 @@ async function loadSummary(period) {
     clear(box).append(el("p", { class: "muted", text: t("analysis.consent.title") }));
     return;
   }
-  showLoading(box);
+  const stored = pageData()[`summary_${period}`];
+  if (!(stored && !stored.needs_refresh)) showLoading(box);
   try {
-    const data = await api.get("/ai/summary", { period });
+    // a stored summary comes with the page; ask the model only when it is missing or old
+    const stored = pageData()[`summary_${period}`];
+    const data = stored && !stored.needs_refresh ? stored : await api.get("/ai/summary", { period });
     const range = t("analysis.summary.range", {
       from: formatDate(data.date_from, { day: "numeric", month: "short" }),
       to: formatDate(data.date_to, { day: "numeric", month: "short" }),

@@ -362,5 +362,14 @@ drawTimer();
 drawPrompts();
 loadDay(initial.factors || null);
 loadGoals(initial.goals || null);
-loadRecommendations(initial.recommendations || null);
+// stored suggestions are drawn by the server; ask for fresh ones only when they are old
+const recs = initial.recommendations;
+if (recs && recs.needs_refresh) {
+  api
+    .get("/ai/recommendations", { refresh: 1 })
+    .then((fresh) => loadRecommendations(fresh))
+    .catch(() => loadRecommendations(recs));
+} else {
+  loadRecommendations(recs || null);
+}
 loadRelation(initial.correlations || null);

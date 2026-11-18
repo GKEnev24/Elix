@@ -2,6 +2,7 @@
 {% set active = "analysis" %}
 {% set pd = page_data if page_data is defined else {} %}
 {% set ai_off = pd.privacy and not pd.privacy.ai_consent %}
+{% set sw = pd.summary_week %}
 {% block title %}{{ t("analysis.title") }}{% endblock %}
 
 {% block content %}
@@ -42,7 +43,7 @@
       <button type="button" data-period="month" aria-pressed="false">{{ t("analysis.summary.month") }}</button>
     </div>
   </div>
-  <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
+  <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% elif sw and not sw.needs_refresh %}<div class="stack-tight"><p class="small muted">{{ t("analysis.summary.range", from=sw.date_from|date("short"), to=sw.date_to|date("short")) }} · {{ t("analysis.summary.count", count=sw.entry_count) }}</p><p class="{{ 'summary-text' if sw.text else 'muted' }}">{{ sw.text or t("analysis.summary.empty") }}</p>{% if sw.text %}<p class="small muted">{{ t("analysis.labelHint") }}</p>{% endif %}</div>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
 </section>
 {% endblock %}
 
