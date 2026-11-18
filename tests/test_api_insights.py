@@ -113,3 +113,19 @@ def test_insights_are_private(signed_in, other_client):
 
 def test_insights_need_sign_in(client, api_db):
     assert client.get("/api/insights").status_code == 401
+
+
+@pytest.mark.parametrize("lang", ["bg", "en"])
+def test_week_before_a_test_card(demo, lang):
+    app, client = demo
+    app.extensions["elix_ai_client"] = Exploding()
+    client.patch("/api/privacy", json={"ai_consent": False})
+    client.set_cookie("elix_lang", lang)
+    card = next(i for i in client.get("/api/insights").get_json()["items"] if i["kind"] == "exam_week")
+    assert card["enough_data"] is True and card["difference"] < 0
+    assert card["evidence"]["with"]["count"] + card["evidence"]["without"]["count"] == card["days"]
+    assert str(card["days"]) in card["text"]
+    if lang == "en":
+        assert card["text"].startswith("In the 7 days before a test") and "stress" in card["text"]
+    else:
+        assert card["text"].startswith("В 7-те дни преди")
