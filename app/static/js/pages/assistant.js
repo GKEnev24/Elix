@@ -3,6 +3,7 @@
 
 import { consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
+import { logCard } from "../log-card.js";
 import { clear, confirmDialog, crisisCard, el, showError, toast } from "../dom.js";
 import { suggestionName } from "../emotions.js";
 import { formatDate, formatDateTime, pageData, t } from "../i18n.js";
@@ -58,7 +59,12 @@ async function send(text) {
     $("messages").append(bubble(data.reply));
     if (data.crisis || data.reply.crisis) {
       $("messages").append(el("li", { class: "msg-card" }, [crisisCard()]));
-    } else if (data.suggestions && data.suggestions.length) {
+    } else {
+      // what the reply noted from the story, if anything
+      const card = logCard(data.log || data.reply.log);
+      if (card) $("messages").append(card);
+    }
+    if (!(data.crisis || data.reply.crisis) && data.suggestions && data.suggestions.length) {
       drawStarters(data.suggestions.map((s) => `${suggestionName(s.type)}: ${s.text}`.slice(0, 120)));
     }
     if (isNew) loadConversations();
