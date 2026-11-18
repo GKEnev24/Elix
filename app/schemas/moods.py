@@ -88,3 +88,18 @@ class EmotionCreateIn(Schema):
     name: Annotated[str, Field(min_length=1, max_length=40)]
     valence: Annotated[int, Field(ge=-2, le=2)]
     color: Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")] | None = None
+
+
+class CheckinIn(Schema):
+    """POST /api/checkin: one tap. Emotions and note are optional."""
+
+    mood: Mood
+    emotions: Annotated[list[EmotionScore], Field(max_length=3)] = []
+    note: Note | None = None
+    occurred_at: UtcDateTime | None = None
+
+
+class CheckinOut(Schema):
+    entry: MoodOut
+    streak_days: int  # days in a row with a check-in or entry, including this one
+    today_count: int  # check-ins today, this one included
