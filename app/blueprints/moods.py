@@ -153,7 +153,7 @@ def quick_checkin():
     try:
         entry = moods_repo.create_mood(
             db.session, user_id(), mood=data.mood, emotions=_pairs(data.emotions),
-            note=data.note or None, occurred_at=data.occurred_at,
+            note=data.note or None, occurred_at=data.occurred_at, source="quick",
         )
     except UnknownEmotion:
         db.session.rollback()
