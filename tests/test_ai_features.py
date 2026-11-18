@@ -121,6 +121,73 @@ def test_every_kind_has_readable_names(evidence, locale, expected):
     assert expected in insight_template(evidence, locale).text
 
 
+# ---------- the week before a test ----------
+
+BEFORE_TESTS = {  # the Database's before_tests result
+    "events": 3,
+    "days_before": 7,
+    "before": {"n": 12, "avg_mood": -0.9, "avg_stress": 3.8},
+    "other": {"n": 30, "avg_mood": 0.3, "avg_stress": 2.4},
+    "mood_difference": -1.2,
+    "stress_difference": 1.4,
+    "enough_data": True,
+    "kind": "association",
+}
+
+
+@pytest.mark.parametrize("locale,diff,sdiff", [("bg", "1,2", "1,4"), ("en", "1.2", "1.4")])
+def test_exam_week_template(locale, diff, sdiff):
+    from app.ai.insights import exam_week_evidence
+
+    insight = insight_template(exam_week_evidence(BEFORE_TESTS), locale)
+    allowed = {diff, sdiff, "42", "12", "30", "7"}
+    assert_numbers_from_evidence(insight.text, allowed)
+    assert set(insight.numbers) == allowed
+    assert ("матура" in insight.text) if locale == "bg" else ("before a test" in insight.text)
+    assert ("вървят заедно" in insight.text) or ("go together" in insight.text)
+
+
+def test_exam_week_without_stress_and_without_enough_data():
+    from app.ai.insights import exam_week_evidence
+
+    no_stress = insight_template(exam_week_evidence({**BEFORE_TESTS, "stress_difference": None}), "en")
+    assert "stress" not in no_stress.text
+    assert_numbers_from_evidence(no_stress.text, {"1.2", "42", "12", "30", "7"})
+
+    short = {**BEFORE_TESTS, "before": {"n": 2}, "mood_difference": None, "stress_difference": None, "enough_data": False}
+    out = insight_template(exam_week_evidence(short), "bg")
+    assert out.enough_data is False and "достатъчно данни" in out.text
+    assert_numbers_from_evidence(out.text, {"2", "30", "4", "7"})
+
+
+def test_exam_week_model_wording_keeps_code_numbers():
+    from app.ai.insights import exam_week_evidence
+
+    client = FakeClient({"text": "{group}, mood tended to be {diff} {way} ({n} days: {n_a} and {n_b}), so the two go together."})
+    insight = phrase_insight("exam_week", exam_week_evidence(BEFORE_TESTS), "en", client=client)
+    assert insight.source == "model"
+    assert insight.text.startswith("In the 7 days before a test")
+    assert "1.4 higher on the stress scale" in insight.text
+    assert_numbers_from_evidence(insight.text, {"1.2", "1.4", "42", "12", "30", "7"})
+
+
+def test_exam_week_card():
+    card = {
+        "kind": "exam_week",
+        "evidence": {
+            "n": 42,
+            "groups": [{"label": "7 days before tests", "avg_mood": -0.9, "n": 12}, {"label": "other days", "avg_mood": 0.3, "n": 30}],
+            "difference": -1.2,
+            "days_before": 7,
+            "stress_difference": 1.4,
+        },
+        "enough_data": True,
+    }
+    [out] = describe_insights([card], "bg", use_model=False)
+    assert out.text.startswith("В 7-те дни преди контролно")
+    assert_numbers_from_evidence(out.text, {"1,2", "1,4", "42", "12", "30", "7"})
+
+
 # ---------- Backend's card shape ----------
 
 CARD = {
