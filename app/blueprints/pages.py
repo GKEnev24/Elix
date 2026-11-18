@@ -122,6 +122,14 @@ def _stored_recommendations():
     return out
 
 
+def _insights():
+    """Insight cards with stored or template wording; a page never waits for the model."""
+    from app.schemas.stats import InsightsOut
+    from app.services import insight_cards
+
+    return InsightsOut.model_validate(insight_cards.page_insights())
+
+
 def _period(default: str, allowed: tuple[str, ...]) -> str:
     period = request.args.get("period", default)
     return period if period in allowed else default
@@ -135,6 +143,7 @@ def dashboard():
         {
             "dashboard": views.dashboard(),
             "next_exam": views.next_exam(),  # null when nothing is coming up in 60 days
+            "insights": _insights(),
             # the last stored weekly summary (never the model); null without AI consent
             "summary": _stored_summary("week"),
         },
@@ -225,6 +234,7 @@ def stats():
             "trend": views.stats_trend(period),
             "compare_weeks": views.stats_compare_weeks(),
             "correlations": views.stats_correlations("month"),
+            "insights": _insights(),
         },
     )
 
