@@ -9,6 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.models import FACTOR_COLUMNS, DailyFactors
+from app.models.catalog import EXAM_PERIODS
 
 from ._common import as_uuid
 
@@ -37,6 +38,11 @@ def upsert_factors(session: Session, user_id, day: date, values: Mapping) -> Dai
             setattr(row, FACTOR_COLUMNS[key], value)
         elif key in _LIST_FIELDS:
             setattr(row, key, list(value or []))
+        elif key == "exam_period":
+            value = value or "none"
+            if value not in EXAM_PERIODS:
+                raise ValueError(value)
+            row.exam_period = value
         else:
             raise KeyError(key)
     session.flush()
