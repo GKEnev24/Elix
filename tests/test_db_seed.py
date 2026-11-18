@@ -205,3 +205,31 @@ def test_demo_data_shows_the_patterns(session, demo):
 
     assert len(stats.weekly_trend(session, demo.id, start, end, tz)) >= 6
     assert sum(stats.distribution(session, demo.id, start, end).values()) > 60
+
+
+def test_demo_shows_experiments_streak_and_test_weeks(session, demo):
+    from app.repositories import corrections, experiments, insights, moods, school
+
+    tz = demo.timezone
+    assert moods.checkin_streak(session, demo.id, tz) == 12
+    assert any(c.source == "quick" for c in moods.list_moods(session, demo.id, limit=1000))
+
+    by_status = {x.status: x for x in experiments.list_experiments(session, demo.id)}
+    assert set(by_status) == {"done", "active"}
+    finished = experiments.experiment_result(session, demo.id, by_status["done"].id, tz)
+    assert finished["target_result"]["enough_data"] and finished["target_result"]["difference"] > 0
+    running = experiments.experiment_result(session, demo.id, by_status["active"].id, tz)
+    assert not running["target_result"]["enough_data"]
+
+    bundle = insights.insights_bundle(session, demo.id, tz)
+    assert bundle["sleep"]["enough_data"] and bundle["sleep"]["difference"] > 0
+    assert bundle["stress"]["difference"] < 0
+    before = bundle["before_tests"]
+    assert before["enough_data"] and before["mood_difference"] < 0 < before["stress_difference"]
+    assert bundle["low_day_triggers"]["triggers"][0]["key"] == "school"
+
+    today = datetime.now(UTC).date()
+    events = school.events_between(session, demo.id, today - timedelta(days=60),
+                                   today + timedelta(days=30))
+    assert {e.kind for e in events} >= {"test", "exam", "deadline"}
+    assert corrections.correction_hints(session, demo.id)
