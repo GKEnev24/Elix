@@ -8,7 +8,17 @@ from uuid import UUID
 
 from pydantic import Field
 
-from .common import Locale, Period, Schema, Suggestion, SuggestionType, UtcDateTime
+from .common import (
+    EmotionScore,
+    Locale,
+    Period,
+    Schema,
+    Suggestion,
+    SuggestionType,
+    TriggerKey,
+    UtcDateTime,
+)
+from .moods import Mood
 from .journal import AnalysisOut
 
 GoalStatus = Literal["active", "done", "dropped"]
@@ -106,11 +116,38 @@ class ChatMessageOut(Schema):
     crisis: bool = False
 
 
+class ChatLog(Schema):
+    """What one chat reply noted from the student's story. Keys are already checked."""
+
+    event: str = ""
+    people: list[str] = []
+    emotions: list[EmotionScore] = []
+    triggers: list[TriggerKey] = []
+    energy: Annotated[int, Field(ge=1, le=5)] | None = None
+
+
 class ChatOut(Schema):
     conversation_id: UUID
     reply: ChatMessageOut
     crisis: bool = False  # true: show the support card with 116 111 and 112
     suggestions: list[Suggestion] = []  # optional chips under the reply
+    log: ChatLog | None = None  # set only when this reply noted something
+
+
+class ChatLogSaveIn(Schema):
+    """POST /api/ai/chat/log: keep what the chat noted as a mood check-in.
+
+    Send the `log` from the chat answer back, changed or not. `mood` (1-5) is
+    worked out from the emotions (or the energy) when left out.
+    """
+
+    event: Annotated[str, Field(max_length=500)] = ""
+    people: Annotated[list[Annotated[str, Field(max_length=60)]], Field(max_length=10)] = []
+    emotions: Annotated[list[EmotionScore], Field(max_length=6)] = []
+    triggers: Annotated[list[TriggerKey], Field(max_length=5)] = []
+    energy: Annotated[int, Field(ge=1, le=5)] | None = None
+    mood: Mood | None = None
+    occurred_at: UtcDateTime | None = None
 
 
 class ConversationOut(Schema):
