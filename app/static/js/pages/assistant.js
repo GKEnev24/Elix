@@ -117,7 +117,14 @@ async function openConversation(id) {
     const list = clear($("messages"));
     for (const message of data.messages) {
       list.append(bubble(message));
-      if (message.crisis && message.role === "assistant") list.append(el("li", { class: "msg-card" }, [crisisCard()]));
+      if (message.role !== "assistant") continue;
+      if (message.crisis) {
+        list.append(el("li", { class: "msg-card" }, [crisisCard()]));
+      } else {
+        // what that reply noted, kept with the conversation
+        const card = logCard(message.log);
+        if (card) list.append(card);
+      }
     }
     scrollDown();
   } catch (error) {
