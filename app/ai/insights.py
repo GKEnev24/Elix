@@ -19,7 +19,7 @@ from .keys import normalize_locale
 from .ollama import AIError, ChatClient, get_client
 from .schemas import RawText
 
-InsightKind = Literal["factor", "trigger", "weekday", "activity"]
+InsightKind = Literal["factor", "trigger", "weekday", "activity", "exam_week"]
 
 
 class InsightEvidence(BaseModel):
@@ -41,6 +41,9 @@ class InsightEvidence(BaseModel):
     difference: float | None = None  # mean_a - mean_b
     enough_data: bool
     min_needed: int | None = None  # per group
+    # exam_week only: the window length and the self-rated stress gap (1-5 scale)
+    days_before: int | None = None
+    stress_difference: float | None = None
 
 
 class Insight(BaseModel):
@@ -73,7 +76,9 @@ FACTOR_NAMES = {
 
 TEMPLATES = {
     "bg": {
-        "result": "{group} настроението ти е било средно с {diff} {way} в сравнение с останалите дни – по данни от {n} дни ({n_a} и {n_b}). Това показва, че двете неща вървят заедно, а не че едното причинява другото.",
+        "result": "{group} настроението ти е било средно с {diff} {way} в сравнение с останалите дни – по данни от {n} дни ({n_a} и {n_b}).",
+        "disclaimer": " Това показва, че двете неща вървят заедно, а не че едното причинява другото.",
+        "exam_stress": " Стресът, който си отбелязвал, е бил средно с {sdiff} {sway} по скалата за стрес.",
         "same": "{group} настроението ти е почти същото като в останалите дни – по данни от {n} дни ({n_a} и {n_b}).",
         "not_enough": "Още няма достатъчно данни, за да се сравни {group_lower} с останалите дни: засега има {n_a} и {n_b} дни, а са нужни поне {min} от всеки вид.",
         "higher": "по-високо",
@@ -86,9 +91,12 @@ TEMPLATES = {
         "trigger": "В дните, когато се споменава {name}",
         "weekday": "В {name}",
         "activity": "В дните с „{name}“",
+        "exam_week": "В {days}-те дни преди контролно, изпит или матура",
     },
     "en": {
-        "result": "{group}, your mood averaged {diff} {way} than on other days, based on {n} days ({n_a} and {n_b}). This means the two tend to go together, not that one causes the other.",
+        "result": "{group}, your mood averaged {diff} {way} than on other days, based on {n} days ({n_a} and {n_b}).",
+        "disclaimer": " This means the two tend to go together, not that one causes the other.",
+        "exam_stress": " The stress you noted in those days averaged {sdiff} {sway} on the stress scale.",
         "same": "{group}, your mood is about the same as on other days, based on {n} days ({n_a} and {n_b}).",
         "not_enough": "There isn't enough data yet to compare {group_lower} with other days: so far {n_a} and {n_b} days, and at least {min} of each are needed.",
         "higher": "higher",
@@ -101,6 +109,7 @@ TEMPLATES = {
         "trigger": "On days when {name} came up",
         "weekday": "On {name}s",
         "activity": "On days with \"{name}\"",
+        "exam_week": "In the {days} days before a test, exam or matura",
     },
 }
 
@@ -141,6 +150,8 @@ def _group(ev: InsightEvidence, locale: str) -> str:
         return t["factor"].format(name=name, dir=t[ev.direction], t=threshold)
     if ev.kind == "trigger":
         return t["trigger"].format(name=trigger_name(locale, ev.subject))
+    if ev.kind == "exam_week":
+        return t["exam_week"].format(days=ev.days_before or 7)
     if ev.kind == "weekday":
         day = weekday_name(locale, int(ev.subject)) if ev.subject.isdigit() else ev.subject
         return t["weekday"].format(name=day)
@@ -164,9 +175,38 @@ def _numbers_in(ev: InsightEvidence, locale: str, values: dict[str, str]) -> lis
     numbers = [values["n"], values["n_a"], values["n_b"]]
     if ev.enough_data and abs(ev.difference or 0) >= SAME_BAND:
         numbers.insert(0, values["diff"])
-    if ev.kind == "factor":
-        numbers.append(_num(ev.threshold or 0, locale))
+    numbers.extend(_extra_numbers(ev, locale))
+    if _stress_shown(ev):
+        numbers.append(_num(abs(ev.stress_difference), locale))
     return numbers
+
+
+def _extra_numbers(ev: InsightEvidence, locale: str) -> list[str]:
+    """Numbers inside the group phrase itself."""
+    if ev.kind == "factor":
+        return [_num(ev.threshold or 0, locale)]
+    if ev.kind == "exam_week":
+        return [str(ev.days_before or 7)]
+    return []
+
+
+def _stress_shown(ev: InsightEvidence) -> bool:
+    return (
+        ev.kind == "exam_week"
+        and ev.enough_data
+        and ev.stress_difference is not None
+        and abs(ev.stress_difference) >= SAME_BAND
+    )
+
+
+def _stress_sentence(ev: InsightEvidence, locale: str) -> str:
+    if not _stress_shown(ev):
+        return ""
+    t = TEMPLATES[locale]
+    return t["exam_stress"].format(
+        sdiff=_num(abs(ev.stress_difference), locale),
+        sway=t["higher"] if ev.stress_difference > 0 else t["lower"],
+    )
 
 
 def insight_template(evidence: Any, locale: str) -> Insight:
@@ -183,18 +223,18 @@ def insight_template(evidence: Any, locale: str) -> Insight:
             n_b=ev.n_b,
             min=ev.min_needed or DEFAULT_MIN,
         )
-        numbers = [str(ev.n_a), str(ev.n_b), str(ev.min_needed or DEFAULT_MIN)]
-        if ev.kind == "factor":
-            numbers.append(_num(ev.threshold or 0, locale))
+        numbers = [str(ev.n_a), str(ev.n_b), str(ev.min_needed or DEFAULT_MIN), *_extra_numbers(ev, locale)]
         return Insight(text=text, numbers=numbers, enough_data=False, source="template")
-    key = "same" if abs(ev.difference) < SAME_BAND else "result"
-    text = t[key].format(**values)
+    if abs(ev.difference) < SAME_BAND:
+        text = t["same"].format(**values) + _stress_sentence(ev, locale)
+    else:
+        text = t["result"].format(**values) + _stress_sentence(ev, locale) + t["disclaimer"]
     return Insight(text=text, numbers=_numbers_in(ev, locale, values), enough_data=True, source="template")
 
 
 def _model_messages(ev: InsightEvidence, locale: str) -> list[dict[str, str]]:
     language = "Bulgarian" if locale == "bg" else "English"
-    example = TEMPLATES[locale]["result"]
+    example = TEMPLATES[locale]["result"] + TEMPLATES[locale]["disclaimer"]
     system = f"""You reword one sentence for a student's mood tracker. Write it in {language}, warm and plain, at most two sentences.
 
 You must use these placeholders exactly as written, each once: {{group}} {{diff}} {{way}} {{n}} {{n_a}} {{n_b}}.
@@ -252,7 +292,7 @@ def phrase_insight(
         return fallback
     values = _values(ev, locale)
     try:
-        text = template.format(**values)
+        text = template.format(**values) + _stress_sentence(ev, locale)
     except (KeyError, IndexError, ValueError):
         return fallback
     return Insight(text=text, numbers=_numbers_in(ev, locale, values), enough_data=True, source="model")
@@ -276,6 +316,9 @@ class InsightCardEvidence(BaseModel):
     threshold: float | None = None
     direction: Literal["below", "above"] = "below"
     min_needed: int | None = None
+    # exam_week only
+    days_before: int | None = None
+    stress_difference: float | None = None
 
 
 class InsightCard(BaseModel):
@@ -283,7 +326,7 @@ class InsightCard(BaseModel):
 
     model_config = {"extra": "allow"}
 
-    kind: Literal["factor", "weekday", "trigger", "experiment", "activity"]
+    kind: Literal["factor", "weekday", "trigger", "experiment", "activity", "exam_week"]
     evidence: InsightCardEvidence
     confidence: Literal["low", "ok", "good"] = "ok"
     enough_data: bool
@@ -302,6 +345,8 @@ def card_to_evidence(card: InsightCard) -> InsightEvidence:
         difference = round(a.avg_mood - b.avg_mood, 2)
     kind = "activity" if card.kind == "experiment" else card.kind
     subject = ev.subject if ev.subject is not None else a.label
+    if kind == "exam_week":
+        subject = "tests"
     if kind == "factor" and (ev.subject is None or ev.threshold is None):
         kind = "activity"  # no localized factor name possible: use the label as given
     return InsightEvidence(
@@ -316,6 +361,8 @@ def card_to_evidence(card: InsightCard) -> InsightEvidence:
         difference=difference,
         enough_data=card.enough_data,
         min_needed=ev.min_needed,
+        days_before=ev.days_before,
+        stress_difference=ev.stress_difference,
     )
 
 
@@ -364,3 +411,24 @@ def describe_insights_cached(
     ]
     cacheable = all(c.text_source == "model" or not wanted for c, wanted in zip(described, expected_model))
     return key, described, cacheable
+
+
+def exam_week_evidence(before_tests: dict) -> InsightEvidence:
+    """InsightEvidence from the Database's `before_tests` result
+    ({"days_before", "before": {n, avg_mood, avg_stress}, "other": {...},
+    "mood_difference", "stress_difference", "enough_data"})."""
+    before = before_tests.get("before") or {}
+    other = before_tests.get("other") or {}
+    return InsightEvidence(
+        kind="exam_week",
+        subject="tests",
+        n_a=int(before.get("n") or 0),
+        n_b=int(other.get("n") or 0),
+        mean_a=before.get("avg_mood"),
+        mean_b=other.get("avg_mood"),
+        difference=before_tests.get("mood_difference"),
+        enough_data=bool(before_tests.get("enough_data")),
+        min_needed=before_tests.get("min_days"),
+        days_before=int(before_tests.get("days_before") or 7),
+        stress_difference=before_tests.get("stress_difference"),
+    )
