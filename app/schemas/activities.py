@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -25,6 +25,7 @@ class FactorsIn(Schema):
     stress_level: Scale | None = None
     events: TextItems = []
     achievements: TextItems = []
+    exam_period: Literal["none", "test", "exam", "matura"] = "none"  # school pressure that day
 
 
 class FactorsOut(FactorsIn):

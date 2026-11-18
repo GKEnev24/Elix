@@ -136,3 +136,15 @@ def test_pdf_report(signed_in, app):
 def test_stats_need_login(client, api_db):
     for path in ["/api/dashboard", "/api/stats/overview", "/api/moodmap", "/api/reports/progress.pdf", "/api/activities"]:
         assert client.get(path).status_code == 401, path
+
+
+def test_exam_period_in_daily_factors(signed_in):
+    client, _ = signed_in
+    today = day_ago(0)
+    assert client.get(f"/api/activities?date={today}").get_json()["exam_period"] == "none"
+    res = client.put(f"/api/activities?date={today}", json={"sleep_hours": 6, "exam_period": "exam"})
+    assert res.status_code == 200 and res.get_json()["exam_period"] == "exam"
+    assert client.get(f"/api/activities?date={today}").get_json()["exam_period"] == "exam"
+    assert client.put(f"/api/activities?date={today}", json={"exam_period": "holiday"}).status_code == 400
+    # PUT replaces the day: left out means "none"
+    assert client.put(f"/api/activities?date={today}", json={"sleep_hours": 7}).get_json()["exam_period"] == "none"
