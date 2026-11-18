@@ -76,11 +76,17 @@ def test_experiments_page_draws_suggestions_days_and_result(locale):
 
 @pytest.mark.parametrize("locale", i18n.LOCALES)
 def test_privacy_page_lists_stored_data(locale):
-    summary = {"counts": {"moods": 4, "journal": 2}, "ai": {"local": True, "model": "gemma3:4b"}, "app_lock": None}
+    summary = {
+        "counts": {"moods": 4, "journal": 2, "daily_factors": 1},
+        "ai": {"local": True, "model": "gemma3:4b", "consent": True},
+        "app_lock": {"enabled": False, "relock_minutes": 5},
+        "export_url": "/api/privacy/export",
+    }
     html = render("privacy.html", {"summary": summary}, locale=locale)
     assert i18n.t("privacy.stored.moods", locale) in html
     assert "gemma3:4b" in html
-    assert 'id="lock"' in html and "hidden" in html.split('id="lock"')[1][:40]
+    assert i18n.t("privacy.stored.daily_factors", locale) in html
+    assert i18n.t("privacy.lock.turnOn", locale) in html and 'id="pin-field">' in html
     assert not RAW_KEY.search(visible(html))
 
 
@@ -118,9 +124,9 @@ def test_insight_wording_never_says_causes():
 
 def test_calendar_marks_school_events():
     calendar = {"month": "2026-11", "days": []}
-    events = {"items": [{"id": "s1", "date": "2026-11-20", "kind": "exam", "title": "Maths"}]}
+    events = {"items": [{"id": "s1", "date": "2026-11-20", "kind": "exam", "title": "Maths", "note": None}, {"id": "s2", "date": "2026-11-21", "kind": "matura", "title": "BEL", "note": None}]}
     html = render("mood.html", {"calendar": calendar, "school_events": events})
-    assert "cal-event cal-event-exam" in html
+    assert "cal-event cal-event-exam" in html and "cal-event cal-event-matura" in html
     assert 'data-id="s1"' in html
 
 
@@ -147,3 +153,10 @@ def test_service_worker_never_caches_api_or_pages():
     assert "cache.put" not in sw  # nothing fetched at run time is stored
     shell = re.search(r"const SHELL = \[(.*?)\];", sw).group(1)
     assert all(p.startswith('"/static/') or p == '"/offline"' for p in [s.strip() for s in shell.split(",")])
+
+
+def test_app_lock_runs_on_every_signed_in_page():
+    app_js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    lock_js = (STATIC / "js" / "app-lock.js").read_text(encoding="utf-8")
+    assert "startAppLock()" in app_js
+    assert '"/privacy/unlock"' in lock_js and "inert" in lock_js
