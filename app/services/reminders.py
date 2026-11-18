@@ -14,6 +14,7 @@ from flask import Flask
 from sqlalchemy.orm import Session
 
 from app.models import Notification, User
+from app.repositories import experiments as experiments_repo
 from app.repositories import goals as goals_repo
 from app.repositories import journal as journal_repo
 from app.repositories import moods as moods_repo
@@ -33,6 +34,10 @@ TEXTS = {
         "bg": "Седмицата приключи. Виж как мина в картата на настроението.",
         "en": "The week is over. See how it went on your Mood Map.",
     },
+    "experiment": {
+        "bg": "Направи ли днес експеримента: {title}? Отбележи го с едно докосване.",
+        "en": "Did you do today's experiment: {title}? Tick it off with one tap.",
+    },
     "goal": {
         "bg": "Имаш цели за днес: {goals}",
         "en": "You have goals for today: {goals}",
@@ -42,6 +47,7 @@ TEXTS = {
 WEEKLY_SUMMARY_DAY = 6  # Sunday
 WEEKLY_SUMMARY_HOUR = 18
 GOAL_REMINDER_HOUR = 9
+EXPERIMENT_REMINDER_HOUR = 19
 
 
 def _text(kind: str, locale: str, **values) -> str:
@@ -88,6 +94,12 @@ def due_for_user(
         if goals:
             names = ", ".join(g.text for g in goals[:3])
             add("goal", _text("goal", user.language, goals=names), today_start)
+
+    # active experiments not ticked off yet today, in the evening (goal reminders switch)
+    if settings.goal_reminders_enabled and local_now.hour >= EXPERIMENT_REMINDER_HOUR:
+        running = experiments_repo.active_experiments_due(session, user.id, today)
+        if running:
+            add("experiment", _text("experiment", user.language, title=running[0].title), today_start)
 
     return created
 
