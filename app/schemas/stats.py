@@ -210,7 +210,7 @@ class InsightEvidenceOut(Schema):
 class InsightOut(Schema):
     """One insight: an association with its sample size, never a cause."""
 
-    kind: Literal["factor", "weekday", "trigger", "experiment", "activity"]
+    kind: Literal["factor", "weekday", "trigger", "experiment", "activity", "exam_week"]
     subject: str | None = None  # factor key, weekday 0-6 or trigger key
     text: str
     text_source: Literal["model", "template"]

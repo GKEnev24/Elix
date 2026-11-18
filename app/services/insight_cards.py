@@ -113,6 +113,32 @@ def _weekday_card(weekdays: dict, minimum: int) -> dict | None:
     }
 
 
+def _exam_week_card(before: dict, minimum: int) -> dict | None:
+    """Mood (and stress) in the days before a test, exam or matura against the other days."""
+    if not before or not before.get("events"):
+        return None
+    b, o = before.get("before") or {}, before.get("other") or {}
+    if not b.get("n") and not o.get("n"):
+        return None
+    enough = bool(before.get("enough_data"))
+    return {
+        "kind": "exam_week",
+        "evidence": {
+            "n": (b.get("n") or 0) + (o.get("n") or 0),
+            "min_needed": minimum,
+            "days_before": before.get("days_before", 7),
+            "groups": [
+                {"label": "days before a test", "avg_mood": b.get("avg_mood"), "n": b.get("n") or 0},
+                {"label": "other days", "avg_mood": o.get("avg_mood"), "n": o.get("n") or 0},
+            ],
+            "difference": before.get("mood_difference") if enough else None,
+            "stress_difference": before.get("stress_difference") if enough else None,
+        },
+        "confidence": _confidence(min(b.get("n") or 0, o.get("n") or 0), minimum, enough),
+        "enough_data": enough,
+    }
+
+
 def build_cards() -> tuple[list[dict], int]:
     """(cards without text, days needed per group). Database reads only."""
     bundle = insights_repo.insights_bundle(db.session, user_id(), user_tz(), local_today())
@@ -121,6 +147,9 @@ def build_cards() -> tuple[list[dict], int]:
     weekday = _weekday_card(bundle["weekdays"], minimum)
     if weekday:
         cards.append(weekday)
+    exam_week = _exam_week_card(bundle.get("before_tests") or {}, minimum)
+    if exam_week:
+        cards.append(exam_week)
     return cards, minimum
 
 
