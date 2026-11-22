@@ -1250,13 +1250,16 @@ fieldset:disabled .input {
 }
 
 .switch-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
   cursor: pointer;
 }
 
-.switch-row input {
+/* a row with a real switch keeps its text and switch on one centred line */
+.switch-row:has(.switch) {
+  align-items: center;
+}
+
+/* only plain checkboxes get this size; .switch has its own 52 x 30 box */
+.switch-row input:not(.switch) {
   width: 22px;
   height: 22px;
   margin-top: 2px;
