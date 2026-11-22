@@ -1258,8 +1258,9 @@ fieldset:disabled .input {
   align-items: center;
 }
 
-/* only plain checkboxes get this size; .switch has its own 52 x 30 box */
-.switch-row input:not(.switch) {
+/* only plain checkboxes get this size: .switch has its own 52 x 30 box and the
+   time fields next to a switch keep their normal field size */
+.switch-row input[type="checkbox"]:not(.switch) {
   width: 22px;
   height: 22px;
   margin-top: 2px;
