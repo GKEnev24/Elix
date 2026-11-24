@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set active = "help" %}
+{% set help = js_messages().help %}
+{% block title %}{{ t("help.title") }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("help.title") }}</h1>
+  <p>{{ t("help.subtitle") }}</p>
+</div>
+
+<div class="help">
+  <nav class="card help-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title" class="label">{{ t("help.contents") }}</h2>
+    <ol>{% for s in help.sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol>
+  </nav>
+
+  <div class="stack">
+    {% for s in help.sections %}
+    <section class="card stack-tight help-section{% if s.id == 'crisis' %} card-highlight{% endif %}" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+      <h2 id="{{ s.id }}-title">{{ s.title }}</h2>
+      {% for p in s.text %}<p>{{ p }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

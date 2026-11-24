@@ -21,6 +21,7 @@
   ("activities", "/activities"),
   ("experiments", "/experiments"),
   ("privacy", "/privacy"),
+  ("help", "/help"),
   ("settings", "/settings")
 ] %}
 {% set TAB_NAV = [
@@ -119,6 +120,7 @@
               {% else %}
               <li><a href="/login">{{ t("common.nav.login") }}</a></li>
               <li><a href="/register">{{ t("common.nav.register") }}</a></li>
+              <li><a href="/help">{{ t("common.nav.help") }}</a></li>
               {% endif %}
             </ul>
           </nav>

@@ -25,7 +25,13 @@
     "text": "Моделът работи на този компютър. Нищо от записите ти не се изпраща към външни услуги.",
     "model": "Модел: {model}",
     "consent": "Можеш да изключиш анализа с ИИ по всяко време.",
-    "change": "Настройки"
+    "change": "Настройки",
+    "prohibited": "Използването на функциите с ИИ означава спазване на",
+    "prohibitedLink": "Правилата за забранена употреба на Gemma",
+    "terms": "Gemma се предоставя при и съгласно",
+    "termsLink": "Условията за ползване на Gemma",
+    "prohibitedUrl": "https://gemma.ai/resources/prohibited-use",
+    "termsUrl": "https://gemma.ai/resources/terms"
   },
   "control": {
     "title": "Ти решаваш",

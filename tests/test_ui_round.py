@@ -160,3 +160,13 @@ def test_app_lock_runs_on_every_signed_in_page():
     lock_js = (STATIC / "js" / "app-lock.js").read_text(encoding="utf-8")
     assert "startAppLock()" in app_js
     assert '"/privacy/unlock"' in lock_js and "inert" in lock_js
+
+
+@pytest.mark.parametrize("locale", i18n.LOCALES)
+@pytest.mark.parametrize("signed_in", [True, False])
+def test_help_page_has_every_section_and_the_crisis_numbers(locale, signed_in):
+    html = render("help.html", signed_in=signed_in, locale=locale)
+    for section in i18n.load_messages(locale)["help"]["sections"]:
+        assert f'id="{section["id"]}"' in html
+    assert "116 111" in html and "112" in html
+    assert not RAW_KEY.search(visible(html))
