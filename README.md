@@ -232,7 +232,9 @@ New-NetFirewallRule -DisplayName "Elix HTTPS" -Direction Inbound -Protocol TCP -
 
 ### Лиценз
 
-Elix е свободен софтуер под лиценза GNU General Public License, версия 3 (GPL-3.0); пълният текст е във файла [LICENSE](LICENSE). Авторите предоставят на държавата и на всеки потребител правото свободно да използва, изучава, променя и разпространява програмата при условията на този лиценз. Програмата се предоставя без каквато и да е гаранция. Лицензите на използваните библиотеки са описани в [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
+Elix е свободен софтуер под лиценза GNU General Public License, версия 3 (GPL-3.0); пълният текст е във файла [LICENSE](LICENSE). Авторите предоставят на държавата и на всеки потребител правото свободно да използва, изучава, променя и разпространява програмата при условията на този лиценз. Програмата се предоставя без каквато и да е гаранция.
+
+Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms. AI моделът не е част от изходния код на Elix и всеки потребител го изтегля сам с `ollama pull`. Лицензите на използваните библиотеки са описани в [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
 
 ### Екип
 
@@ -467,7 +469,9 @@ Sign-in is limited to 5 attempts a minute and an email is locked for 15 minutes 
 
 ### Licence
 
-Elix is free software under the GNU General Public License, version 3 (GPL-3.0); the full text is in [LICENSE](LICENSE). The authors grant the state and every user the right to use, study, change and share the program freely under the terms of that licence. The program comes with no warranty of any kind. The licences of the libraries it uses are listed in [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
+Elix is free software under the GNU General Public License, version 3 (GPL-3.0); the full text is in [LICENSE](LICENSE). The authors grant the state and every user the right to use, study, change and share the program freely under the terms of that licence. The program comes with no warranty of any kind.
+
+Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms. The AI model is not part of the Elix source code; each user downloads it with `ollama pull`. The licences of the libraries it uses are listed in [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
 
 ### Team
 
