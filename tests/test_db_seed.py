@@ -287,3 +287,10 @@ def test_jury_command_works_in_production(app, monkeypatch, tmp_path):
         with app.app_context():
             db.session.remove()
             db.drop_all()
+
+
+def test_activity_tags_follow_the_entry_language(session, demo):
+    data = account.export_user_data(session, demo.id)
+    tagged = [(e["locale"], t) for e in data["journal"] for t in e["activity_tags"]]
+    assert tagged
+    assert all(t == ("спорт" if locale == "bg" else "sport") for locale, t in tagged)

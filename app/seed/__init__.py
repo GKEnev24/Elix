@@ -162,6 +162,8 @@ def demo_password() -> tuple[str, bool]:
 
 
 STREAK_DAYS = 12
+# activity tags are free text in the entry's own language
+ACTIVITY_SPORT = {"bg": "спорт", "en": "sport"}
 
 
 def _correct(session: Session, user_id, entry, user_emotions, trigger_words=None) -> None:
@@ -278,7 +280,8 @@ def seed_demo_user(
                 body=template[1],
                 locale=template[0],
                 occurred_at=moment(day, 16, 21),
-                activity_tags=["sport"] if kind == "good" and rng.random() < 0.4 else [],
+                activity_tags=([ACTIVITY_SPORT[template[0]]]
+                               if kind == "good" and rng.random() < 0.4 else []),
             )
             entry = journal.save_analysis(session, user.id, entry.id, _analysis(template, rng))
             score = entry.mood_score
