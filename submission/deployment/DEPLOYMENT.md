@@ -20,7 +20,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env
 flask db upgrade
-flask seed --jury 3
+flask seed --jury
 ollama pull gemma3:4b
 ```
 
@@ -37,7 +37,7 @@ ELIX_AI_WARMUP=1
 ELIX_AI_KEEP_ALIVE=30m
 ```
 
-`flask seed --jury 3` създава три тестови профила и записва паролите им във файл, който не се качва в git (вижте `JURY_ACCOUNTS.md`).
+`flask seed --jury` създава три тестови профила и записва паролите им във файл, който не се качва в git (вижте `JURY_ACCOUNTS.md`).
 
 ### 2. В деня на демонстрацията / On the day
 
