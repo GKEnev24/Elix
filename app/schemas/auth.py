@@ -134,6 +134,9 @@ class AiModeOut(Schema):
     local: bool = True  # the model runs on this computer; nothing is sent outside
     model: str
     consent: bool
+    # using the AI features means following the model's terms and prohibited-use policy
+    terms_url: str = "https://gemma.ai/resources/terms"
+    prohibited_use_url: str = "https://gemma.ai/resources/prohibited-use"
 
 
 class AppLockOut(Schema):
