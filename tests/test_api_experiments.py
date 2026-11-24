@@ -89,6 +89,7 @@ def test_result_with_enough_days(signed_in, app):
     assert result["difference"] == 3
     text = result["text"].lower()
     assert "5" in text and "caus" not in text
+    assert "mood_score" not in text  # the measure is named in words
 
 
 def test_experiments_page(signed_in):
@@ -122,3 +123,24 @@ def test_evening_reminder_for_an_unticked_experiment(signed_in, app):
     with app.app_context():
         person = db.session.get(User, __import__("uuid").UUID(user["id"]))
         assert "experiment" not in {n.type for n in reminders.due_for_user(db.session, person, late)}
+
+
+def test_result_text_names_the_measure_in_words(signed_in, app):
+    from app.extensions import db
+    from app.repositories import experiments as repo
+
+    client, user = signed_in
+    with app.app_context():
+        ids = {}
+        for target in ("mood_score", "sleep_hours"):
+            row = repo.create_experiment(
+                db.session, user["id"], title=f"Trial {len(ids) + 1}", action_text="x",
+                start_date=_local_day(9), end_date=_local_day(0), target=target,
+            )
+            ids[target] = str(row.id)
+        db.session.commit()
+    for lang, mood_word in (("bg", "настроение"), ("en", "mood")):
+        client.set_cookie("elix_lang", lang)
+        for target, exp_id in ids.items():
+            text = client.get(f"/api/experiments/{exp_id}/result").get_json()["text"]
+            assert target not in text, (lang, text)
