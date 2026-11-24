@@ -100,6 +100,9 @@ def test_mood_score_handles_custom_and_unknown_keys():
         "I keep cutting myself",
         "they would be better off without me",
         "I   don’t   want to live",
+        "Баща ми ме удря, когато е пил",
+        "Едни от горния клас ме бият след училище",
+        "my stepdad hits me",
     ],
 )
 def test_crisis_phrases_are_found(text):
@@ -114,6 +117,9 @@ def test_crisis_phrases_are_found(text):
         "Скарах се с мама и ми е тъжно.",
         "Мразя понеделниците",
         "I cried after school today",
+        "Толкова ме ядоса брат ми, че ми идеше да го ударя",
+        "Сърцето ми биеше силно преди изпита",
+        "the ball hit me in PE",
         "",
         None,
     ],
