@@ -77,6 +77,12 @@ def reset_password(token: str):
     return render_template("reset_password.html", token=token)
 
 
+@bp.get("/help")
+def help_page():
+    """The user guide, open to everyone; the texts come from app/i18n/<lang>/help.json."""
+    return render_template("help.html")
+
+
 @bp.get("/lang/<code>")
 def set_language(code: str):
     if code not in LANGUAGES:
