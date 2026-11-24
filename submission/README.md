@@ -20,7 +20,7 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 | 7 | Инструкции за пускане и демонстрация | `submission/deployment/DEPLOYMENT.md` | Backend | [x] |
 | 8 | Тестови профили за журито (как се създават и включват) | `submission/deployment/JURY_ACCOUNTS.md` | Backend + Database | [x] |
 | 9 | База данни: схема и резервно копие (описание) | `submission/database/` | Database | [ ] |
-| 10 | AI: как работи анализът, оценка, ограничения, безопасност | `submission/ai/AI_EVALUATION.md` (от `scripts/ai_evaluation.py`) | AI | [x] |
+| 10 | AI: как работи анализът, оценка, ограничения, безопасност | `submission/ai/README.md` (как работи) и `submission/ai/AI_EVALUATION.md` (от `scripts/ai_evaluation.py`) | AI | [x] |
 | 11 | Архив с изходния код (`git archive`, без тайни) | `submission/Elix-source.zip` (създава се със `python scripts/make_source_package.py`; не се качва в git) | Backend | [x] скрипт |
 | 12 | Връзка към хранилището | този файл | Backend | [x] |
 

@@ -40,7 +40,7 @@ Two other models are installed on the development computer, **`qwen-local`** and
   - crisis messages get a fixed support text (116 111, 112) instead of a model answer;
   - the student can correct every analysis;
   - no decision about the student is made automatically.
-- If Elix is opened to other people over the internet, the server becomes a service that makes Gemma's output available to them. The Gemma Terms then ask that users are bound by the same use restrictions. **Recommendation:** keep the sentence "Using the AI features means agreeing not to use them for … (Gemma Prohibited Use Policy)" with a link in the app's terms or settings page.
+- If Elix is opened to other people over the internet, the server becomes a service that makes Gemma's output available to them. The Gemma Terms then ask that users are bound by the same use restrictions. Elix's privacy summary therefore links to both the terms (https://gemma.ai/resources/terms) and the Prohibited Use Policy (https://gemma.ai/resources/prohibited-use). Keep those links visible wherever the student turns on the AI features.
 
 ### Redistribution
 
