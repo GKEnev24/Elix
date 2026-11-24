@@ -54,7 +54,8 @@ function drawEntry() {
     }
   });
 
-  clear($("entry-content")).append(
+  // the parts as children of one wrapper: el() skips the empty ones (append would print "false")
+  const parts = [
     el("p", { class: "small muted" }, [el("time", { datetime: entry.occurred_at, text: t("journal.entry.written", { date: formatDate(entry.occurred_at, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }) })]),
     el("div", { class: "entry-body", text: entry.body }),
     (entry.emotion_tags.length > 0 || entry.activity_tags.length > 0) &&
@@ -63,7 +64,8 @@ function drawEntry() {
         ...entry.activity_tags.map((tag) => el("span", { class: "chip chip-tone", text: tag })),
       ]),
     el("div", { class: "row" }, [edit, remove]),
-  );
+  ].filter(Boolean);
+  clear($("entry-content")).append(...parts);
 }
 
 function drawAnalysis() {
