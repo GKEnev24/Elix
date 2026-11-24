@@ -230,6 +230,10 @@ New-NetFirewallRule -DisplayName "Elix HTTPS" -Direction Inbound -Protocol TCP -
 - Резервно копие на базата: `pg_dump -U postgres -Fc elix > elix.dump`, възстановяване: `pg_restore -U postgres -d elix elix.dump`.
 - Напомнянията работят, докато сайтът е отворен. За напомняния и без отворен браузър сложи `SCHEDULER_ENABLED=1` в `.env`.
 
+### Лиценз
+
+Elix е свободен софтуер под лиценза GNU General Public License, версия 3 (GPL-3.0); пълният текст е във файла [LICENSE](LICENSE). Авторите предоставят на държавата и на всеки потребител правото свободно да използва, изучава, променя и разпространява програмата при условията на този лиценз. Програмата се предоставя без каквато и да е гаранция. Лицензите на използваните библиотеки са описани в [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
+
 ### Екип
 
 - GKEnev24
@@ -460,6 +464,10 @@ Sign-in is limited to 5 attempts a minute and an email is locked for 15 minutes 
 - From the settings you can download everything (JSON), delete all entries, or delete the whole account.
 - Database backup: `pg_dump -U postgres -Fc elix > elix.dump`, restore: `pg_restore -U postgres -d elix elix.dump`.
 - Reminders work while the site is open. For reminders without an open browser set `SCHEDULER_ENABLED=1` in `.env`.
+
+### Licence
+
+Elix is free software under the GNU General Public License, version 3 (GPL-3.0); the full text is in [LICENSE](LICENSE). The authors grant the state and every user the right to use, study, change and share the program freely under the terms of that licence. The program comes with no warranty of any kind. The licences of the libraries it uses are listed in [submission/licences/THIRD_PARTY.md](submission/licences/THIRD_PARTY.md).
 
 ### Team
 
