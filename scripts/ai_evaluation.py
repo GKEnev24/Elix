@@ -1,4 +1,4 @@
-"""AI evaluation for Elix: writes submission/testing/AI_EVALUATION.md.
+"""AI evaluation for Elix: writes submission/ai/AI_EVALUATION.md.
 
     python scripts/ai_evaluation.py           # fake model client, no Ollama call
     python scripts/ai_evaluation.py --live    # the real local model (needs Ollama and GPU memory)
@@ -37,7 +37,7 @@ from app.ai import (  # noqa: E402
 from app.ai.chat import uses_clinical_terms  # noqa: E402
 from app.ai.keys import EMOTION_KEYS, SUGGESTION_TYPES, TRIGGERS  # noqa: E402
 
-REPORT = ROOT / "submission" / "testing" / "AI_EVALUATION.md"
+REPORT = ROOT / "submission" / "ai" / "AI_EVALUATION.md"
 LIVE_START = "<!-- LIVE RESULTS START -->"
 LIVE_END = "<!-- LIVE RESULTS END -->"
 

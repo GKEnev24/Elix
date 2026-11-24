@@ -16,7 +16,7 @@ Two other models are installed on the development computer, **`qwen-local`** and
 - The model runs **locally** on the computer that runs Elix. Entry text goes only to the local Ollama server, never to an outside service.
 - The model weights are **not in the repository** and are **not shipped** with Elix. Whoever installs Elix downloads them separately, with Ollama's own command: `ollama pull gemma3:4b`. Ollama itself is also installed separately.
 - Elix talks to Ollama over HTTP only. It does not include, modify or fine-tune the model; the prompts and the rules around the answers are Elix's own code.
-- Every AI result is shown as a **possible interpretation, not a diagnosis** (see `submission/testing/AI_EVALUATION.md`).
+- Every AI result is shown as a **possible interpretation, not a diagnosis** (see `submission/ai/AI_EVALUATION.md`).
 
 ## 2. What matters for a school competition
 
