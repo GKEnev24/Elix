@@ -58,3 +58,6 @@ instance/
 AGENTS.md
 CLAUDE.md
 .claude/
+
+# jury test account passwords, created by flask seed --jury
+submission/jury-accounts.txt

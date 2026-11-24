@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import random
 import secrets
+from pathlib import Path
 from datetime import UTC, date, datetime, time, timedelta
 
 import click
@@ -206,9 +207,10 @@ def _seed_experiments(session: Session, user_id, today: date, rng: random.Random
 
 
 def seed_demo_user(
-    session: Session, today: date | None = None, password: str | None = None
+    session: Session, today: date | None = None, password: str | None = None,
+    email: str = DEMO_EMAIL, display_name: str = "Алекс",
 ) -> User:
-    """Create the demo user and its data. The user must not exist yet."""
+    """Create the demo user (or a jury account with the same data). The email must be free."""
     rng = random.Random(20261117)
     # separate, so adding check-in emotions did not change the rest of the demo data
     emotion_rng = random.Random(20261118)
@@ -217,9 +219,9 @@ def seed_demo_user(
     now = datetime.now(UTC)
 
     user = User(
-        email=DEMO_EMAIL,
+        email=email,
         password_hash=generate_password_hash(password or demo_password()[0]),
-        display_name="Алекс",
+        display_name=display_name,
         language="bg",
         timezone=DEMO_TZ,
         age_group="15-18",
@@ -393,16 +395,95 @@ def set_demo_password(session: Session, password: str) -> bool:
     return True
 
 
+# ------------------------------------------------------------------ jury accounts
+
+JURY_DOMAIN = "elix.example"  # reserved for examples (RFC 2606), never a real mailbox
+JURY_COUNT = 3
+JURY_NAMES = ("Жури 1", "Жури 2", "Жури 3", "Жури 4", "Жури 5")
+# git-ignored; the only place the generated passwords are written
+JURY_FILE = Path(__file__).resolve().parents[2] / "submission" / "jury-accounts.txt"
+
+
+def jury_email(number: int) -> str:
+    return f"jury{number}@{JURY_DOMAIN}"
+
+
+def seed_jury(session: Session, count: int = JURY_COUNT, reset: bool = False) -> list[tuple[str, str]]:
+    """Create the jury accounts that do not exist yet; with reset, rebuild all of them.
+
+    Each gets the full demo data (six weeks, experiments, insights, streak) and
+    a new random password. Works in production too: these are ordinary user
+    accounts, the only role Elix has. Returns [(email, password)] for the
+    accounts created now; existing ones keep their password and are not listed.
+    """
+    if not 1 <= count <= len(JURY_NAMES):
+        raise ValueError(f"count must be 1..{len(JURY_NAMES)}")
+    emotions.ensure_builtin_emotions(session)
+    created = []
+    for number in range(1, count + 1):
+        email = jury_email(number)
+        existing = session.scalar(sa.select(User.id).where(User.email == email))
+        if existing is not None and not reset:
+            continue
+        if existing is not None:
+            account.delete_user(session, existing)
+        password = secrets.token_urlsafe(16)
+        seed_demo_user(session, password=password, email=email,
+                       display_name=JURY_NAMES[number - 1])
+        created.append((email, password))
+    session.commit()
+    return created
+
+
+def write_jury_file(accounts: list[tuple[str, str]], path: Path | None = None) -> Path:
+    """Write the new passwords to the git-ignored file, replacing the lines of
+    accounts that were rebuilt and keeping the others."""
+    path = path or JURY_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "@" in line and not line.startswith("#"):
+                lines[line.split()[0]] = line
+    for email, password in accounts:
+        lines[email] = f"{email}  {password}"
+    header = [
+        "# Elix jury test accounts: ordinary user accounts with sample data.",
+        "# Created by `flask seed --jury`. Do not commit this file; it is git-ignored.",
+        "",
+    ]
+    path.write_text("\n".join(header + [lines[k] for k in sorted(lines)]) + "\n", encoding="utf-8")
+    return path
+
+
 def register_cli(app: Flask) -> None:
     @app.cli.command("seed")
     @click.option("--reset-demo", is_flag=True, help="Delete the demo user and build it again.")
     @click.option("--with-demo", is_flag=True,
                   help="In production, create the demo user too (also ELIX_ENABLE_DEMO=1).")
-    def seed(reset_demo: bool, with_demo: bool) -> None:
-        """Fill the emotion catalogue and create the demo user."""
+    @click.option("--jury", "jury", is_flag=True,
+                  help="Also create the jury test accounts (any mode, production included).")
+    @click.option("--reset-jury", is_flag=True,
+                  help="Rebuild the jury accounts with new passwords.")
+    @click.option("--jury-count", default=JURY_COUNT, show_default=True,
+                  help="How many jury accounts.")
+    def seed(reset_demo: bool, with_demo: bool, jury: bool, reset_jury: bool,
+             jury_count: int) -> None:
+        """Fill the emotion catalogue and create the demo user (and jury accounts)."""
         from flask import current_app
 
         from app.extensions import db
+
+        if jury or reset_jury:
+            accounts = seed_jury(db.session, jury_count, reset=reset_jury)
+            if accounts:
+                path = write_jury_file(accounts)
+                click.echo("Jury accounts (passwords shown only now, also saved to "
+                           f"{path}, which git ignores):")
+                for email, password in accounts:
+                    click.echo(f"  {email}  {password}")
+            else:
+                click.echo("Jury accounts already exist (use --reset-jury for new passwords).")
 
         wanted = demo_wanted(bool(current_app.config.get("PRODUCTION")), with_demo or reset_demo)
         result = run_seed(db.session, reset_demo=reset_demo, with_demo=wanted)
