@@ -14,14 +14,14 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 | 1 | Документация на проекта (Приложение 1), до 5 страници A4, Times New Roman 12 pt, 1,5 реда | `submission/Elix.docx` | Backend | [ ] |
 | 2 | Същата документация в PDF (проверка на броя страници) | `submission/Elix.pdf` | Backend | [ ] |
 | 3 | Снимки на интерфейса (4–6 броя, PNG) | `submission/screenshots/` | Frontend | [ ] |
-| 4 | Лиценз GNU GPL v3 | `LICENSE` | Backend | [ ] |
-| 5 | Лицензи на използваните библиотеки и ресурси | `submission/licences/THIRD_PARTY.md` | Backend | [ ] |
-| 6 | Условия за използване на AI модела (Gemma) | `submission/licences/MODEL.md` | AI | [ ] |
-| 7 | Инструкции за пускане и демонстрация | `submission/deployment/DEPLOYMENT.md` | Backend | [ ] |
-| 8 | Тестови профили за журито (как се създават и включват) | `submission/deployment/JURY_ACCOUNTS.md` | Backend + Database | [ ] |
+| 4 | Лиценз GNU GPL v3 | `LICENSE` | Backend | [x] |
+| 5 | Лицензи на използваните библиотеки и ресурси | `submission/licences/THIRD_PARTY.md` | Backend | [x] |
+| 6 | Условия за използване на AI модела (Gemma) | `submission/licences/MODEL.md` | AI | [x] |
+| 7 | Инструкции за пускане и демонстрация | `submission/deployment/DEPLOYMENT.md` | Backend | [x] |
+| 8 | Тестови профили за журито (как се създават и включват) | `submission/deployment/JURY_ACCOUNTS.md` | Backend + Database | [x] |
 | 9 | База данни: схема и резервно копие (описание) | `submission/database/` | Database | [ ] |
-| 10 | AI: как работи анализът, ограничения, безопасност | `submission/ai/` | AI | [ ] |
-| 11 | Архив с изходния код (`git archive`, без тайни) | `submission/Elix-source.zip` (създава се със `scripts/make_source_package.py`) | Backend | [ ] |
+| 10 | AI: как работи анализът, оценка, ограничения, безопасност | `submission/ai/AI_EVALUATION.md` (от `scripts/ai_evaluation.py`) | AI | [x] |
+| 11 | Архив с изходния код (`git archive`, без тайни) | `submission/Elix-source.zip` (създава се със `python scripts/make_source_package.py`; не се качва в git) | Backend | [x] скрипт |
 | 12 | Връзка към хранилището | този файл | Backend | [x] |
 
 ## Данни за попълване / Placeholders to fill in

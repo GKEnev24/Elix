@@ -177,6 +177,8 @@ def main() -> None:
         "| Ollama | MIT | runs the AI model locally | Installed separately; Elix talks to it over HTTP on this computer. |",
         "| Gemma 3 4B model (`gemma3:4b`) | Gemma Terms of Use (Google), not an open-source licence | the AI model | **Unusual terms**: use restrictions and a prohibited-use policy that pass on to anyone who redistributes the model. The model is not part of the Elix source and is not shipped with it; each user downloads it with `ollama pull`. Details: [MODEL.md](MODEL.md). |",
         "",
+        "> Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms",
+        "",
         "## Things to know",
         "",
         "- **psycopg (LGPL-3.0)**: the PostgreSQL driver. LGPL libraries may be used by a GPL-3.0 program; it is installed as a separate package and can be replaced.",
