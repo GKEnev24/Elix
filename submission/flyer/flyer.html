@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Elix – рекламна листовка</title>
+<!--
+  A4 рекламна листовка. Отпечатва се от Chrome: Печат → A4, без полета.
+  qr.svg се прави с make_qr.py (само за разработка), когато адресът е ясен.
+-->
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    color: #25234a; background: #ffffff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { position: relative; height: 100%; padding: 16mm 15mm 12mm; display: flex; flex-direction: column; gap: 8mm; }
+  /* soft colour at the top; the text stays dark on white so it reads in black and white */
+  .glow { position: absolute; inset: 0 0 auto 0; height: 120mm; z-index: -1;
+    background: radial-gradient(70mm 60mm at 15% 20%, #e4e0ff 0, transparent 70%), radial-gradient(80mm 60mm at 90% 10%, #d6ecff 0, transparent 70%), radial-gradient(60mm 50mm at 70% 85%, #d9f5ec 0, transparent 70%); }
+  header { display: flex; align-items: center; gap: 5mm; }
+  header svg { width: 18mm; height: 18mm; }
+  .name { font-size: 30pt; font-weight: 800; letter-spacing: -0.5pt; margin: 0; }
+  .tag { margin: 0; font-size: 11pt; color: #3f3d66; }
+  h1 { font-size: 30pt; line-height: 1.08; margin: 0; font-weight: 800; letter-spacing: -0.6pt; }
+  h1 em { font-style: normal; color: #4a45b8; border-bottom: 1.2mm solid #b9b3f5; }
+  .lead { font-size: 12.5pt; line-height: 1.45; margin: 3mm 0 0; color: #3f3d66; max-width: 112mm; }
+  .main { display: grid; grid-template-columns: 1fr 64mm; gap: 9mm; align-items: start; }
+  ul.benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 4.5mm; }
+  .benefits li { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; align-items: start;
+    padding: 4mm; border: 0.35mm solid #d9d6f2; border-radius: 4mm; }
+  .benefits .num { width: 11mm; height: 11mm; border-radius: 50%; display: grid; place-items: center;
+    background: #5b55d6; color: #fff; font-weight: 800; font-size: 12pt; }
+  .benefits h2 { margin: 0 0 1mm; font-size: 12.5pt; }
+  .benefits p { margin: 0; font-size: 10pt; line-height: 1.4; color: #3f3d66; }
+  .phone { width: 64mm; padding: 2.6mm; border-radius: 9mm; background: #25234a; box-shadow: 0 4mm 10mm rgba(37,35,74,.25); }
+  .phone img { display: block; width: 100%; border-radius: 6.5mm; }
+  .phone-note { margin: 2.5mm 0 0; font-size: 8pt; color: #6b6a8a; text-align: center; }
+  .bottom { margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 8mm; align-items: end;
+    padding-top: 6mm; border-top: 0.35mm solid #d9d6f2; }
+  .notice { font-size: 9.5pt; line-height: 1.45; margin: 0 0 3mm; padding: 3mm 4mm; border-left: 1.2mm solid #5b55d6; background: #f4f2ff; }
+  .crisis { font-size: 9.5pt; margin: 0 0 3mm; }
+  .authors { font-size: 9pt; color: #3f3d66; margin: 0; line-height: 1.5; }
+  .qr { text-align: center; }
+  .qr img { width: 32mm; height: 32mm; display: block; border: 0.35mm solid #d9d6f2; border-radius: 2mm; padding: 1.5mm; background: #fff; }
+  .qr p { margin: 1.5mm 0 0; font-size: 9pt; font-weight: 700; }
+  .placeholder { color: #8a87a8; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="glow"></div>
+
+  <header>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e86f2"/><stop offset="1" stop-color="#7fd8c0"/></linearGradient></defs>
+      <circle cx="24" cy="24" r="23" fill="url(#g)" stroke="#25234a" stroke-width="1"/>
+      <circle cx="17" cy="20" r="3" fill="#25234a"/><circle cx="31" cy="20" r="3" fill="#25234a"/>
+      <path d="M15 28 Q24 37 33 28" fill="none" stroke="#25234a" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <p class="name">Elix</p>
+      <p class="tag">Дневник на настроението за ученици</p>
+    </div>
+  </header>
+
+  <section>
+    <h1>Разбери какво чувстваш <em>и защо</em>.</h1>
+    <p class="lead">Отбележи настроението си за 10 секунди, пиши в дневника и виж кое върви заедно с добрите и трудните ти дни.</p>
+  </section>
+
+  <div class="main">
+    <ul class="benefits">
+      <li><span class="num">1</span><div><h2>Данните остават при теб</h2><p>Изкуственият интелект работи локално, на твоя компютър. Нищо не се изпраща към външни услуги. Можеш да изтеглиш или изтриеш всичко.</p></div></li>
+      <li><span class="num">2</span><div><h2>Карта на настроението</h2><p>Колело на емоциите, промени по седмици и честни наблюдения: „вървят заедно“, а не „едното причинява другото“.</p></div></li>
+      <li><span class="num">3</span><div><h2>Малки експерименти</h2><p>Опитай една малка промяна за седмица – разходка, по-малко телефон преди сън – и виж резултата.</p></div></li>
+      <li><span class="num">4</span><div><h2>На български и английски</h2><p>Светла и тъмна тема, работи на телефон и може да се инсталира като приложение.</p></div></li>
+    </ul>
+    <div>
+      <div class="phone"><img src="../screenshots/11-phone-dashboard.png" alt="Elix на телефон: табло с настроението за днес"></div>
+      <p class="phone-note">Истински екран от приложението (примерни данни)</p>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div>
+      <p class="notice"><strong>Elix не е психолог и не поставя диагнози.</strong> Това е инструмент за самонаблюдение.</p>
+      <p class="crisis">Ако ти е много тежко: <strong>116 111</strong> (Национална телефонна линия за деца) · <strong>112</strong> при спешност.</p>
+      <p class="authors">Автори: <span class="placeholder">[Име Фамилия], [Име Фамилия]</span><br>Училище: <span class="placeholder">[име на училището, град]</span></p>
+    </div>
+    <div class="qr">
+      <img src="qr.svg" alt="QR код към адреса на Elix">
+      <p class="placeholder">[адрес на сайта]</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
