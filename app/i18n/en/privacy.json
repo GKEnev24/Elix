@@ -25,7 +25,13 @@
     "text": "The model runs on this computer. Nothing from your entries is sent to outside services.",
     "model": "Model: {model}",
     "consent": "You can turn AI analysis off at any time.",
-    "change": "Settings"
+    "change": "Settings",
+    "prohibited": "Using the AI features means following the",
+    "prohibitedLink": "Gemma Prohibited Use Policy",
+    "terms": "Gemma is provided under and subject to the",
+    "termsLink": "Gemma Terms of Use",
+    "prohibitedUrl": "https://gemma.ai/resources/prohibited-use",
+    "termsUrl": "https://gemma.ai/resources/terms"
   },
   "control": {
     "title": "You decide",

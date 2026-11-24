@@ -93,6 +93,7 @@
   <section class="card stack" id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">{{ t("settings.sections.privacy") }}</h2>
     {{ toggle("pr-ai", t("settings.privacy.aiConsent"), t("settings.privacy.aiConsentHint"), pr.ai_consent) }}
+    <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
     <p class="small muted" id="pr-ai-since">{% if pr.ai_consent and pr.consent_at %}{{ t("settings.privacy.consentSince", date=pr.consent_at|date) }}{% endif %}</p>
     {{ toggle("pr-private", t("settings.privacy.visibility"), "", pr.profile_visibility == "private") }}
     {{ toggle("pr-analytics", t("settings.privacy.analytics"), "", pr.analytics_opt_in) }}
