@@ -259,3 +259,17 @@ def test_corrections_are_remembered_and_used_as_hints(signed_in, model, app):
         ai_module.analyze_entry = original
     assert seen["exam_period"] is True
     assert seen["corrections"] and seen["corrections"][0]["user_key"] == "tiredness"
+
+
+def test_compare_uses_fixed_wording_unless_asked(signed_in, model):
+    client, _ = signed_in
+    consent(client)
+    write(client, "Tired after school.", occurred_at="2026-11-15T12:00:00Z")
+    entry = write(client).get_json()
+    before = model.calls
+    plain = client.get(f"/api/ai/compare?entry_id={entry['id']}").get_json()
+    assert model.calls == before, "the default comparison must not ask the model"
+    assert plain["text"] and plain["text_source"] == "template" and plain["previous_count"] == 1
+    worded = client.get(f"/api/ai/compare?entry_id={entry['id']}&wording=model").get_json()
+    assert model.calls == before + 1 and worded["text_source"] == "model"
+    assert worded["previous_count"] == plain["previous_count"]  # the numbers come from code either way
