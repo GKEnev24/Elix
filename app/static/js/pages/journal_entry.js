@@ -2,7 +2,7 @@
 
 import { analysisCard, compareCard, consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
-import { clear, confirmDialog, el, showError, showLoading, toast } from "../dom.js";
+import { busy, clear, confirmDialog, el, showError, showLoading, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, setCustomEmotions } from "../emotions.js";
 import { formatDate, pageData, t } from "../i18n.js";
 import { setupJournalForm } from "../journal-form.js";
@@ -104,15 +104,22 @@ async function analyze() {
   loadCompare();
 }
 
-async function loadCompare() {
+// the comparison asks the model, so it runs only when the reader asks for it
+function loadCompare() {
   const box = clear($("compare"));
   if (!aiConsent || !entry || entry.ai_status !== "ok") return;
-  try {
-    const data = await api.get("/ai/compare", { entry_id: entry.id });
-    if (data.previous_count > 0) box.append(compareCard(data));
-  } catch {
-    /* the comparison is extra; the page works without it */
-  }
+  const run = el("button", { type: "button", class: "btn btn-secondary btn-small", text: t("journal.entry.compare") });
+  run.addEventListener("click", () =>
+    busy(run, t("analysis.running"), async () => {
+      try {
+        const data = await api.get("/ai/compare", { entry_id: entry.id });
+        clear(box).append(data.previous_count > 0 ? compareCard(data) : el("p", { class: "muted small", text: t("journal.entry.compareNone") }));
+      } catch (error) {
+        toast(error.message || t("analysis.error"), "error");
+      }
+    }),
+  );
+  box.append(el("div", { class: "card stack-tight" }, [el("p", { class: "small muted", text: t("journal.entry.compareHint") }), el("div", {}, [run])]));
 }
 
 async function load() {
