@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 from typing import Any, Protocol
 
 import requests
 
-TIMEOUT_SECONDS = 60
+# On a CPU-only server one answer can take minutes; ELIX_AI_TIMEOUT raises the limit.
+TIMEOUT_SECONDS = float(os.environ.get("ELIX_AI_TIMEOUT", "60"))
 TEMPERATURE = 0.3
 # The analysis prompt with its examples is about 2800 tokens, so the default 2048
 # would cut it off. 8192 makes Ollama crash on load when free RAM is low.
@@ -32,6 +34,9 @@ QUEUE_WAIT_SECONDS = float(os.environ.get("ELIX_AI_QUEUE_WAIT", "20"))
 KEEP_ALIVE = os.environ.get("ELIX_AI_KEEP_ALIVE", "0")
 
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": "..."}
+
+
+log = logging.getLogger(__name__)
 
 
 class AIError(Exception):
@@ -125,11 +130,14 @@ class OllamaClient:
         except ModelBusy:
             raise
         except requests.Timeout:
+            log.warning("model call timed out after %s s", self.timeout)
             raise ModelUnavailable("the model did not answer in time") from None
-        except requests.RequestException:
+        except requests.RequestException as err:
+            log.warning("model server not reachable (%s)", type(err).__name__)
             raise ModelUnavailable("the model server is not reachable") from None
 
         if response.status_code != 200:
+            log.warning("model server answered with status %s", response.status_code)
             raise ModelUnavailable(f"the model server answered with status {response.status_code}")
 
         try:
