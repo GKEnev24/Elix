@@ -129,37 +129,48 @@ def _font(size: int):
     return ImageFont.load_default()
 
 
-DIAGRAM_SIZE = (1800, 560)
+DIAGRAM_SIZE = (2200, 900)
+DIAGRAM_WIDTH_CM = 15.5
 
 
 def architecture_diagram() -> io.BytesIO:
-    """Four boxes: browser, Flask, PostgreSQL and the local model, with the protocols between them."""
+    """Four boxes with room around them: browser, Flask, PostgreSQL and the local model."""
     img = Image.new("RGB", DIAGRAM_SIZE, "white")
     d = ImageDraw.Draw(img)
-    big, small = _font(46), _font(36)
-    boxes = [
-        ((40, 170), "Браузър / телефон", "HTML, CSS, JavaScript\n(инсталира се като приложение)"),
-        ((620, 170), "Flask (waitress)", "страници (Jinja2), JSON API,\nвход, ограничения, CSRF"),
-        ((1200, 30), "PostgreSQL", "записи и статистика\n(SQLAlchemy)"),
-        ((1200, 320), "Ollama: Gemma 3 4B", "анализ, чат, обобщения\n(само на този компютър)"),
-    ]
-    w, h = 560, 210
-    for (x, y), name, desc in boxes:
-        d.rounded_rectangle([x, y, x + w, y + h], radius=24, outline="black", width=4)
-        d.text((x + 22, y + 18), name, font=big, fill="black")
-        d.multiline_text((x + 22, y + 88), desc, font=small, fill="black", spacing=6)
+    big, small = _font(52), _font(40)
+    w, h = 580, 250
+    boxes = {
+        "browser": ((40, 325), "Браузър / телефон", "HTML, CSS, JavaScript\n(като приложение)"),
+        "flask": ((810, 325), "Flask (waitress)", "страници и JSON API,\nвход, CSRF, лимити"),
+        "db": ((1580, 40), "PostgreSQL", "записи и статистика\n(SQLAlchemy)"),
+        "model": ((1580, 610), "Ollama: Gemma 3 4B", "анализ, чат, обобщения\n(само на компютъра)"),
+    }
+    for (x, y), name, desc in boxes.values():
+        d.rounded_rectangle([x, y, x + w, y + h], radius=28, outline="black", width=5)
+        d.text((x + 34, y + 30), name, font=big, fill="black")
+        d.multiline_text((x + 34, y + 118), desc, font=small, fill="black", spacing=10)
 
-    def arrow(x1, y1, x2, y2, label, lx, ly):
-        d.line([x1, y1, x2, y2], fill="black", width=4)
-        angle = math.atan2(y2 - y1, x2 - x1)
-        for side in (-0.45, 0.45):
-            d.line([x2, y2, x2 - 26 * math.cos(angle + side), y2 - 26 * math.sin(angle + side)], fill="black", width=4)
-        d.text((lx, ly), label, font=small, fill="black")
+    def arrow(x1, y1, x2, y2, both=False):
+        d.line([x1, y1, x2, y2], fill="black", width=5)
+        for (ax, ay, bx, by) in ([(x1, y1, x2, y2)] + ([(x2, y2, x1, y1)] if both else [])):
+            angle = math.atan2(by - ay, bx - ax)
+            for side in (-0.42, 0.42):
+                d.line([bx, by, bx - 32 * math.cos(angle + side), by - 32 * math.sin(angle + side)],
+                       fill="black", width=5)
 
-    arrow(600, 275, 620, 275, "", 0, 0)
-    d.text((548, 215), "HTTPS", font=small, fill="black")
-    arrow(1180, 245, 1200, 160, "SQL", 1120, 165)
-    arrow(1180, 305, 1200, 400, "HTTP", 1100, 360)
+    def label(text, cx, cy):
+        box = d.textbbox((0, 0), text, font=small)
+        tw, th = box[2] - box[0], box[3] - box[1]
+        d.text((cx - tw / 2, cy - th / 2), text, font=small, fill="black")
+
+    # browser <-> Flask, label above the line
+    arrow(620, 450, 810, 450, both=True)
+    label("HTTPS", 715, 400)
+    # Flask -> PostgreSQL and Flask -> model, labels beside the lines, away from the boxes
+    arrow(1390, 390, 1580, 200, both=True)
+    label("SQL", 1440, 270)
+    arrow(1390, 510, 1580, 700, both=True)
+    label("HTTP", 1440, 630)
     buf = io.BytesIO()
     img.save(buf, "PNG")
     buf.seek(0)
@@ -262,7 +273,7 @@ def build_docx() -> Path:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             spacing(p, after=0, single=True)
             p.paragraph_format.keep_with_next = True
-            p.add_run().add_picture(architecture_diagram(), width=Cm(13))
+            p.add_run().add_picture(architecture_diagram(), width=Cm(DIAGRAM_WIDTH_CM))
             cap = doc.add_paragraph()
             cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
             spacing(cap, after=3, single=True)
@@ -340,7 +351,7 @@ def build_pdf() -> tuple[Path, int]:
                 story.append(Paragraph(f"<b>{esc(lead)}</b>{esc(text)}", bullet, bulletText="•"))
         elif kind == "diagram":
             w, h = DIAGRAM_SIZE
-            img = RLImage(architecture_diagram(), width=13 * cm, height=13 * cm * h / w)
+            img = RLImage(architecture_diagram(), width=DIAGRAM_WIDTH_CM * cm, height=DIAGRAM_WIDTH_CM * cm * h / w)
             story.append(KeepTogether([img, Paragraph(esc(block[1]), caption)]))
         elif kind == "shots":
             rows, row, caps = [], [], []
