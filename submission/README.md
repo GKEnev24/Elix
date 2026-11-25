@@ -19,10 +19,13 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 | 6 | Условия за използване на AI модела (Gemma) | `submission/licences/MODEL.md` | AI | [x] |
 | 7 | Инструкции за пускане и демонстрация | `submission/deployment/DEPLOYMENT.md` | Backend | [x] |
 | 8 | Тестови профили за журито (как се създават и включват) | `submission/deployment/JURY_ACCOUNTS.md` | Backend + Database | [x] |
-| 9 | База данни: схема и резервно копие (описание) | `submission/database/` | Database | [ ] |
+| 9 | База данни: схема, роли, миграции, резервно копие | `submission/database/README.md` | Database | [x] |
 | 10 | AI: как работи анализът, оценка, ограничения, безопасност | `submission/ai/README.md` (как работи) и `submission/ai/AI_EVALUATION.md` (от `scripts/ai_evaluation.py`) | AI | [x] |
 | 11 | Архив с изходния код (`git archive`, без тайни) | `submission/Elix-source.zip` (създава се със `python scripts/make_source_package.py`; не се качва в git) | Backend | [x] скрипт |
 | 12 | Връзка към хранилището | този файл | Backend | [x] |
+| 13 | Протокол от тестване (526 теста на SQLite и PostgreSQL, покритие 96%) | `submission/testing/TEST_REPORT.md`, `.pdf` | Database | [x] |
+| 14 | Ръководство за потребителя (BG, EN) | `submission/user-guide/` | Frontend | [x] |
+| 15 | Брошура с QR код | `submission/flyer/` | Frontend | [x] |
 
 ## Данни за попълване / Placeholders to fill in
 
