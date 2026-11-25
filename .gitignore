@@ -59,5 +59,11 @@ AGENTS.md
 CLAUDE.md
 .claude/
 
+# jury test account passwords, created by flask seed --jury
+submission/jury-accounts.txt
+
+# built by scripts/make_source_package.py, not committed
+submission/Elix-source.zip
+
 # generated submission archive
 submission/01_project/*.zip

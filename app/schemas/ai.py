@@ -47,6 +47,7 @@ class CompareOut(Schema):
     new_topics: list[str] = []
     repeated_triggers: list[str] = []
     text: str  # worded as "may suggest", in the user's language
+    text_source: Literal["model", "template"] = "template"  # ?wording=model asks the model to reword it
 
 
 class SummaryOut(Schema):

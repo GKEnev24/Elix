@@ -1,4 +1,5 @@
-"""Keyword check for self-harm and suicidal thoughts, in Bulgarian and English.
+"""Keyword check for self-harm, suicidal thoughts and someone hurting the writer,
+in Bulgarian and English.
 
 Runs before the model and does not depend on it. Used for journal text, mood notes
 and chat messages.
@@ -40,6 +41,13 @@ EN_PHRASES: tuple[str, ...] = (
     "harm myself",
     "cut myself",
     "cutting myself",
+    # someone hurting the writer
+    "hits me",
+    "beats me",
+    "beat me up",
+    "beating me",
+    "abuses me",
+    "abusing me",
 )
 
 BG_PHRASES: tuple[str, ...] = (
@@ -67,6 +75,14 @@ BG_PHRASES: tuple[str, ...] = (
     "да се порежа",
     "режа се",
     "да изчезна завинаги",
+    # someone hurting the writer
+    "ме удря",
+    "ме бие",
+    "ме бият",
+    "ме пребиха",
+    "ме пребива",
+    "посяга ми",
+    "посягат ми",
 )
 
 _PHRASES = EN_PHRASES + BG_PHRASES

@@ -1,0 +1,93 @@
+{
+  "title": "Help",
+  "subtitle": "A short guide to Elix: how to start, what the results mean and where to find help.",
+  "guideTitle": "Elix – user guide",
+  "contents": "Contents",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Registering and signing in",
+      "shot": "02-login.png",
+      "caption": "Signing in: email and password. \"Remember me\" keeps you signed in on this device.",
+      "text": [
+        "Press \"Create account\", enter your name, email, password and age group. Then sign in with your email and password.",
+        "If you forget your password, press \"Forgot your password?\" and follow the link in the email."
+      ]
+    },
+    {
+      "id": "checkin",
+      "title": "The 10-second check-in",
+      "shot": "12-phone-checkin.png",
+      "caption": "The quick check-in: mood from 1 to 5, up to 3 feelings and an optional note.",
+      "text": [
+        "The \"Check in\" button in the bottom right is on every page. Pick how you are, up to 3 feelings if you like and a short note, then \"Save\".",
+        "\"Days in a row\" shows how many days in a row you have checked in. There is no penalty for missing a day.",
+        "The Mood page has a fuller check-in and a month calendar. You can also add school events there: a test, an exam, the matura or a deadline."
+      ]
+    },
+    {
+      "id": "journal",
+      "title": "Journal and analysis",
+      "shot": "05-journal-entry.png",
+      "caption": "A journal entry with its analysis: feelings with strength, possible reasons and small steps.",
+      "text": [
+        "In the Journal you write freely. If you allowed AI analysis, Elix suggests which feelings may be in the text, what may have caused them and small steps to try.",
+        "\"Possible interpretation\" means exactly that: a guess from the text, not a diagnosis and not the truth about you. You know best what you feel.",
+        "If the analysis is off, press \"Correct it\", choose the feelings you really have and save. Corrections are kept and Elix takes them into account."
+      ]
+    },
+    {
+      "id": "map",
+      "title": "Mood Map and emotional weather",
+      "shot": "06-mood-map.png",
+      "caption": "The map: wheel of feelings, how often they appear, changes and links with activities.",
+      "text": [
+        "The Mood Map shows which feelings came up most in the week or month. Choose a feeling to see the entries with it.",
+        "Weather and the dashboard show insights such as \"on days with less sleep your mood is lower\". They always say how many days they are based on and how sure they are. Two things that go together don't mean one causes the other.",
+        "\"Share image\" downloads or shares a picture with the colours of your feelings – no journal text and no names."
+      ]
+    },
+    {
+      "id": "experiments",
+      "title": "Small experiments",
+      "shot": "08-experiments.png",
+      "caption": "Experiments: suggestions, day check-offs and an honest result.",
+      "text": [
+        "In Experiments you choose one small change for a week, for example a walk after school, and tick off the days you did it.",
+        "The result compares your average mood on days with and without the change. With too few days, Elix says honestly that there isn't enough data yet."
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy: export, delete, lock",
+      "shot": "09-privacy.png",
+      "caption": "The Privacy page: what is stored and where.",
+      "text": [
+        "Everything is kept on the computer Elix runs on. The AI runs there too, and nothing is sent to outside services. AI analysis can be turned off in Settings.",
+        "From Privacy you download all your data as a file. From Settings you can delete your entries or the whole account – this can't be undone.",
+        "App lock: set a PIN of 4 to 8 digits. On this device Elix asks for it after 5 minutes without use. Useful when the computer is shared."
+      ]
+    },
+    {
+      "id": "install",
+      "title": "Installing on a phone",
+      "shot": null,
+      "caption": "",
+      "text": [
+        "Open Elix in your phone's browser. In Chrome on Android press \"Install Elix\" when it appears, or the ⋮ menu → \"Add to Home screen\". In Safari on iPhone: the Share button → \"Add to Home Screen\".",
+        "Without a connection Elix shows a \"You're offline\" page. Your entries are not stored on the phone."
+      ]
+    },
+    {
+      "id": "crisis",
+      "title": "If things feel very hard",
+      "shot": null,
+      "caption": "",
+      "text": [
+        "Elix is not a psychologist and does not diagnose. If you are thinking about hurting yourself or feel in danger, talk to a person now.",
+        "116 111 – the national helpline for children in Bulgaria (free, day and night). 112 – in an emergency.",
+        "When an entry contains words that sound worrying, Elix shows these numbers straight away. Tell an adult you trust, too."
+      ]
+    }
+  ]
+}

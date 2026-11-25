@@ -75,3 +75,12 @@ def test_every_page_renders(signed_in, lang):
 def test_csp_header(client):
     res = client.get("/api/health")
     assert "script-src 'self'" in res.headers["Content-Security-Policy"]
+
+
+@pytest.mark.parametrize("lang", ["bg", "en"])
+def test_help_page_is_open_to_everyone(client, api_db, lang):
+    client.set_cookie("elix_lang", lang)
+    res = client.get("/help")
+    assert res.status_code == 200
+    assert f'<html lang="{lang}"' in res.get_data(as_text=True)
+    assert res.headers["Cache-Control"] == "private, no-store"

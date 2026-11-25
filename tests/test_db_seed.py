@@ -233,3 +233,64 @@ def test_demo_shows_experiments_streak_and_test_weeks(session, demo):
                                    today + timedelta(days=30))
     assert {e.kind for e in events} >= {"test", "exam", "deadline"}
     assert corrections.correction_hints(session, demo.id)
+
+
+def test_jury_accounts(session, monkeypatch, tmp_path):
+    from werkzeug.security import check_password_hash
+
+    from app.repositories import experiments, moods
+    from app.seed import JURY_DOMAIN, jury_email, seed_jury, write_jury_file
+
+    created = seed_jury(session, count=2)
+    assert [e for e, _ in created] == [jury_email(1), jury_email(2)]
+    passwords = dict(created)
+    assert len(set(passwords.values())) == 2 and all(len(p) >= 20 for p in passwords.values())
+    for email, password in created:
+        user = session.scalar(sa.select(User).where(User.email == email))
+        assert email.endswith("@" + JURY_DOMAIN)
+        assert check_password_hash(user.password_hash, password)
+        # same sample data as the demo user
+        assert moods.checkin_streak(session, user.id, user.timezone) == 12
+        assert len(experiments.list_experiments(session, user.id)) == 2
+        assert account.export_user_data(session, user.id)["privacy"]["ai_consent"] is True
+
+    # again: existing accounts are kept, only missing ones are made
+    assert [e for e, _ in seed_jury(session, count=3)] == [jury_email(3)]
+    # reset: new passwords for all
+    rebuilt = dict(seed_jury(session, count=2, reset=True))
+    assert set(rebuilt) == {jury_email(1), jury_email(2)}
+    assert rebuilt[jury_email(1)] != passwords[jury_email(1)]
+    assert session.scalar(sa.select(sa.func.count()).select_from(User)) == 3
+
+    path = write_jury_file(created, tmp_path / "jury.txt")
+    write_jury_file([(jury_email(1), "new-one")], path)
+    text = path.read_text(encoding="utf-8")
+    assert "new-one" in text and passwords[jury_email(2)] in text
+    assert passwords[jury_email(1)] not in text
+
+
+def test_jury_command_works_in_production(app, monkeypatch, tmp_path):
+    import app.seed as seed_module
+
+    monkeypatch.setattr(seed_module, "JURY_FILE", tmp_path / "jury-accounts.txt")
+    monkeypatch.delenv("ELIX_ENABLE_DEMO", raising=False)
+    with app.app_context():
+        db.create_all()
+    app.config["PRODUCTION"] = True
+    runner = app.test_cli_runner()
+    try:
+        out = runner.invoke(args=["seed", "--jury"]).output
+        assert "jury1@elix.example" in out and "demo user skipped" in out
+        assert (tmp_path / "jury-accounts.txt").read_text(encoding="utf-8").count("@elix.example") == 3
+        assert "already exist" in runner.invoke(args=["seed", "--jury"]).output
+    finally:
+        with app.app_context():
+            db.session.remove()
+            db.drop_all()
+
+
+def test_activity_tags_follow_the_entry_language(session, demo):
+    data = account.export_user_data(session, demo.id)
+    tagged = [(e["locale"], t) for e in data["journal"] for t in e["activity_tags"]]
+    assert tagged
+    assert all(t == ("спорт" if locale == "bg" else "sport") for locale, t in tagged)

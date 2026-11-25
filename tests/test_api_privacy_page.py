@@ -84,3 +84,10 @@ def test_pin_guessing_is_limited():
 def test_summary_needs_sign_in(client, api_db):
     assert client.get("/api/privacy/summary").status_code == 401
     assert client.post("/api/privacy/unlock", json={"pin": "1234"}).status_code == 401
+
+
+def test_summary_links_the_model_terms(signed_in):
+    client, _ = signed_in
+    ai = client.get("/api/privacy/summary").get_json()["ai"]
+    assert ai["terms_url"] == "https://gemma.ai/resources/terms"
+    assert ai["prohibited_use_url"] == "https://gemma.ai/resources/prohibited-use"

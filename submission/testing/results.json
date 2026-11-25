@@ -1,0 +1,195 @@
+{
+  "browser": "Google Chrome 158.0.8127.37",
+  "date": "2026-11-25",
+  "results": [
+    {
+      "id": "UI-01",
+      "title": "Landing page loads and shows the promise",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-02",
+      "title": "Language switch BG → EN keeps the page",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-03",
+      "title": "Dark theme toggle is remembered after reload",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-04",
+      "title": "Register a new account and land on the dashboard",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": "test account tester1795575743@example.org"
+    },
+    {
+      "id": "UI-05",
+      "title": "Wrong password shows an error; the right one signs in",
+      "viewport": "375 px",
+      "theme": "dark",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-06",
+      "title": "Signed-out visit to a private page goes to sign-in",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-07",
+      "title": "10-second check-in with one hand at 375 px",
+      "viewport": "375 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-08",
+      "title": "Check-in dialog works with the keyboard only",
+      "viewport": "1280 px",
+      "theme": "dark",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-09",
+      "title": "Write a journal entry with AI analysis off",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": "the new account has no AI consent, so no analysis was requested"
+    },
+    {
+      "id": "UI-10",
+      "title": "Mood calendar: change month, add and remove a school event",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-11",
+      "title": "Mood Map: week/month switch and share-image preview",
+      "viewport": "375 px",
+      "theme": "dark",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-12",
+      "title": "Statistics show insight cards with days and confidence",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": "5 insight cards (stored, template wording)"
+    },
+    {
+      "id": "UI-13",
+      "title": "Experiments: tick and untick today",
+      "viewport": "375 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-14",
+      "title": "Privacy: data export downloads a JSON file",
+      "viewport": "1280 px",
+      "theme": "dark",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": "elix-data-2026-11-25.json, 16 top-level parts"
+    },
+    {
+      "id": "UI-15",
+      "title": "App lock: turn on, lock screen, wrong and right PIN, turn off",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-16",
+      "title": "Help page in English with the crisis numbers",
+      "viewport": "375 px",
+      "theme": "dark",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-17",
+      "title": "No sideways scrolling on the main pages at 375 px (light)",
+      "viewport": "375 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": "12 pages; the assistant and analysis pages were only opened, nothing was sent"
+    },
+    {
+      "id": "UI-18",
+      "title": "No sideways scrolling on the main pages at 375 px (dark, EN)",
+      "viewport": "375 px",
+      "theme": "dark",
+      "lang": "EN",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-19",
+      "title": "Desktop pages render server-side data without waiting",
+      "viewport": "1280 px",
+      "theme": "dark",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-20",
+      "title": "Sign out returns to the landing page",
+      "viewport": "375 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": ""
+    },
+    {
+      "id": "UI-21",
+      "title": "Repeated sign-ins are slowed down with a clear message",
+      "viewport": "1280 px",
+      "theme": "light",
+      "lang": "BG",
+      "result": "Pass",
+      "notes": "“Твърде много опити. Опитай отново след N секунди” appeared 2 times during the run; waiting and retrying worked"
+    }
+  ]
+}

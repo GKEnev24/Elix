@@ -87,6 +87,25 @@ def _five(value: float | None) -> float | None:
     return None if value is None else round(value + 3, 2)
 
 
+def _metric_name(target: str) -> str:
+    """What the result sentence calls the watched measure: a key the wording knows, or a translated name."""
+    from app.ai.experiments import METRIC_NAMES
+
+    if target == "mood_score":
+        return "mood"
+    if target in METRIC_NAMES.get(_locale(), {}):
+        return target
+    try:
+        from app.i18n import t as translate
+
+        name = translate(f"emotions.factor.{target}", locale=_locale())
+    except ImportError:
+        return target
+    if name == f"emotions.factor.{target}":
+        return target
+    return name[:1].lower() + name[1:]  # it sits in the middle of a sentence
+
+
 def result(row) -> ExperimentResultOut:
     data = experiments_repo.experiment_result(db.session, user_id(), row.id, user_tz())
     target = data["target_result"]
@@ -94,7 +113,7 @@ def result(row) -> ExperimentResultOut:
     text = ai.phrase_experiment_result(
         {
             "id": row.title,  # the stored title is used in the wording
-            "metric": row.target,
+            "metric": _metric_name(row.target),
             "n_with": target["n_done"],
             "n_without": target["n_other"],
             "difference": target["difference"],
