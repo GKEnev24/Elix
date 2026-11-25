@@ -64,6 +64,3 @@ submission/jury-accounts.txt
 
 # built by scripts/make_source_package.py, not committed
 submission/Elix-source.zip
-
-# generated submission archive
-submission/01_project/*.zip
