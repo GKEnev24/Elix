@@ -58,3 +58,6 @@ instance/
 AGENTS.md
 CLAUDE.md
 .claude/
+
+# generated submission archive
+submission/01_project/*.zip
