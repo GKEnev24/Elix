@@ -31,11 +31,7 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 
 Попълнени: автори Галин Енев и Мария Павлова (10 клас, ПГКПИ, гр. Бургас), ръководител Росица Бъндева, категория „Софтуерно приложение“, Бургас, 2026.
 
-Остава / Still open:
-
-| Поле / Field | Текст за търсене / Placeholder | Къде / Where |
-|---|---|---|
-| Имейл за контакт (автор или ръководител) | `[ИМЕЙЛ ЗА КОНТАКТ]` | `scripts/build_documentation.py`, после пуснете скрипта отново |
+Имейл за контакт: GKEnev24@codingburgas.bg. Няма останали данни за попълване. / Nothing left to fill in.
 
 ## Правила / Rules
 
