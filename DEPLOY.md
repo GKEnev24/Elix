@@ -46,3 +46,14 @@ On a CPU-only VM one AI answer can take a minute or more. `.env` therefore sets
 `ELIX_AI_TIMEOUT=240` (seconds), `ELIX_AI_KEEP_ALIVE=24h` (keep the model loaded)
 and `AI_MAX_CONCURRENT=1`. If the chat says it cannot answer, look at
 `sudo journalctl -u elix -n 40 --no-pager | grep -i model`.
+
+## AI on a PC with a GPU (recommended for the defence)
+
+The server has no GPU, so answers take minutes. A PC with an NVIDIA GPU answers in seconds.
+
+1. On the PC: install Ollama and `ollama pull gemma3:4b`. Keep the PC awake and online.
+2. On the PC, leave this running (PowerShell): `powershell -ExecutionPolicy Bypass -File deploy\tunnel.ps1 -Key C:\path\elix-key.pem`
+3. On the server (once): `sudo bash deploy/model-source.sh tunnel`
+
+Back to the server's own model: `sudo bash deploy/model-source.sh local`.
+While the tunnel is down the chat shows its "cannot answer" message, nothing else breaks.
