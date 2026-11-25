@@ -1256,7 +1256,8 @@ fieldset:disabled .input {
   cursor: pointer;
 }
 
-.switch-row input {
+/* plain checkboxes only: the .switch size must not be overridden */
+.switch-row input[type="checkbox"]:not(.switch) {
   width: 22px;
   height: 22px;
   margin-top: 2px;
