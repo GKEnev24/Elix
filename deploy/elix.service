@@ -1,0 +1,17 @@
+[Unit]
+Description=Elix web app
+After=network.target postgresql.service ollama.service
+Wants=postgresql.service ollama.service
+
+[Service]
+User=elix
+WorkingDirectory=/opt/elix
+EnvironmentFile=/opt/elix/.env
+ExecStart=/opt/elix/.venv/bin/python serve.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
