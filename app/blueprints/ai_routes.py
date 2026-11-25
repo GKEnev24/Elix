@@ -63,6 +63,15 @@ def _locale() -> str:
         return "bg"
 
 
+class _NoModel:
+    """A model client that is never available, so the AI functions use their fixed wording."""
+
+    def chat_json(self, messages, schema):
+        raise ai.ModelUnavailable("fixed wording requested")
+
+    chat_text = chat_json
+
+
 def _recent_entries(days: int = RECENT_DAYS):
     end = datetime.now(UTC)
     return journal_repo.entries_between(db.session, user_id(), end - timedelta(days=days), end)
@@ -126,13 +135,14 @@ def compare():
         for p in journal_repo.previous_entries(db.session, user_id(), entry.id, limit=6)
         if p.id != entry.id
     ][:5]
-    with ai_bridge.model_call():
-        result = ai.compare_with_previous(
-            ai_bridge.entry_input(entry),
-            [ai_bridge.entry_input(p) for p in previous],
-            _locale(),
-            client=ai_bridge.client(),
-        )
+    args = (ai_bridge.entry_input(entry), [ai_bridge.entry_input(p) for p in previous], _locale())
+    if request.args.get("wording") == "model":
+        # only on an explicit request: the model rewords the comparison (graphics memory, seconds)
+        with ai_bridge.model_call():
+            result = ai.compare_with_previous(*args, client=ai_bridge.client())
+    else:
+        # default: the same numbers in fixed sentences, instant, no model
+        result = ai.compare_with_previous(*args, client=_NoModel())
     return send(
         CompareOut(
             entry_id=entry.id,
@@ -144,6 +154,7 @@ def compare():
             new_topics=result.new_topics,
             repeated_triggers=result.repeated_triggers,
             text=result.text,
+            text_source="model" if result.source == "model" else "template",
         )
     )
 

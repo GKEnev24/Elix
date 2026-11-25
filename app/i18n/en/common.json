@@ -22,7 +22,8 @@
     "logout": "Sign out",
     "account": "Account",
     "experiments": "Experiments",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "help": "Help"
   },
   "navShort": {
     "dashboard": "Home",

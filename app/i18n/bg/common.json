@@ -22,7 +22,8 @@
     "logout": "Изход",
     "account": "Профил",
     "experiments": "Експерименти",
-    "privacy": "Поверителност"
+    "privacy": "Поверителност",
+    "help": "Помощ"
   },
   "navShort": {
     "dashboard": "Табло",

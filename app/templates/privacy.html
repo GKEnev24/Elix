@@ -31,6 +31,7 @@
     <p>{{ t("privacy.ai.text") }}</p>
     <p class="small muted" id="ai-model">{% if s and s.ai and s.ai.model %}{{ t("privacy.ai.model", model=s.ai.model) }}{% endif %}</p>
     <p class="small muted">{{ t("privacy.ai.consent") }} <a href="/settings#privacy">{{ t("privacy.ai.change") }}</a></p>
+    <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (s.ai.prohibited_use_url if s and s.ai and s.ai.prohibited_use_url else t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (s.ai.terms_url if s and s.ai and s.ai.terms_url else t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
   </section>
 </div>
 

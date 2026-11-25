@@ -11,13 +11,13 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Scrollbars: thin, soft accent thumb on a transparent track; follows the light and dark theme */
+/* slim scrollbars in the accent colour, for the page and for every scrolling box */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
 }
 
-/* older WebKit browsers ignore scrollbar-color; they use these instead */
+/* browsers without the standard properties */
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;
@@ -29,15 +29,19 @@ html {
   }
 
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--accent) 55%, transparent);
     border: 2px solid transparent;
-    background-clip: content-box;
     border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 55%, transparent) padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent);
-    background-clip: content-box;
+    background: var(--accent) padding-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 

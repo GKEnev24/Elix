@@ -54,6 +54,9 @@
     "analyze": "Analyse this entry",
     "analyzing": "Reading your entry… this can take up to a minute.",
     "retry": "Try the analysis again",
-    "failed": "The analysis did not work this time. Your entry is saved."
+    "failed": "The analysis did not work this time. Your entry is saved.",
+    "compare": "Compare with earlier entries",
+    "compareHint": "See how this entry relates to your last few.",
+    "compareNone": "There are no earlier entries to compare with yet."
   }
 }
