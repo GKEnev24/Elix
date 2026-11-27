@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "_render.html" import chip, mood_face, empty %}
+{% from "_render.html" import chip, mood_face, face, empty %}
 {% set active = "mood" %}
 {% set pd = page_data if page_data is defined else {} %}
+{% set MOOD_FACE = {1: "sadness", 2: "disappointment", 3: "confusion", 4: "calm", 5: "joy"} %}
 {% set emotions = pd.emotions or {"items": []} %}
 {% set ALL_KEYS = ["joy", "gratitude", "pride", "excitement", "calm", "confusion", "tiredness", "disappointment", "sadness", "anxiety", "stress", "anger", "loneliness", "fear"] + (emotions["items"]|rejectattr("is_builtin")|map(attribute="key")|list) %}
 {% macro calendar(data, y, m, today_key, events=[]) -%}
@@ -23,7 +24,7 @@
   {%- set level = [[info.avg_mood|round|int, 1]|max, 5]|min if info else 0 -%}
   {%- set evs = by_event.get(key, []) -%}
   {%- if evs %}{% set label = label ~ ". " ~ evs|map(attribute="title")|join(", ") %}{% endif -%}
-  <span class="cal-cell{% if info %} cal-has{% if level >= 4 %} cal-strong{% endif %}{% endif %}{% if key == today_key %} cal-today{% endif %}{% if evs %} cal-event cal-event-{{ evs[0].kind }}{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--level: {{ level }}"{% endif %}><span>{{ day }}</span></span>
+  <span class="cal-cell cal-day{% if info %} cal-has{% endif %}{% if key == today_key %} cal-today{% endif %}{% if key > today_key %} cal-future{% endif %}{% if evs %} cal-event cal-event-{{ evs[0].kind }}{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--mood: {{ emotion_color(MOOD_FACE[level]) }}; --i: {{ day }}"{% endif %}><span class="cal-num">{{ day }}</span>{% if info %}<span class="cal-face">{{ face(MOOD_FACE[level], 28) }}</span>{% if info["count"] > 1 %}<span class="cal-count" aria-hidden="true">{{ info["count"] }}</span>{% endif %}{% endif %}</span>
   {%- endfor -%}
 </div>
 {%- endmacro %}
@@ -108,7 +109,11 @@
     </div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
     <div class="day-panel stack-tight" id="day-panel" aria-live="polite"><p class="hint">{{ t("mood.calendar.pick") }}</p></div>
-    <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-matura"></span> {{ t("mood.school.kind.matura") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
+    <div class="cal-mix" id="cal-mix" role="group" aria-label="{{ t('mood.calendar.mix') }}" hidden></div>
+    <ul class="plain-list cal-legend" aria-label="{{ t('mood.calendar.legend') }}">
+      {% for value in range(1, 6) %}<li>{{ mood_face(value, 18) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></li>{% endfor %}
+      {% for kind in ["exam", "test", "matura", "deadline"] %}<li><span class="cal-key cal-event-{{ kind }}"></span><span>{{ t("mood.school.kind." ~ kind) }}</span></li>{% endfor %}
+    </ul>
 
     <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
       <summary class="strong">{{ t("mood.school.title") }}</summary>
