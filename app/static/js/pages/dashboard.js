@@ -238,8 +238,8 @@ function renderRecent(entries) {
         el("li", {}, [
           el("a", { class: "entry hover-lift", href: `/journal/${encodeURIComponent(entry.id)}` }, [
             el("span", { class: "muted small", text: formatDateTime(entry.occurred_at) }),
-            el("span", { class: "strong", text: entry.title || t("dashboard.recent.untitled") }),
-            el("span", { class: "muted clamp", text: entry.excerpt }),
+            el("span", { class: "strong", "data-translate": true, text: entry.title || t("dashboard.recent.untitled") }),
+            el("span", { class: "muted clamp", "data-translate": true, text: entry.excerpt }),
             entry.emotions.length > 0 &&
               el(
                 "span",

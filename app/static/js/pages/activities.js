@@ -206,7 +206,7 @@ function goalItem(goal) {
       toast(error.message || t("wellbeing.goals.error"), "error");
     }
   });
-  const li = el("li", { class: `goal${done ? " goal-done" : ""}` }, [check, el("label", { for: `goal-${goal.id}`, text: goal.text }), remove]);
+  const li = el("li", { class: `goal${done ? " goal-done" : ""}` }, [check, el("label", { for: `goal-${goal.id}`, "data-translate": true, text: goal.text }), remove]);
   return li;
 }
 

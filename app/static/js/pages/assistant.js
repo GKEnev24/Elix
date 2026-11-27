@@ -16,7 +16,7 @@ function bubble(message) {
   const mine = message.role === "user";
   return el("li", { class: `msg ${mine ? "msg-user" : "msg-bot"} animate-rise` }, [
     el("span", { class: "sr-only", text: `${mine ? t("assistant.you") : t("assistant.bot")}: ` }),
-    el("p", { class: "msg-text", text: message.content }),
+    el("p", { class: "msg-text", "data-translate": true, text: message.content }),
     message.created_at && el("time", { class: "msg-time", datetime: message.created_at, text: formatDateTime(message.created_at) }),
   ]);
 }

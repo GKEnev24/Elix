@@ -156,7 +156,7 @@ tests/            тестове
 | Табло | `GET /api/dashboard` |
 | Настроение | `GET/POST /api/moods`, `GET/PATCH/DELETE /api/moods/<id>`, `GET /api/moods/calendar?month=YYYY-MM`, `GET/POST /api/emotions`, `DELETE /api/emotions/<id>` |
 | Дневник | `GET/POST /api/journal`, `GET/PATCH/DELETE /api/journal/<id>`, `POST /api/journal/<id>/analyze`, `POST /api/journal/<id>/analysis/confirm` |
-| AI | `POST /api/ai/analyze`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
+| AI | `POST /api/ai/analyze`, `POST /api/ai/translate`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
 | Дейности | `GET/PUT /api/activities?date=YYYY-MM-DD`, `GET /api/activities/range` |
 | Статистика | `GET /api/stats/overview`, `/distribution`, `/trend`, `/compare-weeks`, `/correlations`, `GET /api/reports/progress.pdf` |
 | Карта на настроението | `GET /api/moodmap?period=week|month`, `GET /api/moodmap/emotion/<key>` |
@@ -393,7 +393,7 @@ Everything is under `/api`, takes and returns JSON and needs a signed-in user (e
 | Dashboard | `GET /api/dashboard` |
 | Mood | `GET/POST /api/moods`, `GET/PATCH/DELETE /api/moods/<id>`, `GET /api/moods/calendar?month=YYYY-MM`, `GET/POST /api/emotions`, `DELETE /api/emotions/<id>` |
 | Journal | `GET/POST /api/journal`, `GET/PATCH/DELETE /api/journal/<id>`, `POST /api/journal/<id>/analyze`, `POST /api/journal/<id>/analysis/confirm` |
-| AI | `POST /api/ai/analyze`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
+| AI | `POST /api/ai/analyze`, `POST /api/ai/translate`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
 | Activities | `GET/PUT /api/activities?date=YYYY-MM-DD`, `GET /api/activities/range` |
 | Statistics | `GET /api/stats/overview`, `/distribution`, `/trend`, `/compare-weeks`, `/correlations`, `GET /api/reports/progress.pdf` |
 | Mood Map | `GET /api/moodmap?period=week|month`, `GET /api/moodmap/emotion/<key>` |

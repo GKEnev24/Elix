@@ -28,7 +28,7 @@ from .api import api_error, user_id
 # their own limits per user and per address, and only a few calls run at once.
 
 
-def _user_key() -> str:
+def user_key() -> str:
     if current_user.is_authenticated:
         return f"user:{current_user.id}"
     return f"ip:{request.remote_addr}"
@@ -40,7 +40,7 @@ def _ai_limit() -> str:
 
 def ai_limited(view):
     """Decorator for every route that may call the model."""
-    per_user = limiter.limit(_ai_limit, key_func=_user_key, scope="ai-user")
+    per_user = limiter.limit(_ai_limit, key_func=user_key, scope="ai-user")
     per_address = limiter.limit("60 per minute", scope="ai-address")
     return per_address(per_user(view))
 

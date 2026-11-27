@@ -24,6 +24,8 @@ export function setupJournalForm({ entry = null, aiConsent = true, onSaved, onCa
   $("entry-title").value = entry ? entry.title || "" : "";
   body.value = entry ? entry.body : "";
   $("entry-when").value = localInputValue(entry ? new Date(entry.occurred_at) : new Date());
+  // the optional extras stay folded away unless the entry already uses them
+  $("entry-more").open = Boolean(entry && (entry.title || (entry.activity_tags || []).length));
 
   const count = () => {
     counter.textContent = t("journal.form.counter", { count: body.value.length });

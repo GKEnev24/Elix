@@ -14,17 +14,17 @@
 <div id="entry" data-entry-id="{{ entry_id }}" class="split split-wide">
   <article class="card stack" aria-labelledby="entry-heading" id="entry-view">
     {% if entry %}
-    <h1 id="entry-heading">{{ entry.title or t("journal.untitled") }}</h1>
+    <h1 id="entry-heading" data-translate>{{ entry.title or t("journal.untitled") }}</h1>
     <div id="entry-content" class="stack">
       <p class="small muted"><time datetime="{{ entry.occurred_at }}">{{ t("journal.entry.written", date=entry.occurred_at|date ~ ", " ~ (entry.occurred_at|datetime).split(", ")[-1]) }}</time></p>
-      <div class="entry-body">{{ entry.body }}</div>
+      <div class="entry-body" data-translate>{{ entry.body }}</div>
       {% if entry.emotion_tags or entry.activity_tags %}
       <div class="chips">{% for key in entry.emotion_tags %}{{ chip(key, None, emotions) }}{% endfor %}{% for tag in entry.activity_tags %}<span class="chip chip-tone">{{ tag }}</span>{% endfor %}</div>
       {% endif %}
       <div class="row"><button type="button" class="btn btn-secondary btn-small">{{ t("journal.entry.edit") }}</button><button type="button" class="btn btn-danger btn-small">{{ t("journal.entry.delete") }}</button></div>
     </div>
     {% else %}
-    <h1 id="entry-heading"><span class="skeleton" aria-hidden="true"></span><span class="sr-only">{{ t("common.state.loading") }}</span></h1>
+    <h1 id="entry-heading" data-translate><span class="skeleton" aria-hidden="true"></span><span class="sr-only">{{ t("common.state.loading") }}</span></h1>
     <div id="entry-content" class="stack"></div>
     {% endif %}
   </article>

@@ -40,7 +40,8 @@
     "cancel": "Cancel",
     "bodyRequired": "Write at least a few words.",
     "saved": "Entry saved.",
-    "aiOff": "Analysis is switched off. You can turn it on in the settings."
+    "aiOff": "Analysis is switched off. You can turn it on in the settings.",
+    "more": "Title, activities and time"
   },
   "entry": {
     "back": "Back to the journal",

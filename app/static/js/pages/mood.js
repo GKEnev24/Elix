@@ -42,7 +42,7 @@ function allKeys() {
   return [...EMOTION_KEYS, ...custom.map((c) => c.key)];
 }
 
-picker = emotionPicker({ keys: allKeys() });
+picker = emotionPicker({ keys: allKeys(), intensity: false, max: 3, label: t("mood.form.emotionsOptional") });
 $("picker").replaceChildren(picker.element);
 
 function resetForm() {
@@ -55,6 +55,7 @@ function resetForm() {
   $("save").textContent = t("mood.form.save");
   $("cancel-edit").hidden = true;
   $("form-error").hidden = true;
+  $("when-more").open = false;
 }
 
 function startEdit(item) {
@@ -66,6 +67,7 @@ function startEdit(item) {
   $("form-title").textContent = t("mood.form.editTitle");
   $("save").textContent = t("mood.form.update");
   $("cancel-edit").hidden = false;
+  $("when-more").open = true;
   $("form-title").scrollIntoView({ behavior: "smooth", block: "start" });
   $("mood-buttons").querySelector("button").focus({ preventScroll: true });
 }
@@ -75,21 +77,22 @@ $("cancel-edit").addEventListener("click", resetForm);
 $("mood-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const emotions = picker.value();
-  const problem = !mood ? t("mood.form.needMood") : !emotions.length ? t("mood.form.needEmotion") : "";
+  const problem = !mood ? t("mood.form.needMood") : ""; // emotions are optional
   $("form-error").textContent = problem;
   $("form-error").hidden = !problem;
   if (problem) return;
 
   const body = {
     mood,
-    emotions,
+    emotions: emotions.length ? emotions : undefined,
     note: $("note").value.trim() || null,
     occurred_at: $("when").value ? new Date($("when").value).toISOString() : undefined,
   };
 
   await busy($("save"), t("common.state.saving"), async () => {
     try {
-      const saved = editing ? await api.patch(`/moods/${encodeURIComponent(editing)}`, body) : await api.post("/moods", body);
+      // a new check-in goes through /checkin, where only the mood is required
+      const saved = editing ? await api.patch(`/moods/${encodeURIComponent(editing)}`, body) : (await api.post("/checkin", body)).entry;
       toast(t(editing ? "mood.form.updated" : "mood.form.saved"), "success");
       clear($("crisis-slot"));
       if (saved && saved.crisis) $("crisis-slot").append(crisisCard());
@@ -462,7 +465,7 @@ function moodRow(item, withDate) {
     el("div", { class: "grow stack-tight" }, [
       el("p", { class: "small muted" }, [el("time", { datetime: item.occurred_at, text: when })]),
       el("div", { class: "chips" }, item.emotions.map((e) => emotionChip(e.key, e.intensity))),
-      item.note && el("p", { class: "small", text: item.note }),
+      item.note && el("p", { class: "small", "data-translate": true, text: item.note }),
     ]),
     el("div", { class: "day-actions" }, [edit, remove]),
   ]);
@@ -473,8 +476,8 @@ function entryRow(entry) {
     el("a", { class: "day-item day-link", href: `/journal/${encodeURIComponent(entry.id)}` }, [
       el("span", { class: "day-icon", "aria-hidden": "true", text: "✎" }),
       el("div", { class: "grow" }, [
-        el("p", { class: "strong", text: entry.title || t("dashboard.recent.untitled") }),
-        el("p", { class: "small muted day-excerpt", text: entry.excerpt }),
+        el("p", { class: "strong", "data-translate": true, text: entry.title || t("dashboard.recent.untitled") }),
+        el("p", { class: "small muted day-excerpt", "data-translate": true, text: entry.excerpt }),
       ]),
     ]),
   ]);
@@ -488,6 +491,7 @@ function addForDay(key) {
     const now = new Date();
     day.setHours(now.getHours(), now.getMinutes());
     $("when").value = localInputValue(day);
+    $("when-more").open = true;
     $("form-title").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   return button;

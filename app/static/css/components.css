@@ -1749,3 +1749,10 @@ body.is-locked {
 .why {
   margin-top: 4px;
 }
+
+/* text the local model translated into the page language; the original is in the tooltip */
+.is-translated {
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+

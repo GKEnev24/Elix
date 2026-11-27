@@ -51,5 +51,6 @@
     "test": "Tests",
     "exam": "Exams",
     "matura": "Matura"
-  }
+  },
+  "more": "More details"
 }

@@ -1,4 +1,5 @@
-// Emotion picker: chips to choose emotions, each chosen one gets a 1-5 intensity.
+// Emotion picker: chips to choose emotions, each chosen one gets a 1-5 intensity
+// (or a fixed 3 when the picker is made with intensity: false, for quick check-ins).
 // Used by the mood tracker and by "correct the AI result".
 
 import { el } from "./dom.js";
@@ -7,8 +8,8 @@ import { t } from "./i18n.js";
 
 let uid = 0;
 
-// options: { keys, selected: [{key, intensity}], max, onChange, label }
-export function emotionPicker({ keys = EMOTION_KEYS, selected = [], max = 6, onChange, label } = {}) {
+// options: { keys, selected: [{key, intensity}], max, onChange, label, intensity }
+export function emotionPicker({ keys = EMOTION_KEYS, selected = [], max = 6, onChange, label, intensity: withIntensity = true } = {}) {
   const id = `picker-${(uid += 1)}`;
   const chosen = new Map(selected.map((e) => [e.key, e.intensity]));
   const chipsBox = el("div", { class: "chips", role: "group", "aria-labelledby": `${id}-label` });
@@ -22,6 +23,7 @@ export function emotionPicker({ keys = EMOTION_KEYS, selected = [], max = 6, onC
   const emit = () => onChange && onChange(value());
 
   function drawSliders() {
+    if (!withIntensity) return;
     sliders.replaceChildren(
       ...[...chosen.entries()].map(([key, intensity]) => {
         const inputId = `${id}-${key.replace(/[^\w-]/g, "_")}`;

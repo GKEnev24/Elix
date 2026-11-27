@@ -19,8 +19,8 @@ function entryCard(entry) {
   return el("li", {}, [
     el("a", { class: "entry card hover-lift animate-rise", href: `/journal/${encodeURIComponent(entry.id)}` }, [
       el("span", { class: "small muted" }, [el("time", { datetime: entry.occurred_at, text: formatDateTime(entry.occurred_at) })]),
-      el("span", { class: "entry-title", text: entry.title || t("journal.untitled") }),
-      el("span", { class: "muted clamp", text: entry.excerpt }),
+      el("span", { class: "entry-title", "data-translate": true, text: entry.title || t("journal.untitled") }),
+      el("span", { class: "muted clamp", "data-translate": true, text: entry.excerpt }),
       el("span", { class: "chips" }, [
         ...emotions.slice(0, 4).map((e) => emotionChip(e.key, e.intensity)),
         ...entry.activity_tags.slice(0, 3).map((tag) => el("span", { class: "chip chip-tone", text: tag })),

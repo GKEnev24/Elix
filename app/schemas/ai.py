@@ -35,6 +35,17 @@ class AnalyzeOut(Schema):
     analysis: AnalysisOut
 
 
+class TranslateIn(Schema):
+    """POST /api/ai/translate: the user's own texts, shown in the page language."""
+
+    items: Annotated[list[Annotated[str, Field(max_length=5000)]], Field(min_length=1, max_length=30)]
+    target: Locale
+
+
+class TranslateOut(Schema):
+    items: list[str]  # same order; a text already in the target language comes back unchanged
+
+
 class CompareOut(Schema):
     """GET /api/ai/compare?entry_id=: this entry against the earlier ones."""
 

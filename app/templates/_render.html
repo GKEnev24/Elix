@@ -49,8 +49,8 @@
 <li>
   <a class="entry{% if card %} card{% endif %} hover-lift" href="/journal/{{ entry.id }}">
     <span class="small muted"><time datetime="{{ entry.occurred_at }}">{{ entry.occurred_at|datetime }}</time></span>
-    <span class="entry-title">{{ entry.title or t(untitled) }}</span>
-    <span class="muted clamp">{{ entry.excerpt }}</span>
+    <span class="entry-title" data-translate>{{ entry.title or t(untitled) }}</span>
+    <span class="muted clamp" data-translate>{{ entry.excerpt }}</span>
     <span class="chips">
       {%- for e in shown[:4] %}{{ chip(e.key, e.intensity, emotions) }}{% endfor -%}
       {%- if not shown %}{% for key in entry.emotion_tags[:4] %}{{ chip(key, None, emotions) }}{% endfor %}{% endif -%}
