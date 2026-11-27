@@ -57,7 +57,7 @@ function drawEntry() {
   // the parts as children of one wrapper: el() skips the empty ones (append would print "false")
   const parts = [
     el("p", { class: "small muted" }, [el("time", { datetime: entry.occurred_at, text: t("journal.entry.written", { date: formatDate(entry.occurred_at, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }) })]),
-    el("div", { class: "entry-body", text: entry.body }),
+    el("div", { class: "entry-body", "data-translate": true, text: entry.body }),
     (entry.emotion_tags.length > 0 || entry.activity_tags.length > 0) &&
       el("div", { class: "chips" }, [
         ...entry.emotion_tags.map((key) => emotionChip(key)),

@@ -56,7 +56,6 @@
             <div class="stack-tight"></div>
           </div>
         </div>
-        <p class="hint">{{ t("mood.form.emotionsHint") }}</p>
 
         <details class="disclosure" id="custom">
           <summary>{{ t("mood.custom.add") }}</summary>
@@ -83,10 +82,13 @@
           <label for="note">{{ t("mood.form.note") }}</label>
           <textarea class="input input-short" id="note" maxlength="500" placeholder="{{ t('mood.form.notePlaceholder') }}"></textarea>
         </div>
-        <div class="field">
-          <label for="when">{{ t("mood.form.when") }}</label>
-          <input class="input" id="when" type="datetime-local">
-        </div>
+        <details class="disclosure" id="when-more">
+          <summary>{{ t("mood.form.otherTime") }}</summary>
+          <div class="field">
+            <label for="when">{{ t("mood.form.when") }}</label>
+            <input class="input" id="when" type="datetime-local">
+          </div>
+        </details>
         <p class="field-error" id="form-error" role="alert" hidden></p>
         <div id="crisis-slot"></div>
         <div class="row">

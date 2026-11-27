@@ -30,8 +30,9 @@ function emotionTiles(emotions) {
   );
 }
 
-function plainChips(items, tone = "") {
-  return el("div", { class: "chips" }, items.map((text) => el("span", { class: `chip ${tone}`, text })));
+// own: free text from the entry or the model (shown in the page language), not a fixed key
+function plainChips(items, tone = "", own = false) {
+  return el("div", { class: "chips" }, items.map((text) => el("span", { class: `chip ${tone}`, "data-translate": own, text })));
 }
 
 function suggestions(list) {
@@ -41,7 +42,7 @@ function suggestions(list) {
     list.map((s) =>
       el("li", {}, [
         el("span", { class: "suggestion-dot", "aria-hidden": "true" }),
-        el("div", {}, [el("span", { class: "strong", text: `${suggestionName(s.type)}. ` }), el("span", { text: s.text })]),
+        el("div", {}, [el("span", { class: "strong", text: `${suggestionName(s.type)}. ` }), el("span", { "data-translate": true, text: s.text })]),
       ]),
     ),
   );
@@ -128,9 +129,9 @@ export function analysisCard(analysis, { entryId } = {}) {
       parts.push(crisisCard());
     } else {
       if (current.triggers.length) parts.push(section(t("analysis.triggers"), plainChips(current.triggers.map(triggerName), "chip-tone")));
-      if (current.stress_factors && current.stress_factors.length) parts.push(section(t("analysis.stressFactors"), plainChips(current.stress_factors)));
-      if (current.topics && current.topics.length) parts.push(section(t("analysis.topics"), plainChips(current.topics)));
-      if (current.reflection) parts.push(el("div", { class: "card card-reflection stack-tight" }, [el("h3", { text: t("analysis.reflection") }), el("p", { text: current.reflection })]));
+      if (current.stress_factors && current.stress_factors.length) parts.push(section(t("analysis.stressFactors"), plainChips(current.stress_factors, "", true)));
+      if (current.topics && current.topics.length) parts.push(section(t("analysis.topics"), plainChips(current.topics, "", true)));
+      if (current.reflection) parts.push(el("div", { class: "card card-reflection stack-tight" }, [el("h3", { text: t("analysis.reflection") }), el("p", { "data-translate": true, text: current.reflection })]));
       if (current.suggestions.length) parts.push(section(t("analysis.suggestions"), suggestions(current.suggestions)));
     }
 

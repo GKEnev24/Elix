@@ -172,7 +172,7 @@ def test_demo_user_is_complete(session, demo):
     assert data["privacy"]["ai_consent"] is True
     assert len(data["journal"]) >= 34 and len(data["daily_factors"]) == DAYS
     assert len(data["moods"]) >= 25
-    assert {e["locale"] for e in data["journal"]} == {"bg", "en"}
+    assert {e["locale"] for e in data["journal"]} == {"bg"}  # the demo is in one language
     assert all(e["analysis"] for e in data["journal"])
     assert any(e["user_emotions"] for e in data["journal"])
     assert data["goals"] and data["conversations"] and data["custom_emotions"]

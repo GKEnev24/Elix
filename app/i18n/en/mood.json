@@ -17,7 +17,9 @@
     "saved": "Check-in saved.",
     "updated": "Check-in updated.",
     "needEmotion": "Pick at least one emotion.",
-    "needMood": "Pick an overall mood."
+    "needMood": "Pick an overall mood.",
+    "emotionsOptional": "Emotions (optional)",
+    "otherTime": "A different day or time?"
   },
   "custom": {
     "add": "Add your own emotion",

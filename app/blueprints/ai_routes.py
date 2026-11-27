@@ -16,7 +16,7 @@ from app.repositories import UnknownEmotion
 from app.repositories import emotions as emotions_repo
 from app.repositories import moods as moods_repo
 from app.services.serialize import mood_out
-from app.extensions import db
+from app.extensions import db, limiter
 from app.repositories import NotFound
 from app.repositories import chat as chat_repo
 from app.repositories import factors as factors_repo
@@ -41,6 +41,8 @@ from app.schemas.ai import (
     RecommendationOut,
     RecommendationsOut,
     SummaryOut,
+    TranslateIn,
+    TranslateOut,
 )
 from app.schemas.common import OkOut
 from app.schemas.journal import AnalysisOut
@@ -80,6 +82,26 @@ def _recent_entries(days: int = RECENT_DAYS):
 def _recent_factors(days: int = RECENT_DAYS):
     end = datetime.now(UTC).date()
     return factors_repo.factors_range(db.session, user_id(), end - timedelta(days=days), end)
+
+
+# -------------------------------------------------------------- translation
+
+
+@bp.post("/ai/translate")
+@login_required
+@limiter.limit("40 per minute; 600 per day", key_func=ai_bridge.user_key, scope="ai-translate")
+def translate():
+    """The user's own texts in the page language (a Bulgarian entry in the English interface)."""
+    ai_bridge.require_consent()
+    data = body(TranslateIn)
+    try:
+        with ai_bridge.model_call():
+            items = ai.translate_texts(data.items, data.target, client=ai_bridge.client())
+    except getattr(ai, "ModelBusy", ()):
+        raise api_error("ai_busy", 503) from None
+    except ai.AIError:
+        raise api_error("ai_unavailable", 503) from None
+    return send(TranslateOut(items=items))
 
 
 # -------------------------------------------------------------- analysis
