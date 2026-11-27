@@ -26,23 +26,24 @@
     <p class="small muted">{{ t("privacy.stored.where") }}</p>
   </section>
 
-  <section class="card card-highlight stack" aria-labelledby="ai-title">
-    <h2 id="ai-title">{{ icon("privacy") }} {{ t("privacy.ai.title") }}</h2>
-    <p>{{ t("privacy.ai.text") }}</p>
-    <p class="small muted" id="ai-model">{% if s and s.ai and s.ai.model %}{{ t("privacy.ai.model", model=s.ai.model) }}{% endif %}</p>
-    <p class="small muted">{{ t("privacy.ai.consent") }} <a href="/settings#privacy">{{ t("privacy.ai.change") }}</a></p>
-    <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (s.ai.prohibited_use_url if s and s.ai and s.ai.prohibited_use_url else t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (s.ai.terms_url if s and s.ai and s.ai.terms_url else t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
+  <div class="stack">
+    <section class="card card-highlight stack" aria-labelledby="ai-title">
+      <h2 id="ai-title">{{ icon("privacy") }} {{ t("privacy.ai.title") }}</h2>
+      <p>{{ t("privacy.ai.text") }}</p>
+      <p class="small muted" id="ai-model">{% if s and s.ai and s.ai.model %}{{ t("privacy.ai.model", model=s.ai.model) }}{% endif %}</p>
+      <p class="small muted">{{ t("privacy.ai.consent") }} <a href="/settings#privacy">{{ t("privacy.ai.change") }}</a></p>
+      <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (s.ai.prohibited_use_url if s and s.ai and s.ai.prohibited_use_url else t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (s.ai.terms_url if s and s.ai and s.ai.terms_url else t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
+    </section>
+  <section class="card stack" aria-labelledby="control-title">
+    <h2 id="control-title">{{ t("privacy.control.title") }}</h2>
+    <div class="row">
+      <a class="btn btn-secondary" id="export" href="{{ s.export_url if s and s.export_url else '/api/privacy/export' }}" download>{{ t("privacy.control.export") }}</a>
+      <a class="btn btn-ghost" href="/settings#danger">{{ t("privacy.control.delete") }}</a>
+    </div>
+    <p class="small muted">{{ t("privacy.control.text") }}</p>
   </section>
-</div>
-
-<section class="section card stack" aria-labelledby="control-title">
-  <h2 id="control-title">{{ t("privacy.control.title") }}</h2>
-  <div class="row">
-    <a class="btn btn-secondary" id="export" href="{{ s.export_url if s and s.export_url else '/api/privacy/export' }}" download>{{ t("privacy.control.export") }}</a>
-    <a class="btn btn-ghost" href="/settings#danger">{{ t("privacy.control.delete") }}</a>
   </div>
-  <p class="small muted">{{ t("privacy.control.text") }}</p>
-</section>
+</div>
 
 <section class="section card stack" aria-labelledby="lock-title" id="lock">
   {% set lock_on = s and s.app_lock and s.app_lock.enabled %}

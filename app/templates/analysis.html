@@ -14,7 +14,7 @@
 <div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>
 
 <div class="split">
-  <section class="card stack" aria-labelledby="input-title">
+  <section class="card stack card-stretch" aria-labelledby="input-title">
     <h2 id="input-title" class="sr-only">{{ t("analysis.input") }}</h2>
     <form id="analyze-form" class="stack" novalidate>
       <div class="field">
@@ -29,22 +29,24 @@
     </form>
   </section>
 
-  <section class="card stack" aria-labelledby="result-title" aria-live="polite">
-    <h2 id="result-title">{{ t("analysis.label") }}</h2>
-    <div id="result"><p class="muted">{{ t("analysis.labelHint") }}</p></div>
+  <div class="stack">
+    <section class="card stack" aria-labelledby="result-title" aria-live="polite">
+      <h2 id="result-title">{{ t("analysis.label") }}</h2>
+      <div id="result"><p class="muted">{{ t("analysis.labelHint") }}</p></div>
+    </section>
+  <section class="stack" aria-labelledby="summary-title">
+    <div class="row row-between">
+      <h2 id="summary-title">{{ t("analysis.summary.title") }}</h2>
+      <div class="segmented" role="group" aria-label="{{ t('analysis.summary.title') }}">
+        <button type="button" data-period="week" aria-pressed="true">{{ t("analysis.summary.week") }}</button>
+        <button type="button" data-period="month" aria-pressed="false">{{ t("analysis.summary.month") }}</button>
+      </div>
+    </div>
+    <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% elif sw and not sw.needs_refresh %}<div class="stack-tight"><p class="small muted">{{ t("analysis.summary.range", from=sw.date_from|date("short"), to=sw.date_to|date("short")) }} · {{ t("analysis.summary.count", count=sw.entry_count) }}</p><p class="{{ 'summary-text' if sw.text else 'muted' }}">{{ sw.text or t("analysis.summary.empty") }}</p>{% if sw.text %}<p class="small muted">{{ t("analysis.labelHint") }}</p>{% endif %}</div>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
   </section>
+  </div>
 </div>
 
-<section class="section" aria-labelledby="summary-title">
-  <div class="row row-between">
-    <h2 id="summary-title">{{ t("analysis.summary.title") }}</h2>
-    <div class="segmented" role="group" aria-label="{{ t('analysis.summary.title') }}">
-      <button type="button" data-period="week" aria-pressed="true">{{ t("analysis.summary.week") }}</button>
-      <button type="button" data-period="month" aria-pressed="false">{{ t("analysis.summary.month") }}</button>
-    </div>
-  </div>
-  <div class="card" id="summary">{% if ai_off %}<p class="muted">{{ t("analysis.consent.title") }}</p>{% elif sw and not sw.needs_refresh %}<div class="stack-tight"><p class="small muted">{{ t("analysis.summary.range", from=sw.date_from|date("short"), to=sw.date_to|date("short")) }} · {{ t("analysis.summary.count", count=sw.entry_count) }}</p><p class="{{ 'summary-text' if sw.text else 'muted' }}">{{ sw.text or t("analysis.summary.empty") }}</p>{% if sw.text %}<p class="small muted">{{ t("analysis.labelHint") }}</p>{% endif %}</div>{% else %}<div class="state" role="status"><div class="spinner" aria-hidden="true"></div><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
-</section>
 {% endblock %}
 
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/analysis.js') }}"></script>{% endblock %}

@@ -37,6 +37,62 @@
   }
 }
 
+/* mood map, lower part: two cards on top, then the wide list of links beside the short one */
+@media (min-width: 900px) {
+  .map-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .map-grid > * {
+    grid-column: span 5;
+  }
+
+  .map-grid > [aria-labelledby="links-title"] {
+    grid-column: span 6;
+  }
+
+  .map-grid > [aria-labelledby="triggers-title"] {
+    grid-column: span 4;
+  }
+}
+
+/* mood map links: the face stays beside its sentence in a narrow card */
+#links > li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+#links > li > :first-child {
+  flex: none;
+}
+
+/* a form card beside a taller column: the text box grows to use the height */
+.card-stretch {
+  align-self: stretch;
+}
+
+.card-stretch > form {
+  flex: 1 1 auto;
+}
+
+.card-stretch .field {
+  flex: 1 1 auto;
+}
+
+.card-stretch .field > textarea {
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+
+/* a column beside a taller one: its cards share the extra height instead of leaving a gap */
+.split-fill {
+  align-self: stretch;
+}
+
+.split-fill > .card {
+  flex: 1 1 auto;
+}
+
 .notice {
   margin-bottom: 16px;
   padding: 12px 16px;
@@ -704,7 +760,14 @@ fieldset:disabled .input {
 
 .chart-box {
   position: relative;
-  height: 240px;
+  flex: 1 1 240px;
+  min-height: 240px;
+}
+
+/* the chart fills the box, so a taller neighbouring card does not leave blank space */
+.chart-box > canvas {
+  position: absolute;
+  inset: 0;
 }
 
 /* ---------- stats ---------- */
