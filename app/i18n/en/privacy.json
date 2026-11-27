@@ -41,7 +41,7 @@
   },
   "lock": {
     "title": "App lock",
-    "text": "A PIN asked for on this device after 5 minutes without use. Useful when the computer is shared.",
+    "text": "Asks for a PIN after 5 idle minutes. Handy on a shared computer.",
     "on": "On",
     "off": "Off",
     "manage": "Manage",

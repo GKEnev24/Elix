@@ -404,6 +404,124 @@ fieldset:disabled .input {
   outline-offset: 1px;
 }
 
+/* days are buttons: tap one to see it, tap a second to pick a range */
+button.cal-cell {
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+button.cal-cell:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-lift);
+}
+
+button.cal-cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cal-in-range {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.cal-picked {
+  background: var(--grad-primary);
+  color: var(--on-accent);
+  transform: scale(1.08);
+  box-shadow: var(--shadow-lift);
+}
+
+.day-panel {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--well);
+}
+
+.day-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.day-link:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.day-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.day-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.day-summary {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.day-skeleton {
+  height: 64px;
+  border-radius: 14px;
+}
+
+/* history: the period from the calendar, the emotion filter and reset on one line */
+.filters.filters-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filters-compact .field {
+  flex: 1 1 200px;
+}
+
+.range-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.range-chip[hidden] {
+  display: none;
+}
+
 .history-item {
   display: flex;
   flex-direction: column;

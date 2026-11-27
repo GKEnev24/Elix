@@ -1,6 +1,6 @@
 {
   "title": "Emotional weather",
-  "subtitle": "Your personal numbers: how your mood has changed and what goes along with it. Download a PDF report if you want to show it to someone.",
+  "subtitle": "How your mood is changing.",
   "period": {
     "label": "Period",
     "day": "Day",
@@ -58,7 +58,7 @@
   },
   "insights": {
     "title": "What goes together",
-    "hint": "Links in your entries. This doesn't mean one causes the other.",
+    "hint": "Links in your entries – not causes.",
     "basedOn": "Based on {count} days",
     "days": "{count} days",
     "evidence": "Average mood on both groups of days",

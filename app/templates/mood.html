@@ -94,7 +94,7 @@
     </form>
   </section>
 
-  <section class="card stack" aria-labelledby="calendar-title">
+  <section class="card stack card-stretch" aria-labelledby="calendar-title">
     <div class="row row-between">
       <h2 id="calendar-title">{{ t("mood.calendar.title") }}</h2>
       <div class="row">
@@ -107,6 +107,7 @@
       </div>
     </div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
+    <div class="day-panel stack-tight" id="day-panel" aria-live="polite"><p class="hint">{{ t("mood.calendar.pick") }}</p></div>
     <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-matura"></span> {{ t("mood.school.kind.matura") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
 
     <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
@@ -131,23 +132,13 @@
 
 <section class="section" aria-labelledby="history-title">
   <h2 id="history-title">{{ t("mood.history.title") }}</h2>
-  <form class="card filters" id="filters">
+  <form class="card filters filters-compact" id="filters">
+    <span class="range-chip" id="range-chip" hidden></span>
     <div class="field">
-      <label for="f-from">{{ t("mood.history.from") }}</label>
-      <input class="input" id="f-from" name="from" type="date" value="{{ request.args.get('from', '') }}">
-    </div>
-    <div class="field">
-      <label for="f-to">{{ t("mood.history.to") }}</label>
-      <input class="input" id="f-to" name="to" type="date" value="{{ request.args.get('to', '') }}">
-    </div>
-    <div class="field">
-      <label for="f-emotion">{{ t("mood.history.emotion") }}</label>
+      <label for="f-emotion" class="sr-only">{{ t("mood.history.emotion") }}</label>
       <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
     </div>
-    <div class="row filters-actions">
-      <button class="btn btn-small" type="submit">{{ t("mood.history.apply") }}</button>
-      <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
-    </div>
+    <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
   </form>
   <div id="history" class="stack">
     {% if pd.moods and pd.moods["items"] %}
