@@ -59,6 +59,7 @@ class CalendarDay(Schema):
     count: int
     avg_mood: float  # 1..5, mean of the day's mood values
     top_emotion: str | None = None
+    emotions: list[str] = []  # every emotion picked that day, for highlighting days on the calendar
 
 
 class MoodCalendarOut(Schema):

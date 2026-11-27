@@ -544,6 +544,50 @@ button.cal-cell:focus-visible {
   color: var(--accent-strong);
 }
 
+/* an emotion is picked: its days stand out, the others step back */
+.cal-dim {
+  opacity: 0.25;
+  filter: saturate(0.3);
+}
+
+.cal-match {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* emotions of the month: one scrolling row on small screens */
+.cal-emotions {
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cal-emotions[hidden] {
+  display: none;
+}
+
+.cal-emotions .chip {
+  flex: none;
+  cursor: pointer;
+}
+
+.cal-emotions .chip[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: scale(1.05);
+}
+
+.day-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.day-action {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
 .day-panel {
   padding-top: 12px;
   border-top: 1px solid var(--line);

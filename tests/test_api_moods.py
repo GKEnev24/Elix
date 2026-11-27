@@ -62,7 +62,9 @@ def test_calendar(signed_in):
     add_mood(client, 4, [("calm", 3)], occurred_at="2026-11-10T15:00:00Z")
     res = client.get("/api/moods/calendar?month=2026-11").get_json()
     assert res["month"] == "2026-11"
-    assert res["days"] == [{"date": "2026-11-10", "count": 2, "avg_mood": 3.0, "top_emotion": "stress"}]
+    assert res["days"] == [
+        {"date": "2026-11-10", "count": 2, "avg_mood": 3.0, "top_emotion": "stress", "emotions": ["stress", "calm"]}
+    ]
     assert client.get("/api/moods/calendar?month=2026-13").status_code == 400
 
 
