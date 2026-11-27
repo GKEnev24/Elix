@@ -34,7 +34,7 @@
     "title": "Calendar",
     "prev": "Previous month",
     "next": "Next month",
-    "legend": "A deeper colour means a better mood.",
+    "legend": "Colours and faces show the mood.",
     "day": "{date}: {count} check-ins, average {mood} of 5",
     "empty": "{date}: no check-ins",
     "weekdays": [
@@ -52,7 +52,9 @@
     "clear": "Clear",
     "range": "{from} – {to}",
     "rangeSummary": "{moods} check-ins · {entries} entries",
-    "seeHistory": "See them in history"
+    "seeHistory": "See them in history",
+    "mix": "Your month at a glance",
+    "mixDay": "{label}: {count} days"
   },
   "history": {
     "title": "History",

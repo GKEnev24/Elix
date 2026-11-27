@@ -4,7 +4,7 @@
 
 import { api } from "../api.js";
 import { busy, clear, confirmDialog, crisisCard, el, showEmpty, showError, showSkeleton, toast } from "../dom.js";
-import { EMOTION_KEYS, emotionChip, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
+import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 import { emotionPicker } from "../picker.js";
 
@@ -259,37 +259,69 @@ async function loadCalendar(given) {
 
   const cells = [];
   for (let i = 0; i < offset; i += 1) cells.push(el("span", { class: "cal-cell cal-blank", "aria-hidden": "true" }));
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const levels = [0, 0, 0, 0, 0, 0]; // days per mood level 1..5, for the month strip
+
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = new Date(month.getFullYear(), month.getMonth(), day);
     const key = `${monthParam(month)}-${String(day).padStart(2, "0")}`;
     const info = byDay.get(key);
-    const label = info
+    let label = info
       ? t("mood.calendar.day", { date: formatDate(date), count: info.count, mood: formatNumber(info.avg_mood) })
       : t("mood.calendar.empty", { date: formatDate(date) });
-    const cell = el("button", { type: "button", class: `cal-cell cal-day${info ? " cal-has" : ""}${date.toDateString() === todayKey ? " cal-today" : ""}`, "data-key": key, "aria-label": label, title: label }, [
-      el("span", { text: String(day) }),
-    ]);
+    if (info && info.top_emotion) label += ` · ${emotionName(info.top_emotion)}`;
+    const classes = ["cal-cell", "cal-day"];
+    if (date.toDateString() === todayKey) classes.push("cal-today");
+    if (date > todayStart) classes.push("cal-future");
+    const cell = el("button", { type: "button", class: classes.join(" "), "data-key": key }, [el("span", { class: "cal-num", text: String(day) })]);
     cell.addEventListener("click", () => pickDay(key));
+
+    // a day with check-ins: the face of its average mood, on that mood's colour
+    if (info) {
+      const level = Math.max(1, Math.min(5, Math.round(info.avg_mood)));
+      levels[level] += 1;
+      const face = emotionFace(MOOD_FACE[level], 28);
+      face.classList.add("cal-face");
+      cell.classList.add("cal-has");
+      cell.style.setProperty("--mood", emotionColor(MOOD_FACE[level]));
+      cell.style.setProperty("--i", String(day));
+      cell.append(face);
+      if (info.count > 1) cell.append(el("span", { class: "cal-count", "aria-hidden": "true", text: String(info.count) }));
+    }
+
     const evs = schoolEvents.filter((e) => String(e.date).slice(0, 10) === key);
     if (evs.length) {
       cell.classList.add("cal-event", `cal-event-${evs[0].kind}`);
-      const full = `${label}. ${evs.map((e) => e.title).join(", ")}`;
-      cell.setAttribute("aria-label", full);
-      cell.title = full;
+      label += `. ${evs.map((e) => e.title).join(", ")}`;
     }
-    if (info) {
-      const level = Math.max(1, Math.min(5, Math.round(info.avg_mood)));
-      cell.style.setProperty("--level", String(level));
-      if (level >= 4) cell.classList.add("cal-strong");
-    }
+    cell.setAttribute("aria-label", label);
+    cell.title = label;
     markSelection(cell, key);
     cells.push(cell);
   }
+
+  drawMonthStrip(levels);
 
   clear(box).append(
     el("div", { class: "cal-grid cal-head", "aria-hidden": "true" }, window.I18N.mood.calendar.weekdays.map((d) => el("span", { text: d }))),
     el("div", { class: "cal-grid" }, cells),
   );
+}
+
+// the month at a glance: one coloured part per mood, as wide as its number of days
+function drawMonthStrip(levels) {
+  const strip = $("cal-mix");
+  const total = levels.reduce((sum, n) => sum + n, 0);
+  strip.hidden = !total;
+  if (!total) return;
+  const parts = [];
+  for (let level = 1; level <= 5; level += 1) {
+    if (!levels[level]) continue;
+    const text = t("mood.calendar.mixDay", { label: t(`dashboard.moodLabel.${level}`), count: levels[level] });
+    parts.push(el("span", { class: "cal-mix-part", title: text, style: { flexGrow: String(levels[level]), background: emotionColor(MOOD_FACE[level]) } }, [el("span", { class: "sr-only", text })]));
+  }
+  strip.replaceChildren(...parts);
 }
 
 $("cal-prev").addEventListener("click", async () => {
