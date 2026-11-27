@@ -27,6 +27,11 @@
   align-items: start;
 }
 
+/* a column may never be wider than the screen: long rows inside it scroll instead */
+.split > * {
+  min-width: 0;
+}
+
 @media (min-width: 900px) {
   .split {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -82,6 +87,39 @@
 .card-stretch .field > textarea {
   flex: 1 1 auto;
   min-height: 160px;
+}
+
+/* mood page: the left column runs as tall as the calendar; the note box takes the extra height */
+.mood-left {
+  align-self: stretch;
+}
+
+.grow-card {
+  flex: 1 1 auto;
+}
+
+.grow-card > form {
+  flex: 1 1 auto;
+}
+
+.field-grow {
+  flex: 1 1 auto;
+}
+
+.field-grow > textarea {
+  flex: 1 1 auto;
+}
+
+/* long lists under the calendar scroll inside the panel instead of stretching the page */
+.day-panel .day-list {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* the month strip and legend sit at the bottom of the calendar card */
+.card-stretch > .cal-mix {
+  margin-top: auto;
 }
 
 /* a column beside a taller one: its cards share the extra height instead of leaving a gap */
@@ -556,6 +594,7 @@ button.cal-cell:focus-visible {
 
 /* emotions of the month: one scrolling row on small screens */
 .cal-emotions {
+  max-width: 100%;
   flex-wrap: nowrap;
   padding-bottom: 4px;
   overflow-x: auto;
