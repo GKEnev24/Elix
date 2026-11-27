@@ -1,6 +1,6 @@
 {
   "title": "Mood Map",
-  "subtitle": "Your personal map of feelings: which ones show up most often. Pick a feeling to see the entries with it.",
+  "subtitle": "Which feelings show up most? Pick one.",
   "period": {
     "label": "Period",
     "week": "Week",
@@ -48,7 +48,7 @@
     "open": "Share image",
     "title": "Your emotional weather",
     "cardTitle": "My emotional weather",
-    "privacy": "The image only holds the colours and frequency of your feelings. No journal text and no names.",
+    "privacy": "Only colours and counts. No text and no names.",
     "share": "Share",
     "download": "Download",
     "noShare": "This browser can't share images. Download it instead.",

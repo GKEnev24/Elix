@@ -1,6 +1,6 @@
 {
   "title": "Activities",
-  "subtitle": "Write down what happened today. Over time you will see which things go together with a better mood.",
+  "subtitle": "Log your day in a few taps.",
   "day": "Day",
   "prevDay": "Previous day",
   "nextDay": "Next day",
@@ -41,11 +41,11 @@
   "loadError": "The activities could not be loaded.",
   "relation": {
     "title": "How activities go with your mood",
-    "note": "These are things that happen together in your data, not causes. At least 7 days are needed for it to mean something.",
+    "note": "Patterns, not causes. Needs at least 7 days.",
     "link": "See everything in the statistics"
   },
   "examPeriod": "Exam period",
-  "examPeriodHint": "Mark it if you're in a stretch of tests, exams or the matura.",
+  "examPeriodHint": "Tests, exams or the matura?",
   "examChoice": {
     "none": "No",
     "test": "Tests",

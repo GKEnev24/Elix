@@ -1,6 +1,6 @@
 {
   "title": "Mood",
-  "subtitle": "Check in with how you feel, follow your days on the calendar and look back at your history.",
+  "subtitle": "How are you? Tap a day on the calendar to look back.",
   "form": {
     "title": "New check-in",
     "editTitle": "Edit check-in",
@@ -45,7 +45,14 @@
       "Fr",
       "Sa",
       "Su"
-    ]
+    ],
+    "pick": "Tap a day to see what you saved. Tap another to pick a range.",
+    "nothing": "Nothing saved this day.",
+    "addHere": "Check in for this day",
+    "clear": "Clear",
+    "range": "{from} – {to}",
+    "rangeSummary": "{moods} check-ins · {entries} entries",
+    "seeHistory": "See them in history"
   },
   "history": {
     "title": "History",

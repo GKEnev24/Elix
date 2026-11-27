@@ -1,4 +1,6 @@
 // Mood tracker: check-in form with custom emotions, month calendar, history with filters.
+// Tapping a day shows what was saved that day; tapping a second day picks a range,
+// which also filters the history.
 
 import { api } from "../api.js";
 import { busy, clear, confirmDialog, crisisCard, el, showEmpty, showError, showSkeleton, toast } from "../dom.js";
@@ -264,9 +266,10 @@ async function loadCalendar(given) {
     const label = info
       ? t("mood.calendar.day", { date: formatDate(date), count: info.count, mood: formatNumber(info.avg_mood) })
       : t("mood.calendar.empty", { date: formatDate(date) });
-    const cell = el("span", { class: `cal-cell${info ? " cal-has" : ""}${date.toDateString() === todayKey ? " cal-today" : ""}`, role: "img", "aria-label": label, title: label }, [
+    const cell = el("button", { type: "button", class: `cal-cell cal-day${info ? " cal-has" : ""}${date.toDateString() === todayKey ? " cal-today" : ""}`, "data-key": key, "aria-label": label, title: label }, [
       el("span", { text: String(day) }),
     ]);
+    cell.addEventListener("click", () => pickDay(key));
     const evs = schoolEvents.filter((e) => String(e.date).slice(0, 10) === key);
     if (evs.length) {
       cell.classList.add("cal-event", `cal-event-${evs[0].kind}`);
@@ -279,6 +282,7 @@ async function loadCalendar(given) {
       cell.style.setProperty("--level", String(level));
       if (level >= 4) cell.classList.add("cal-strong");
     }
+    markSelection(cell, key);
     cells.push(cell);
   }
 
@@ -300,6 +304,140 @@ $("cal-next").addEventListener("click", async () => {
 });
 // links in the server-drawn page still work without a script; with one, stay on the page
 for (const link of document.querySelectorAll("#cal-prev, #cal-next")) link.removeAttribute("href");
+
+// ---------- picking days ----------
+
+let range = { from: "", to: "" };
+
+// "2026-11-27" as a local date, so the day never shifts with the time zone
+function keyDate(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+const shortDate = (key) => formatDate(keyDate(key), { day: "numeric", month: "short" });
+
+function markSelection(cell, key) {
+  const on = Boolean(range.from) && key >= range.from && key <= range.to;
+  cell.classList.toggle("cal-picked", on && (key === range.from || key === range.to));
+  cell.classList.toggle("cal-in-range", on && key !== range.from && key !== range.to);
+  cell.setAttribute("aria-pressed", String(on));
+}
+
+// first tap: that day; second tap on another day: the range between them; then start over
+function pickDay(key) {
+  if (!range.from || range.from !== range.to) range = { from: key, to: key };
+  else if (key === range.from) range = { from: "", to: "" };
+  else range = key < range.from ? { from: key, to: range.from } : { from: range.from, to: key };
+  applyRange();
+}
+
+function clearRange() {
+  range = { from: "", to: "" };
+  applyRange();
+}
+
+function applyRange() {
+  filters = { ...filters, from: range.from, to: range.to };
+  syncAddress(filters);
+  for (const cell of document.querySelectorAll("#calendar .cal-day")) markSelection(cell, cell.dataset.key);
+  drawRangeChip();
+  drawDayPanel();
+  loadHistory(true);
+}
+
+function rangeLabel() {
+  return range.from === range.to ? formatDate(keyDate(range.from)) : t("mood.calendar.range", { from: shortDate(range.from), to: shortDate(range.to) });
+}
+
+function drawRangeChip() {
+  const chip = $("range-chip");
+  chip.hidden = !range.from;
+  if (!range.from) return;
+  const x = el("button", { type: "button", class: "chip-x", "aria-label": t("mood.calendar.clear"), text: "×" });
+  x.addEventListener("click", clearRange);
+  chip.replaceChildren(el("span", { text: rangeLabel() }), x);
+}
+
+function dayMood(item) {
+  return el("li", { class: "day-item" }, [
+    emotionFace(MOOD_FACE[item.mood], 32),
+    el("div", { class: "grow stack-tight" }, [
+      el("p", { class: "small muted", text: formatDate(item.occurred_at, { hour: "2-digit", minute: "2-digit" }) }),
+      el("div", { class: "chips" }, item.emotions.map((e) => emotionChip(e.key, e.intensity))),
+      item.note && el("p", { class: "small", text: item.note }),
+    ]),
+  ]);
+}
+
+function dayEntry(entry) {
+  return el("li", {}, [
+    el("a", { class: "day-item day-link", href: `/journal/${encodeURIComponent(entry.id)}` }, [
+      el("span", { class: "day-icon", "aria-hidden": "true", text: "✎" }),
+      el("div", { class: "grow" }, [
+        el("p", { class: "strong", text: entry.title || t("dashboard.recent.untitled") }),
+        el("p", { class: "small muted day-excerpt", text: entry.excerpt }),
+      ]),
+    ]),
+  ]);
+}
+
+let panelRequest = 0;
+
+async function drawDayPanel() {
+  const box = $("day-panel");
+  if (!range.from) {
+    clear(box).append(el("p", { class: "hint", text: t("mood.calendar.pick") }));
+    return;
+  }
+  const ask = ++panelRequest;
+  const head = el("div", { class: "row row-between" }, [el("p", { class: "strong", text: rangeLabel() })]);
+  const close = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("mood.calendar.clear") });
+  close.addEventListener("click", clearRange);
+  head.append(close);
+  clear(box).append(head, el("div", { class: "skeleton day-skeleton", "aria-hidden": "true" }));
+
+  const query = { from: range.from, to: range.to };
+  let moods;
+  let entries;
+  try {
+    [moods, entries] = await Promise.all([
+      api.get("/moods", { ...query, limit: range.from === range.to ? 20 : 100 }),
+      api.get("/journal", { ...query, limit: range.from === range.to ? 10 : 50 }).catch(() => ({ items: [] })),
+    ]);
+  } catch (error) {
+    if (ask === panelRequest) showError(box, error.message, drawDayPanel);
+    return;
+  }
+  if (ask !== panelRequest) return; // a newer tap won
+  box.lastElementChild.remove();
+
+  if (!moods.items.length && !entries.items.length) {
+    const add = el("button", { type: "button", class: "btn btn-small", text: t("mood.calendar.addHere") });
+    add.addEventListener("click", () => {
+      resetForm();
+      const day = keyDate(range.from);
+      const now = new Date();
+      day.setHours(now.getHours(), now.getMinutes());
+      $("when").value = localInputValue(day);
+      $("form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    box.append(el("p", { class: "muted", text: t("mood.calendar.nothing") }), el("div", {}, [add]));
+    return;
+  }
+
+  if (range.from !== range.to) {
+    const count = (list) => `${list.items.length}${list.next_cursor ? "+" : ""}`;
+    box.append(
+      el("p", { class: "day-summary", text: t("mood.calendar.rangeSummary", { moods: count(moods), entries: count(entries) }) }),
+      el("a", { class: "btn btn-secondary btn-small", href: "#history-title", text: t("mood.calendar.seeHistory") }),
+    );
+    return;
+  }
+
+  if (moods.items.length) box.append(el("ul", { class: "plain-list day-list" }, moods.items.map(dayMood)));
+  if (entries.items.length) box.append(el("ul", { class: "plain-list day-list" }, entries.items.map(dayEntry)));
+}
 
 // ---------- history ----------
 
@@ -387,22 +525,24 @@ function syncAddress(values) {
   history.replaceState(null, "", text ? `?${text}` : location.pathname);
 }
 
-$("filters").addEventListener("submit", (event) => {
-  event.preventDefault();
-  filters = { from: $("f-from").value, to: $("f-to").value, emotion: $("f-emotion").value };
+$("filters").addEventListener("submit", (event) => event.preventDefault());
+$("f-emotion").addEventListener("change", () => {
+  filters = { ...filters, emotion: $("f-emotion").value };
   syncAddress(filters);
   loadHistory(true);
 });
 $("filters").addEventListener("reset", () => {
   filters = {};
-  syncAddress({});
-  setTimeout(() => loadHistory(true));
+  setTimeout(clearRange); // after the form has cleared the emotion
 });
 
 resetForm();
 const initial = pageData();
 const params = new URLSearchParams(location.search);
 filters = { from: params.get("from") || "", to: params.get("to") || "", emotion: params.get("emotion") || "" };
+if (/^\d{4}-\d{2}-\d{2}$/.test(filters.from)) {
+  range = { from: filters.from, to: /^\d{4}-\d{2}-\d{2}$/.test(filters.to) && filters.to >= filters.from ? filters.to : filters.from };
+}
 if (initial.calendar && initial.calendar.month) {
   const [y, m] = initial.calendar.month.split("-").map(Number);
   month = new Date(y, m - 1, 1);
@@ -413,4 +553,6 @@ loadEmotions().then(() => {
 loadCalendar(initial.calendar);
 if (initial.school_events) drawSchoolList(); // the remove buttons need the script
 else loadSchoolEvents().then(() => schoolEvents.length && loadCalendar(lastCalendar));
-loadHistory(true, initial.moods);
+drawRangeChip();
+drawDayPanel();
+loadHistory(true, range.from ? null : initial.moods);

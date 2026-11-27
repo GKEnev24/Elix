@@ -25,6 +25,7 @@
   --grad-highlight: linear-gradient(160deg, #ddd6ff 0%, #c9e8ff 55%, #c8f2e2 100%);
   --grad-reflection: linear-gradient(135deg, #f1eeff, #e6f3ff);
   --grad-mint: linear-gradient(135deg, #d6f5e8, #cfebfa);
+  --grad-title: linear-gradient(120deg, #4a45b8, #5b55d6 45%, #2f8f78);
   --grad-logo: linear-gradient(145deg, #8e86f2, #7fd8c0);
 
   --glow-1: #d9d4ff;
@@ -87,6 +88,7 @@
   --grad-highlight: linear-gradient(160deg, #3a3482 0%, #274a78 55%, #1f5a52 100%);
   --grad-reflection: linear-gradient(135deg, #2c2a60, #25395f);
   --grad-mint: linear-gradient(135deg, #1f4d44, #234a63);
+  --grad-title: linear-gradient(120deg, #c2beff, #a7a2ff 45%, #7fd8c0);
 
   --glow-1: #4a3fb0;
   --glow-2: #1f5a94;
@@ -125,6 +127,7 @@
     --grad-highlight: linear-gradient(160deg, #3a3482 0%, #274a78 55%, #1f5a52 100%);
     --grad-reflection: linear-gradient(135deg, #2c2a60, #25395f);
     --grad-mint: linear-gradient(135deg, #1f4d44, #234a63);
+    --grad-title: linear-gradient(120deg, #c2beff, #a7a2ff 45%, #7fd8c0);
 
     --glow-1: #4a3fb0;
     --glow-2: #1f5a94;
