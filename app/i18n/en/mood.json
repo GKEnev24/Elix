@@ -52,9 +52,11 @@
     "clear": "Clear",
     "range": "{from} – {to}",
     "rangeSummary": "{moods} check-ins · {entries} entries",
-    "seeHistory": "See them in history",
     "mix": "Your month at a glance",
-    "mixDay": "{label}: {count} days"
+    "mixDay": "{label}: {count} days",
+    "latest": "Latest check-ins",
+    "journalLink": "Journal entries: {count}",
+    "emotions": "Tap an emotion to see the days with it"
   },
   "history": {
     "title": "History",

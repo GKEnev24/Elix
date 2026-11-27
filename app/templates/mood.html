@@ -107,6 +107,7 @@
         <a class="iconbtn" id="cal-next" role="button" aria-label="{{ t('mood.calendar.next') }}"{% if cal_month %} href="?month={{ '%04d-%02d'|format(y if m < 12 else y + 1, m + 1 if m < 12 else 1) }}"{% endif %}>›</a>
       </div>
     </div>
+    <div class="chips cal-emotions" id="cal-emotions" role="group" aria-label="{{ t('mood.calendar.emotions') }}" hidden></div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
     <div class="day-panel stack-tight" id="day-panel" aria-live="polite"><p class="hint">{{ t("mood.calendar.pick") }}</p></div>
     <div class="cal-mix" id="cal-mix" role="group" aria-label="{{ t('mood.calendar.mix') }}" hidden></div>
@@ -135,40 +136,6 @@
   </section>
 </div>
 
-<section class="section" aria-labelledby="history-title">
-  <h2 id="history-title">{{ t("mood.history.title") }}</h2>
-  <form class="card filters filters-compact" id="filters">
-    <span class="range-chip" id="range-chip" hidden></span>
-    <div class="field">
-      <label for="f-emotion" class="sr-only">{{ t("mood.history.emotion") }}</label>
-      <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
-    </div>
-    <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
-  </form>
-  <div id="history" class="stack">
-    {% if pd.moods and pd.moods["items"] %}
-    <ul class="plain-list stack">
-      {% for item in pd.moods["items"] %}
-      <li class="card hover-lift history-item">
-        <div class="row">
-          {{ mood_face(item.mood, 40) }}
-          <div class="grow">
-            <p class="strong">{{ t("dashboard.moodLabel." ~ item.mood) }}</p>
-            <p class="small muted"><time datetime="{{ item.occurred_at }}">{{ item.occurred_at|datetime }}</time></p>
-          </div>
-          <div class="row"><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.edit") }}</button><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.delete") }}</button></div>
-        </div>
-        <div class="chips">{% for e in item.emotions %}{{ chip(e.key, e.intensity, emotions) }}{% endfor %}</div>
-        {% if item.note %}<p>{{ item.note }}</p>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-    {% elif pd.moods %}
-    {{ empty(t("mood.history.emptyTitle"), t("mood.history.emptyText")) }}
-    {% endif %}
-  </div>
-  <div class="row"><button class="btn btn-secondary" type="button" id="more"{% if not (pd.moods and pd.moods.next_cursor) %} hidden{% endif %}>{{ t("common.actions.loadMore") }}</button></div>
-</section>
 {% endblock %}
 
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/mood.js') }}"></script>{% endblock %}

@@ -52,9 +52,11 @@
     "clear": "Изчисти",
     "range": "{from} – {to}",
     "rangeSummary": "{moods} отметки · {entries} записа",
-    "seeHistory": "Виж ги в историята",
     "mix": "Месецът накратко",
-    "mixDay": "{label}: {count} дни"
+    "mixDay": "{label}: {count} дни",
+    "latest": "Последни отметки",
+    "journalLink": "Записи в дневника: {count}",
+    "emotions": "Докосни емоция, за да видиш дните с нея"
   },
   "history": {
     "title": "История",

@@ -142,6 +142,7 @@ def mood_calendar(month: str | None = None) -> MoodCalendarOut:
             CalendarDay(
                 date=d["date"], count=d["count"], avg_mood=d["avg_mood"],
                 top_emotion=d["emotions"][0] if d["emotions"] else None,
+                emotions=d["emotions"],
             )
             for d in days
         ],
