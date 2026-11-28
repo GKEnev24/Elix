@@ -1,6 +1,7 @@
 // Activities: daily factors form, factor-mood associations, and the "For you"
 // tools: breathing circle, goals, study-break timer, suggestions, writing prompts.
 
+import { markBreathed } from "../today-steps.js";
 import { api } from "../api.js";
 import { busy, clear, crisisCard, el, showError, toast } from "../dom.js";
 import { suggestionName } from "../emotions.js";
@@ -152,6 +153,7 @@ const ROUNDS = 4;
 let breathing = null;
 
 function stopBreathing(finished) {
+  if (finished) markBreathed(); // the "breathe" step on the dashboard
   clearTimeout(breathing);
   breathing = null;
   $("breath-circle").dataset.phase = "";

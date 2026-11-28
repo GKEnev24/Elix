@@ -1,5 +1,6 @@
 // Dashboard: greeting, daily check-in, mood overview, summaries, trend, recent entries.
 
+import { drawTodaySteps } from "../today-steps.js";
 import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
@@ -304,3 +305,5 @@ if (initial) {
 } else {
   load().then(() => startTour());
 }
+
+drawTodaySteps(document.getElementById("today-steps"), pageData().dashboard);

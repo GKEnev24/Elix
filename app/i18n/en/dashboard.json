@@ -77,5 +77,14 @@
   },
   "insights": {
     "all": "All insights"
+  },
+  "today": {
+    "title": "Today: 3 small steps",
+    "checkin": "Check in how you feel",
+    "write": "Write 1 sentence",
+    "breathe": "Breathe for 1 minute",
+    "next": "One at a time. Start with the highlighted one.",
+    "allDone": "All done for today! Nice 🎉",
+    "doneLabel": "(done)"
   }
 }
