@@ -7,6 +7,7 @@ import { busy, clear, confirmDialog, crisisCard, el, showError, showSkeleton, to
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 import { emotionPicker } from "../picker.js";
+import { celebrate } from "../celebrate.js";
 
 const $ = (id) => document.getElementById(id);
 const MOOD_FACE = { 1: "sadness", 2: "disappointment", 3: "confusion", 4: "calm", 5: "joy" };
@@ -92,8 +93,15 @@ $("mood-form").addEventListener("submit", async (event) => {
   await busy($("save"), t("common.state.saving"), async () => {
     try {
       // a new check-in goes through /checkin, where only the mood is required
-      const saved = editing ? await api.patch(`/moods/${encodeURIComponent(editing)}`, body) : (await api.post("/checkin", body)).entry;
-      toast(t(editing ? "mood.form.updated" : "mood.form.saved"), "success");
+      let saved;
+      if (editing) {
+        saved = await api.patch(`/moods/${encodeURIComponent(editing)}`, body);
+        toast(t("mood.form.updated"), "success");
+      } else {
+        const result = await api.post("/checkin", body);
+        saved = result.entry;
+        celebrate(result.streak_days >= 2 ? `🔥 ${t("dashboard.quick.streak", { count: result.streak_days })}` : `✨ ${t("mood.form.saved")}`);
+      }
       clear($("crisis-slot"));
       if (saved && saved.crisis) $("crisis-slot").append(crisisCard());
       resetForm();

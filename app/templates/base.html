@@ -48,9 +48,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/focus.css') }}">
     {% block head %}{% endblock %}
   </head>
-  <body>
+  <body{% if signed_in %} class="is-signed-in"{% endif %}>
     <a class="skip-link" href="#content">{{ t("common.skipToContent") }}</a>
     <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 

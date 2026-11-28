@@ -41,7 +41,10 @@
     "bodyRequired": "Write at least a few words.",
     "saved": "Entry saved.",
     "aiOff": "Analysis is switched off. You can turn it on in the settings.",
-    "more": "Title, activities and time"
+    "more": "Title, activities and time",
+    "meterStart": "Start with one sentence",
+    "meterGoing": "Keep going…",
+    "meterEnough": "✓ That's enough – you can save"
   },
   "entry": {
     "back": "Back to the journal",
