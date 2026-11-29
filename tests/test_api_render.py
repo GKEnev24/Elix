@@ -9,6 +9,7 @@ from app import create_app
 from app.config import TestConfig
 from app.extensions import db
 from app.seed import DEMO_EMAIL, run_seed
+from markupsafe import escape
 
 DEMO_PW = "render-test-password-1"
 
@@ -99,7 +100,8 @@ def test_dashboard_html_is_filled_in(demo):
     html = client.get("/dashboard").get_data(as_text=True)
     data = page_data(client.get("/dashboard"))
     # the motivational message of the day is in the page itself, not only in the JSON
-    assert data["dashboard"]["motivation"] in html.split('id="page-data"')[0]
+    # (HTML-escaped there: some messages have an apostrophe)
+    assert str(escape(data["dashboard"]["motivation"])) in html.split('id="page-data"')[0]
 
 
 def test_journal_page_takes_filters_from_the_address(demo):

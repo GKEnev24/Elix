@@ -25,7 +25,7 @@
 <form class="card filters" id="filters" role="search">
   <div class="field filters-search">
     <label for="f-q">{{ t("journal.search") }}</label>
-    <input class="input" id="f-q" name="q" type="search" maxlength="100" placeholder="{{ t('journal.searchPlaceholder') }}" value="{{ request.args.get('q', '') }}">
+    <input class="input" id="f-q" name="q" type="search" autocomplete="off" maxlength="100" placeholder="{{ t('journal.searchPlaceholder') }}" value="{{ request.args.get('q', '') }}">
   </div>
   <div class="field">
     <label for="f-from">{{ t("journal.filters.from") }}</label>

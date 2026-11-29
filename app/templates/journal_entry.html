@@ -6,7 +6,8 @@
 {% set entry = pd.entry %}
 {% set emotions = pd.emotions or {"items": []} %}
 {% set ai_on = not pd.privacy or pd.privacy.ai_consent %}
-{% block title %}{{ (entry.title or t("journal.untitled")) if entry else t("journal.title") }}{% endblock %}
+{# a fixed title: the tab and the browser history must not show what the entry is about #}
+{% block title %}{{ t("journal.title") }}{% endblock %}
 
 {% block content %}
 <p><a href="/journal">← {{ t("journal.entry.back") }}</a></p>
