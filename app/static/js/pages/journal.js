@@ -96,10 +96,11 @@ $("new-entry").addEventListener("click", () => ($("composer").hidden ? openCompo
 $("more").addEventListener("click", () => busy($("more"), null, () => load(false)));
 
 
-// keeps the address bar in step with the filters, so a reload shows the same list
+// keeps the address bar in step with the filters, so a reload shows the same list.
+// The search words are left out: the address ends up in the browser history.
 function syncAddress(values) {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) if (value) params.set(key, value);
+  for (const [key, value] of Object.entries(values)) if (value && key !== "q") params.set(key, value);
   const text = params.toString();
   history.replaceState(null, "", text ? `?${text}` : location.pathname);
 }

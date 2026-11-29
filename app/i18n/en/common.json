@@ -47,7 +47,8 @@
     "empty": "You have no new notifications.",
     "all": "All notifications",
     "markAll": "Mark all as read",
-    "unread": "{n} unread"
+    "unread": "{n} unread",
+    "goalsToday": "You have goals for today."
   },
   "actions": {
     "save": "Save",

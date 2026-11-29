@@ -69,7 +69,9 @@ async function showDue() {
     seen.add(item.id);
     if (permissionState() === "granted" && document.visibilityState !== "visible") {
       try {
-        new Notification(t("common.appName"), { body: item.text, icon: "/static/img/icon.svg", tag: String(item.id) });
+        // shown outside the page, even on a locked screen: never the user's own goal text there
+        const body = item.type === "goal" ? t("common.notifications.goalsToday") : item.text;
+        new Notification(t("common.appName"), { body, icon: "/static/img/icon.svg", tag: String(item.id) });
         continue;
       } catch {
         /* fall back to a toast below */
