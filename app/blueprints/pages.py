@@ -149,7 +149,6 @@ def dashboard():
         {
             "dashboard": views.dashboard(),
             "next_exam": views.next_exam(),  # null when nothing is coming up in 60 days
-            "insights": _insights(),
             # the last stored weekly summary (never the model); null without AI consent
             "summary": _stored_summary("week"),
         },
@@ -236,7 +235,6 @@ def stats():
         {
             "emotions": views.emotions(),
             "overview": views.stats_overview(period),
-            "distribution": views.stats_distribution(period),
             "trend": views.stats_trend(period),
             "compare_weeks": views.stats_compare_weeks(),
             "correlations": views.stats_correlations("month"),
