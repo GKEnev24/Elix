@@ -3,7 +3,7 @@
 
 import { countUp } from "../motion.js";
 import { api } from "../api.js";
-import { compareBarChart, emotionBarChart, emotionDoughnut, lineChart } from "../charts.js";
+import { compareBarChart, emotionBarChart, lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError } from "../dom.js";
 import { emotionName, setCustomEmotions } from "../emotions.js";
 import { insightList } from "../insights.js";
@@ -83,16 +83,14 @@ async function load(given = null) {
   $("stats").hidden = false;
 
   let overview;
-  let distribution;
   let trend;
   let weeks;
   let correlations;
   try {
-    [overview, distribution, trend, weeks, correlations] = given
-      ? [given.overview, given.distribution, given.trend, given.compare_weeks, given.correlations]
+    [overview, trend, weeks, correlations] = given
+      ? [given.overview, given.trend, given.compare_weeks, given.correlations]
       : await Promise.all([
       api.get("/stats/overview", { period }),
-      api.get("/stats/distribution", { period }),
       api.get("/stats/trend", { period }),
       api.get("/stats/compare-weeks"),
       api.get("/stats/correlations", { period: period === "day" ? "week" : period }),
@@ -119,14 +117,6 @@ async function load(given = null) {
   const top = overview.top_emotions.slice(0, 8);
   describe($("top-chart"), top.map((e) => [emotionName(e.key), e.count]));
   emotionBarChart($("top-chart"), top, { label: t("stats.topEmotions") });
-
-  const moods = [1, 2, 3, 4, 5].map((m) => distribution.moods[m] || distribution.moods[String(m)] || 0);
-  const moodLabels = [1, 2, 3, 4, 5].map((m) => t(`dashboard.moodLabel.${m}`));
-  describe($("dist-chart"), moodLabels.map((label, i) => [label, moods[i]]));
-  compareBarChart($("dist-chart"), moodLabels, [{ label: t("stats.distribution"), values: moods }], { min: 0 });
-
-  describe($("share-chart"), distribution.emotions.map((e) => [emotionName(e.key), e.count]));
-  emotionDoughnut($("share-chart"), distribution.emotions.slice(0, 10));
 
   const delta = weeks.mood_delta;
   $("weeks-delta").textContent =

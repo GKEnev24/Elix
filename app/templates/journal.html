@@ -27,22 +27,27 @@
     <label for="f-q">{{ t("journal.search") }}</label>
     <input class="input" id="f-q" name="q" type="search" autocomplete="off" maxlength="100" placeholder="{{ t('journal.searchPlaceholder') }}" value="{{ request.args.get('q', '') }}">
   </div>
-  <div class="field">
-    <label for="f-from">{{ t("journal.filters.from") }}</label>
-    <input class="input" id="f-from" name="from" type="date" value="{{ request.args.get('from', '') }}">
-  </div>
-  <div class="field">
-    <label for="f-to">{{ t("journal.filters.to") }}</label>
-    <input class="input" id="f-to" name="to" type="date" value="{{ request.args.get('to', '') }}">
-  </div>
-  <div class="field">
-    <label for="f-emotion">{{ t("journal.filters.emotion") }}</label>
-    <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("journal.filters.any") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
-  </div>
-  <div class="field">
-    <label for="f-activity">{{ t("journal.filters.activity") }}</label>
-    <input class="input" id="f-activity" name="activity" maxlength="40" value="{{ request.args.get('activity', '') }}">
-  </div>
+  <details class="disclosure filters-more">
+    <summary>{{ t("journal.filters.more") }}</summary>
+    <div class="filters-more-fields">
+      <div class="field">
+        <label for="f-from">{{ t("journal.filters.from") }}</label>
+        <input class="input" id="f-from" name="from" type="date" value="{{ request.args.get('from', '') }}">
+      </div>
+      <div class="field">
+        <label for="f-to">{{ t("journal.filters.to") }}</label>
+        <input class="input" id="f-to" name="to" type="date" value="{{ request.args.get('to', '') }}">
+      </div>
+      <div class="field">
+        <label for="f-emotion">{{ t("journal.filters.emotion") }}</label>
+        <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("journal.filters.any") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="f-activity">{{ t("journal.filters.activity") }}</label>
+        <input class="input" id="f-activity" name="activity" maxlength="40" value="{{ request.args.get('activity', '') }}">
+      </div>
+    </div>
+  </details>
   <div class="row filters-actions">
     <button class="btn btn-small" type="submit">{{ t("journal.filters.apply") }}</button>
     <button class="btn btn-ghost btn-small" type="reset">{{ t("journal.filters.reset") }}</button>

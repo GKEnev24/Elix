@@ -11,29 +11,14 @@
   <p>{{ t("privacy.subtitle") }}</p>
 </div>
 
-<div class="split">
-  <section class="card stack" aria-labelledby="stored-title">
-    <h2 id="stored-title">{{ t("privacy.stored.title") }}</h2>
-    <dl class="stats" id="stored">
-      {% if s and s.counts %}
-      {% for key, value in s.counts.items() %}
-      <div><dt>{{ t("privacy.stored." ~ key) if t("privacy.stored." ~ key) != "privacy.stored." ~ key else key }}</dt><dd>{{ value }}</dd></div>
-      {% endfor %}
-      {% else %}
-      <div class="state" role="status"><p>{{ t("common.state.loading") }}</p></div>
-      {% endif %}
-    </dl>
-    <p class="small muted">{{ t("privacy.stored.where") }}</p>
+<div class="grid grid-2">
+  <section class="card card-highlight stack" aria-labelledby="ai-title">
+    <h2 id="ai-title">{{ icon("privacy") }} {{ t("privacy.ai.title") }}</h2>
+    <p>{{ t("privacy.ai.text") }}</p>
+    <p class="small muted" id="ai-model">{% if s and s.ai and s.ai.model %}{{ t("privacy.ai.model", model=s.ai.model) }}{% endif %}</p>
+    <p class="small muted">{{ t("privacy.ai.consent") }} <a href="/settings#privacy">{{ t("privacy.ai.change") }}</a></p>
+    <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (s.ai.prohibited_use_url if s and s.ai and s.ai.prohibited_use_url else t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (s.ai.terms_url if s and s.ai and s.ai.terms_url else t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
   </section>
-
-  <div class="stack">
-    <section class="card card-highlight stack" aria-labelledby="ai-title">
-      <h2 id="ai-title">{{ icon("privacy") }} {{ t("privacy.ai.title") }}</h2>
-      <p>{{ t("privacy.ai.text") }}</p>
-      <p class="small muted" id="ai-model">{% if s and s.ai and s.ai.model %}{{ t("privacy.ai.model", model=s.ai.model) }}{% endif %}</p>
-      <p class="small muted">{{ t("privacy.ai.consent") }} <a href="/settings#privacy">{{ t("privacy.ai.change") }}</a></p>
-      <p class="small muted gemma-terms">{{ t("privacy.ai.prohibited") }} <a href="{{ (s.ai.prohibited_use_url if s and s.ai and s.ai.prohibited_use_url else t("privacy.ai.prohibitedUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.prohibitedLink") }}</a>. {{ t("privacy.ai.terms") }} <a href="{{ (s.ai.terms_url if s and s.ai and s.ai.terms_url else t("privacy.ai.termsUrl")) }}" target="_blank" rel="noopener noreferrer">{{ t("privacy.ai.termsLink") }}</a>.</p>
-    </section>
   <section class="card stack" aria-labelledby="control-title">
     <h2 id="control-title">{{ t("privacy.control.title") }}</h2>
     <div class="row">
@@ -41,8 +26,20 @@
       <a class="btn btn-ghost" href="/settings#danger">{{ t("privacy.control.delete") }}</a>
     </div>
     <p class="small muted">{{ t("privacy.control.text") }}</p>
+    <details class="disclosure">
+      <summary id="stored-title">{{ t("privacy.stored.title") }}</summary>
+      <dl class="stats" id="stored">
+        {% if s and s.counts %}
+        {% for key, value in s.counts.items() %}
+        <div><dt>{{ t("privacy.stored." ~ key) if t("privacy.stored." ~ key) != "privacy.stored." ~ key else key }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+        {% else %}
+        <div class="state" role="status"><p>{{ t("common.state.loading") }}</p></div>
+        {% endif %}
+      </dl>
+      <p class="small muted">{{ t("privacy.stored.where") }}</p>
+    </details>
   </section>
-  </div>
 </div>
 
 <section class="section card stack" aria-labelledby="lock-title" id="lock">

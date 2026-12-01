@@ -134,70 +134,43 @@
   gap: 16px;
 }
 
+/* 768+: two columns; 1100+: check-in beside the exam, then three small cards in a row */
 @media (min-width: 768px) {
   .dash {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  .dash > * {
+    grid-column: span 3;
+  }
+
+  .dash-checkin,
   .dash-trend,
-  .dash-recent,
-  .dash-insights {
+  .dash-recent {
     grid-column: 1 / -1;
   }
 
-  /* no exam card: the check-in takes the whole row, so every row stays full */
-  .dash:not(:has(.dash-exam)) .dash-checkin {
+  /* no exam card: three small cards, the last one takes the full row */
+  .dash:not(:has(.dash-exam)) .dash-summary {
     grid-column: 1 / -1;
   }
 }
 
-/* 12 columns, and later cards move up into free spots, so no row is left half empty */
 @media (min-width: 1100px) {
-  .dash {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-flow: row dense;
-  }
-
   .dash-checkin {
-    grid-column: span 8;
-  }
-
-  .dash-exam {
     grid-column: span 4;
   }
 
-  /* without the exam card: 8 + 4, then 4 + 4 + 4 */
+  .dash:not(:has(.dash-exam)) .dash-checkin {
+    grid-column: 1 / -1;
+  }
+
+  .dash-exam,
   .dash-motivation,
   .dash-current,
-  .dash-summary {
-    grid-column: span 4;
-  }
-
-  /* with the exam card: 8 + 4, then four small cards of 3 */
-  .dash:has(.dash-exam) .dash-motivation,
-  .dash:has(.dash-exam) .dash-current,
-  .dash:has(.dash-exam) .dash-summary {
-    grid-column: span 3;
-  }
-
-  .dash-trend,
-  .dash-insights {
-    grid-column: span 12;
-  }
-
-  /* the recent entries use two rows; the two shortcut cards sit beside them */
-  .dash-recent {
-    grid-column: span 8;
-    grid-row: span 2;
-  }
-
-  .dash-experiments,
-  .dash-assistant {
-    grid-column: span 4;
-  }
-
-  .dash-assistant {
-    flex-direction: column;
+  .dash-summary,
+  .dash:not(:has(.dash-exam)) .dash-summary {
+    grid-column: span 2;
   }
 }
 
@@ -439,3 +412,28 @@
     margin-top: auto;
   }
 }
+
+/* journal filters: the search stays in view, the rest folds out */
+.filters > .filters-more {
+  grid-column: 1 / -1;
+}
+
+.filters-more-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* stats: the three strongest links, each kept short */
+#insight-list .insights > li:nth-child(n + 4) {
+  display: none;
+}
+
+#insight-list .insight-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+

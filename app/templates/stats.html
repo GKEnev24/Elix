@@ -57,14 +57,6 @@
       <h2 id="top-title">{{ t("stats.topEmotions") }}</h2>
       <div class="chart-box"><canvas id="top-chart" role="img" aria-label="{% if o %}{% for e in o.top_emotions[:8] %}{{ emotion_name(e.key) }}: {{ e.count }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
     </section>
-    <section class="card stack" aria-labelledby="dist-title">
-      <h2 id="dist-title">{{ t("stats.distribution") }}</h2>
-      <div class="chart-box"><canvas id="dist-chart" role="img" aria-label="{% if pd.distribution %}{% for m in range(1, 6) %}{{ t('dashboard.moodLabel.' ~ m) }}: {{ pd.distribution.moods.get(m|string, pd.distribution.moods.get(m, 0)) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
-    </section>
-    <section class="card stack" aria-labelledby="share-title">
-      <h2 id="share-title">{{ t("stats.emotionShare") }}</h2>
-      <div class="chart-box"><canvas id="share-chart" role="img" aria-label="{% if pd.distribution %}{% for e in pd.distribution.emotions %}{{ emotion_name(e.key) }}: {{ e.count }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
-    </section>
     <section class="card stack" aria-labelledby="weeks-title">
       <h2 id="weeks-title">{{ t("stats.weeks") }}</h2>
       <p class="strong" id="weeks-delta">{% if w %}{% if w.mood_delta is none %}{{ t("stats.delta.none") }}{% elif w.mood_delta|abs < 0.05 %}{{ t("stats.delta.same") }}{% else %}{{ t("stats.delta.up" if w.mood_delta > 0 else "stats.delta.down", value=(w.mood_delta|abs)|num) }}{% endif %}{% endif %}</p>
@@ -90,7 +82,6 @@
 
 <section class="section" id="insights" aria-labelledby="insights-title">
   <h2 id="insights-title">{{ t("stats.insights.title") }}</h2>
-  <p class="muted small">{{ t("stats.insights.hint") }}</p>
   <div id="insight-list">{% if page_data is defined and "insights" in page_data %}{{ insight_list(page_data.insights) }}{% else %}<div class="state" role="status"><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
 </section>
 {% endblock %}
