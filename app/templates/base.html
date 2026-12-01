@@ -8,10 +8,11 @@
 {% set locale = get_locale() %}
 {% set signed_in = current_user is defined and current_user.is_authenticated %}
 {% set active = active|default("") %}
+{# the journal has no tab of its own: it is reached from the dashboard ("all entries",
+   "write 1 sentence") and from the mood calendar #}
 {% set MAIN_NAV = [
   ("dashboard", "/dashboard"),
   ("mood", "/mood"),
-  ("journal", "/journal"),
   ("moodMap", "/mood-map"),
   ("assistant", "/assistant"),
   ("stats", "/stats")
@@ -27,8 +28,8 @@
 {% set TAB_NAV = [
   ("dashboard", "/dashboard"),
   ("mood", "/mood"),
-  ("journal", "/journal"),
-  ("moodMap", "/mood-map")
+  ("moodMap", "/mood-map"),
+  ("assistant", "/assistant")
 ] %}
 <!doctype html>
 <html lang="{{ locale }}">

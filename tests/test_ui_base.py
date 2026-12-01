@@ -39,7 +39,7 @@ def make_app(signed_in: bool) -> Flask:
 
     @app.get("/page")
     def page():
-        return render_template_string(PAGE, active="journal")
+        return render_template_string(PAGE, active="mood")
 
     return app
 
@@ -94,7 +94,8 @@ def test_frame_renders(locale, signed_in):
     assert "common." not in html.split('id="i18n-data"')[0]
 
     if signed_in:
-        assert 'href="/journal" aria-current="page"' in html
+        assert 'href="/mood" aria-current="page"' in html
+        assert 'href="/journal"' not in html  # the journal has no tab
         assert i18n.t("common.nav.logout", locale=locale) in html
     else:
         assert 'href="/login"' in html
