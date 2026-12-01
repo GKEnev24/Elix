@@ -413,9 +413,25 @@
   }
 }
 
-/* journal filters: the search stays in view, the rest folds out */
-.filters > .filters-more {
-  grid-column: 1 / -1;
+/* journal filters: search and buttons on one line, the rest folds out below */
+#filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+#filters > .filters-search {
+  flex: 1 1 260px;
+}
+
+#filters > .filters-actions {
+  flex: none;
+}
+
+#filters > .filters-more {
+  flex-basis: 100%;
+  order: 3;
 }
 
 .filters-more-fields {
@@ -434,6 +450,7 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 

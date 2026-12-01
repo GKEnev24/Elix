@@ -8,7 +8,7 @@
 {% block content %}
 <div class="page-head">
   <h1>{{ t("analysis.title") }}</h1>
-  <p>{{ t("analysis.subtitle") }}</p>
+  <p class="page-keep">{{ t("analysis.subtitle") }}</p>
 </div>
 
 <div id="consent-slot">{% if ai_off %}<section class="card card-highlight stack" role="region" aria-labelledby="consent-title"><h2 id="consent-title">{{ t("analysis.consent.title") }}</h2><p>{{ t("analysis.consent.text") }}</p><div class="row"><a class="btn" href="/settings#privacy">{{ t("analysis.consent.allow") }}</a></div></section>{% endif %}</div>

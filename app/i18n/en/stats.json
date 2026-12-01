@@ -29,16 +29,16 @@
     "none": "Not enough data to compare"
   },
   "correlations": "Activities and mood",
-  "correlationsNote": "Shows which things happen together on your days. It is an association, not a cause.",
+  "correlationsNote": "A link, not a cause.",
   "strength": {
     "none": "no link",
-    "weak": "weak link",
-    "moderate": "moderate link",
-    "strong": "strong link"
+    "weak": "weak",
+    "moderate": "moderate",
+    "strong": "strong"
   },
   "direction": {
-    "positive": "more of it goes with a better mood",
-    "negative": "more of it goes with a lower mood"
+    "positive": "more → better mood",
+    "negative": "more → worse mood"
   },
   "fewDays": "not enough days yet ({days})",
   "chartTable": "Chart data",
@@ -59,7 +59,7 @@
   "insights": {
     "title": "What goes together",
     "hint": "Links in your entries – not causes.",
-    "basedOn": "Based on {count} days",
+    "basedOn": "{count} days",
     "days": "{count} days",
     "evidence": "Average mood on both groups of days",
     "with": "With it",

@@ -70,7 +70,7 @@
         <li class="corr-row">
           <span class="strong">{{ t("emotions.factor." ~ c.factor) }}</span>
           <span class="corr-meter corr-{{ c.strength }}" aria-hidden="true"><i class="{{ 'neg' if c.direction == 'negative' else '' }}" style="width: {{ ((c.r or 0)|abs * 100)|round|int }}%"></i></span>
-          <span class="small muted">{% if c.r is none %}{{ t("stats.fewDays", days=c.days) }}{% else %}{{ t("stats.strength." ~ c.strength) }}{% if c.direction != "none" %}, {{ t("stats.direction." ~ c.direction) }}{% endif %}{% endif %}</span>
+          <span class="small muted">{% if c.r is none %}{{ t("stats.fewDays", days=c.days) }}{% else %}{{ t("stats.strength." ~ c.strength) }}{% if c.direction != "none" %} · {{ t("stats.direction." ~ c.direction) }}{% endif %}{% endif %}</span>
         </li>
         {% else %}
         {% if pd.correlations %}<li class="muted">{{ t("activities.relation.note") }}</li>{% endif %}
@@ -82,6 +82,7 @@
 
 <section class="section" id="insights" aria-labelledby="insights-title">
   <h2 id="insights-title">{{ t("stats.insights.title") }}</h2>
+  <p class="muted small">{{ t("stats.insights.hint") }}</p>
   <div id="insight-list">{% if page_data is defined and "insights" in page_data %}{{ insight_list(page_data.insights) }}{% else %}<div class="state" role="status"><p>{{ t("common.state.loading") }}</p></div>{% endif %}</div>
 </section>
 {% endblock %}

@@ -61,7 +61,6 @@
 
     <section class="card stack" aria-labelledby="freq-title">
       <h2 id="freq-title">{{ t("moodmap.frequency") }}</h2>
-      <p class="hint">{{ t("moodmap.pick") }}</p>
       <ul class="plain-list freq" id="frequency">
         {% for s in slices %}
         <li><a class="freq-row" href="#emotion-entries" data-key="{{ s.key }}" aria-pressed="false">{{ face(s.key, 28) }}<span class="freq-name">{{ emotion_name(s.key) }}</span><span class="freq-bar" aria-hidden="true"><i style="width: {{ (s.share * 100)|round|int }}%; background: {{ s.color }}"></i></span><span class="freq-count">{{ s.count }}</span></a></li>

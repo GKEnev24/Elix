@@ -239,3 +239,17 @@
 .write-meter.is-enough {
   color: var(--accent-strong);
 }
+
+/* ---------- 5. less to read: titles speak for themselves inside the app ---------- */
+
+.is-signed-in .page-head p:not(.page-keep) {
+  display: none;
+}
+
+/* one line of each entry in lists; the whole text is one tap away */
+.entrylist .clamp,
+.day-excerpt {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
