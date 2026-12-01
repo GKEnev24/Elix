@@ -30,7 +30,8 @@
     "mood": "Mood",
     "journal": "Journal",
     "moodMap": "Map",
-    "more": "More"
+    "more": "More",
+    "assistant": "Assistant"
   },
   "language": "Language",
   "localeName": {
