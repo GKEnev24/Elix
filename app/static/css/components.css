@@ -436,7 +436,7 @@ fieldset:disabled .input {
 .cal-has {
   background: color-mix(in srgb, var(--mood, var(--accent)) 34%, var(--surface-solid));
   color: var(--ink);
-  animation: cal-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: cal-pop var(--motion-300, 300ms) var(--ease-out, ease-out) both;
   animation-delay: calc(var(--i, 0) * 15ms);
 }
 
@@ -457,7 +457,7 @@ fieldset:disabled .input {
   margin-top: 16%; /* below the day number, also in small cells */
   height: auto;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.15));
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform var(--motion-200, 200ms) var(--ease-out, ease-out);
 }
 
 .cal-face svg {

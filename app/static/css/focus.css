@@ -49,7 +49,7 @@
 .today-ring-fill {
   stroke: var(--accent);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.6s ease;
+  transition: stroke-dashoffset var(--motion-300, 300ms) var(--ease-out, ease-out);
 }
 
 .today-count {
@@ -111,7 +111,7 @@
 
 .today-step.is-next .today-check {
   border-color: var(--accent);
-  animation: today-pulse 1.8s ease-in-out infinite;
+  animation: today-pulse 1.8s ease-in-out 3; /* a few times to draw the eye, then still */
 }
 
 .today-step.is-done {
