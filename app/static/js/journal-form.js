@@ -35,7 +35,7 @@ export function setupJournalForm({ entry = null, aiConsent = true, onSaved, onCa
   const count = () => {
     const text = body.value.trim();
     const enough = text.length >= 40 || /[.!?…]\s*\S/.test(text) || /\S[.!?…]$/.test(text);
-    meterFill.style.width = `${Math.min(100, Math.round((text.length / 40) * 100))}%`;
+    meterFill.style.setProperty("--progress", String(Math.min(1, text.length / 40)));
     meter.classList.toggle("is-enough", enough);
     meterText.textContent = !text ? t("journal.form.meterStart") : enough ? t("journal.form.meterEnough") : t("journal.form.meterGoing");
     counter.textContent = t("journal.form.counter", { count: body.value.length });

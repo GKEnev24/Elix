@@ -1,6 +1,7 @@
 // Statistics: overview numbers, Chart.js charts, week comparison, factor-mood
 // associations, progress report text and the PDF export link.
 
+import { countUp } from "../motion.js";
 import { api } from "../api.js";
 import { compareBarChart, emotionBarChart, emotionDoughnut, lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError } from "../dom.js";
@@ -29,7 +30,11 @@ function drawWeather(o) {
 }
 
 function drawKpis(o) {
-  const item = (label, value) => el("div", { class: "card kpi" }, [el("dt", { text: label }), el("dd", { text: value })]);
+  const item = (label, value) => {
+    const dd = el("dd", { text: value });
+    countUp(dd);
+    return el("div", { class: "card kpi" }, [el("dt", { text: label }), dd]);
+  };
   clear($("kpis")).append(
     item(t("stats.cards.checkins"), String(o.checkin_count)),
     item(t("stats.cards.entries"), String(o.entry_count)),

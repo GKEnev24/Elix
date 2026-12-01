@@ -25,7 +25,7 @@ function baseOptions(extra = {}) {
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: reducedMotion() ? false : { duration: 600 },
+    animation: reducedMotion() ? false : { duration: 300 },
     plugins: {
       legend: { labels: { color: ink, usePointStyle: true, boxHeight: 8 } },
       tooltip: {

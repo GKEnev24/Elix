@@ -1,5 +1,6 @@
 // Dashboard: greeting, daily check-in, mood overview, summaries, trend, recent entries.
 
+import { countUp } from "../motion.js";
 import { drawTodaySteps } from "../today-steps.js";
 import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
@@ -307,3 +308,4 @@ if (initial) {
 }
 
 drawTodaySteps(document.getElementById("today-steps"), pageData().dashboard);
+document.querySelectorAll("#week dd, #month dd, #streak").forEach((node) => countUp(node));

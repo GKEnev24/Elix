@@ -44,6 +44,11 @@ function ring(done, total) {
     for (const [key, value] of Object.entries({ cx: 32, cy: 32, r, class: name, ...extra })) circle.setAttribute(key, String(value));
     svg.append(circle);
   }
+  // starts empty and fills to today's progress (the transition is in focus.css)
+  const fill = svg.lastElementChild;
+  const target = fill.getAttribute("stroke-dashoffset");
+  fill.setAttribute("stroke-dashoffset", String(length));
+  requestAnimationFrame(() => requestAnimationFrame(() => fill.setAttribute("stroke-dashoffset", target)));
   return svg;
 }
 

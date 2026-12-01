@@ -1,0 +1,133 @@
+/* Motion: short, calm animations that show what changed or what just arrived.
+   Only transform and opacity animate, durations come from the tokens below,
+   ease-out on the way in. base.css turns all of it off for prefers-reduced-motion. */
+
+:root {
+  --motion-100: 100ms;
+  --motion-150: 150ms;
+  --motion-200: 200ms;
+  --motion-300: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes motion-wheel {
+  from {
+    opacity: 0;
+    transform: scale(0.92) rotate(-12deg);
+  }
+}
+
+/* ---------- 1. a page arrives: the heading, then the cards one after another ---------- */
+
+.page-head,
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :not(.reveal) {
+  animation: motion-enter var(--motion-300) var(--ease-out) both;
+}
+
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+:is(.dash, .split, .grid, .kpis, .today-list, .map-grid) > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+/* ---------- 2. bars fill from the left when they appear ---------- */
+
+.freq-bar i,
+.bar i,
+.bar-fill,
+.cal-mix-part {
+  transform-origin: left center;
+  animation: motion-grow-x var(--motion-300) var(--ease-out) 150ms both;
+}
+
+/* the writing meter grows with the text instead of jumping */
+.write-meter-fill {
+  width: 100%;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: transform var(--motion-200) var(--ease-out);
+}
+
+/* ---------- 3. touch feedback: buttons and chips give a little when pressed ---------- */
+
+.btn:active,
+.chip-emotion:active,
+.moodbtn:active,
+.today-step:active,
+.iconbtn:active {
+  transform: scale(0.96);
+  transition-duration: var(--motion-100);
+}
+
+.chip-emotion,
+.iconbtn {
+  transition: transform var(--motion-150) var(--ease-out);
+}
+
+.chip-emotion[aria-pressed="true"] {
+  transform: scale(1.04);
+}
+
+/* the theme button turns a little as it switches */
+.theme-toggle svg {
+  transition: transform var(--motion-300) var(--ease-out);
+}
+
+.theme-toggle:active svg {
+  transform: rotate(-30deg);
+}
+
+/* ---------- 4. new content fades in where it replaced the old ---------- */
+
+.day-panel > *,
+#result > *,
+#summary > *,
+#insights > * {
+  animation: motion-fade var(--motion-200) var(--ease-out) both;
+}
+
+/* ---------- 5. the mood wheel turns into place ---------- */
+
+.wheel {
+  animation: motion-wheel var(--motion-300) var(--ease-out) 100ms both;
+}
+
+.wheel-slice {
+  transition:
+    transform var(--motion-150) var(--ease-out),
+    opacity var(--motion-150) var(--ease-out);
+}
