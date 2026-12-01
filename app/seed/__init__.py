@@ -47,7 +47,8 @@ POOLS = {"school": SCHOOL, "sleep": SLEEP, "good": GOOD, "mixed": MIXED}
 
 # what a day of each kind looks like: (low, high) per factor
 FACTOR_RANGES = {
-    "school": {"sleep_hours": (6.0, 7.0), "sleep_quality": (2, 3), "school_work": (4, 5),
+    # studying late before tests: school days have short nights too
+    "school": {"sleep_hours": (5.0, 6.0), "sleep_quality": (2, 3), "school_work": (4, 5),
                "stress_level": (4, 5), "physical_activity": (0, 20), "social": (2, 3),
                "free_time": (30, 90)},
     "sleep": {"sleep_hours": (4.0, 5.5), "sleep_quality": (1, 2), "school_work": (3, 4),
@@ -105,19 +106,21 @@ def _checkin_emotions(kind: str, mood: int, rng: random.Random) -> list[tuple[st
 
 
 def _kind(weekday: int, rng: random.Random) -> str:
-    """School pressure midweek, good weekends, the rest in between."""
+    """Some school pressure and short nights midweek, good weekends, the rest mixed or good."""
     r = rng.random()
     if weekday >= 5:
-        return "good" if r < 0.85 else "mixed"
+        return "good" if r < 0.9 else "mixed"
     if 1 <= weekday <= 3:
-        if r < 0.62:
+        if r < 0.42:
             return "school"
-        return "sleep" if r < 0.88 else "mixed"
+        if r < 0.68:
+            return "sleep"
+        return "mixed" if r < 0.86 else "good"
     if weekday == 4:
-        return "good" if r < 0.5 else "mixed"
-    if r < 0.55:
+        return "good" if r < 0.65 else "mixed"
+    if r < 0.5:
         return "mixed"
-    return "sleep" if r < 0.8 else "school"
+    return "good" if r < 0.75 else "sleep"
 
 
 def _factors(kind: str, rng: random.Random) -> dict:
@@ -291,7 +294,8 @@ def seed_demo_user(
         # check-ins most days; every day of the last 12 (a 12-day streak), none the day before
         wanted = rng.random() < 0.8
         if days_ago < STREAK_DAYS or (days_ago != STREAK_DAYS and wanted):
-            mood = min(5, max(1, round(score + 3 + rng.uniform(-0.4, 0.4))))
+            # a little brighter than the entry's own score: a hard day is "bad", rarely "very bad"
+            mood = min(5, max(1, round(score + 3.5 + rng.uniform(-0.4, 0.4))))
             source = "quick" if extra_rng.random() < 0.7 else "full"
             picked = _checkin_emotions(kind, mood, emotion_rng)
             moods.create_mood(
