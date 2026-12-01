@@ -29,6 +29,6 @@
     "with": "Days with the change",
     "without": "Days without it",
     "notEnough": "Not enough data yet: each group needs at least {count} days.",
-    "note": "Average mood (1–5). Going together does not mean one causes the other."
+    "note": "Average mood 1–5. A link, not a cause."
   }
 }

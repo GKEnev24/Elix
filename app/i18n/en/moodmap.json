@@ -18,7 +18,7 @@
   "same": "no change",
   "trend": "How the weather changed",
   "triggers": "What is behind the emotions",
-  "triggerMood": "{count} times, average mood {mood}",
+  "triggerMood": "{count}× · mood {mood}",
   "weekdays": "By day of the week",
   "weekdayNames": [
     "Monday",

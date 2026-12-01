@@ -18,7 +18,7 @@
   "same": "без промяна",
   "trend": "Как се е менило времето",
   "triggers": "Какво стои зад емоциите",
-  "triggerMood": "{count} пъти, средно настроение {mood}",
+  "triggerMood": "{count}× · настроение {mood}",
   "weekdays": "По дни от седмицата",
   "weekdayNames": [
     "Понеделник",

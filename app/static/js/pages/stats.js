@@ -62,7 +62,7 @@ function drawCorrelations(items) {
       const text =
         c.r === null
           ? t("stats.fewDays", { days: c.days })
-          : [t(`stats.strength.${c.strength}`), c.direction !== "none" ? t(`stats.direction.${c.direction}`) : ""].filter(Boolean).join(", ");
+          : [t(`stats.strength.${c.strength}`), c.direction !== "none" ? t(`stats.direction.${c.direction}`) : ""].filter(Boolean).join(" · ");
       return el("li", { class: "corr-row" }, [
         el("span", { class: "strong", text: t(`emotions.factor.${c.factor}`) }),
         el("span", { class: `corr-meter corr-${c.strength}`, "aria-hidden": "true" }, [

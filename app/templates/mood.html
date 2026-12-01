@@ -132,7 +132,7 @@
     </div>
     <div class="chips cal-emotions" id="cal-emotions" role="group" aria-label="{{ t('mood.calendar.emotions') }}" hidden></div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
-    <div class="day-panel stack-tight" id="day-panel" aria-live="polite"><p class="hint">{{ t("mood.calendar.pick") }}</p></div>
+    <div class="day-panel stack-tight" id="day-panel" aria-live="polite"></div>
     <div class="cal-mix" id="cal-mix" role="group" aria-label="{{ t('mood.calendar.mix') }}" hidden></div>
     <ul class="plain-list cal-legend" aria-label="{{ t('mood.calendar.legend') }}">
       {% for value in range(1, 6) %}<li>{{ mood_face(value, 18) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></li>{% endfor %}

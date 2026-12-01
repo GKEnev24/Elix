@@ -535,7 +535,6 @@ async function drawDayPanel() {
   box.lastElementChild.remove();
   cursor = range.from ? moods.next_cursor : null;
 
-  if (!range.from) box.append(el("p", { class: "hint", text: t("mood.calendar.pick") }));
   if (!moods.items.length && !entries.items.length) {
     box.append(el("p", { class: "muted", text: range.from ? t("mood.calendar.nothing") : t("mood.history.emptyText") }));
     if (single) box.append(el("div", {}, [addForDay(range.from)]));
