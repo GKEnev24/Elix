@@ -75,7 +75,6 @@
       {% else %}
       {# without JavaScript the five moods lead to the full tracker #}
       <div class="stack" data-checkin>
-        <p class="muted">{{ t("dashboard.checkin.text") }}</p>
         <div class="moodrow" role="group" aria-label="{{ t('dashboard.checkin.moodGroup') }}">
           {% for value in range(1, 6) %}
           <a class="moodbtn" href="/mood" data-mood="{{ value }}" role="button" aria-pressed="false">{{ mood_face(value, 40) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></a>
@@ -92,7 +91,6 @@
     <h2 id="exam-title">{{ icon("exam") }} {{ t("dashboard.exam.title") }}</h2>
     <p class="strong">{{ exam.title }}{% if exam.kind %} <span class="chip chip-tone">{{ t("mood.school.kind." ~ exam.kind) }}</span>{% endif %}</p>
     <p class="muted">{{ t("dashboard.exam.today") if exam.days_left == 0 else t("dashboard.exam.inDays", count=exam.days_left) }} · {{ exam.date|date }}</p>
-    <p class="small muted">{{ t("dashboard.exam.tip") }}</p>
   </section>
   {% endif %}
 
@@ -125,11 +123,6 @@
     <div id="week">{% if d %}{{ summary(d.week) }}{% endif %}</div>
   </section>
 
-  <section class="card stack dash-summary" aria-labelledby="month-title">
-    <h2 id="month-title">{{ t("dashboard.summary.month") }}</h2>
-    <div id="month">{% if d %}{{ summary(d.month) }}{% endif %}</div>
-  </section>
-
   <section class="card stack dash-trend" aria-labelledby="trend-title">
     <h2 id="trend-title">{{ t("dashboard.trend.title") }}</h2>
     <div id="trend">{% if d %}{{ trend(d.trend) }}{% endif %}</div>
@@ -149,31 +142,6 @@
     </div>
   </section>
 
-  <section class="card stack dash-insights" aria-labelledby="insights-title"{% if page_data is not defined or "insights" not in page_data %} hidden{% endif %}>
-    <div class="row row-between">
-      <h2 id="insights-title">{{ t("stats.insights.title") }}</h2>
-      <a href="/stats#insights">{{ t("dashboard.insights.all") }}</a>
-    </div>
-    <div id="insights">{% if page_data is defined and "insights" in page_data %}{{ insight_list(page_data.insights) }}{% endif %}</div>
-  </section>
-
-  <section class="card feature dash-experiments" aria-labelledby="experiments-title">
-    <span class="feature-icon">{{ icon("experiments") }}</span>
-    <div class="stack">
-      <h2 id="experiments-title">{{ t("experiments.dashTitle") }}</h2>
-      <p class="muted">{{ t("experiments.dashText") }}</p>
-      <div><a class="btn btn-secondary btn-small" href="/experiments">{{ t("experiments.open") }}</a></div>
-    </div>
-  </section>
-
-  <section class="card card-reflection feature dash-assistant" aria-labelledby="assistant-title">
-    <span class="feature-icon">{{ icon("assistant") }}</span>
-    <div class="stack">
-      <h2 id="assistant-title">{{ t("dashboard.assistant.title") }}</h2>
-      <p class="muted">{{ t("dashboard.assistant.text") }}</p>
-      <div><a class="btn btn-secondary btn-small" href="/assistant">{{ t("dashboard.assistant.open") }}</a></div>
-    </div>
-  </section>
 </div>
 {% endblock %}
 

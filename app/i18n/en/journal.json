@@ -11,7 +11,8 @@
     "activity": "Activity",
     "any": "All",
     "apply": "Show",
-    "reset": "Clear"
+    "reset": "Clear",
+    "more": "More filters"
   },
   "emptyTitle": "No entries yet",
   "emptyText": "Write your first entry. A few sentences are enough.",

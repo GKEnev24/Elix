@@ -72,13 +72,7 @@
 
   <section class="card stack" id="emotion-entries" aria-live="polite" hidden></section>
 
-  <div class="grid grid-2 map-grid">
-    <section class="card stack" aria-labelledby="trend-title">
-      <h2 id="trend-title">{{ t("moodmap.trend") }}</h2>
-      <div class="chart-box">
-        <canvas id="trend-chart" role="img" aria-label="{% if mm %}{% for p in mm.trend if p.avg_mood is not none %}{{ p.start|date('short') }}: {{ mood_five(p.avg_mood) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas>
-      </div>
-    </section>
+  <div class="grid grid-2">
     <section class="card stack" aria-labelledby="weekday-title">
       <h2 id="weekday-title">{{ t("moodmap.weekdays") }}</h2>
       <ul class="plain-list bars" id="weekdays">
@@ -90,17 +84,6 @@
         <li class="bar-row"><span class="bar-label">{{ names[i] }}</span><span class="bar" aria-hidden="true"><i style="width: {{ ((five / 5) * 100)|round|int if five else 0 }}%"></i></span><span class="bar-value">{{ five|num if five else "–" }}</span></li>
         {% endfor %}
         {% endif %}
-      </ul>
-    </section>
-    <section class="card stack" aria-labelledby="links-title">
-      <h2 id="links-title">{{ t("moodmap.links") }}</h2>
-      <p class="hint">{{ t("moodmap.linksNote") }}</p>
-      <ul class="plain-list stack-tight" id="links">
-        {% for link in (mm.activity_links if mm else []) %}
-        <li class="row">{{ face(link.emotion, 24) }}<span>{{ t("moodmap.link." ~ link.note, factor=t("emotions.factor." ~ link.factor), emotion=emotion_name(link.emotion), days=link.days) }}</span></li>
-        {% else %}
-        {% if mm %}<li class="muted">{{ t("activities.relation.note") }}</li>{% endif %}
-        {% endfor %}
       </ul>
     </section>
     <section class="card stack" aria-labelledby="triggers-title">
@@ -119,6 +102,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script defer src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/pages/mood_map.js') }}"></script>
 {% endblock %}

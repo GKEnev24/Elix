@@ -6,7 +6,6 @@ import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
-import { insightList } from "../insights.js";
 import { startTour } from "../onboarding.js";
 import { streakText } from "../quick-checkin.js";
 
@@ -101,7 +100,6 @@ function renderCheckin(today) {
 
   box.append(
     el("div", { class: "stack" }, [
-      el("p", { class: "muted", text: t("dashboard.checkin.text") }),
       el("div", { class: "moodrow", role: "group", "aria-label": t("dashboard.checkin.moodGroup") }, moodButtons),
       emotionsBox,
     ]),
@@ -133,6 +131,7 @@ function renderCurrent(emotions) {
 }
 
 function renderSummary(target, data) {
+  if (!$(target)) return; // the page shows only some of the periods
   const box = clear($(target));
   const hasMood = data.avg_mood !== null && data.avg_mood !== undefined;
   box.append(
@@ -282,17 +281,6 @@ async function load({ quiet = false } = {}) {
 
 }
 
-// insights come with the page when the server has them; otherwise ask once
-async function loadInsights() {
-  try {
-    const data = await api.get("/insights");
-    clear($("insights")).append(insightList(data));
-    $("insights").closest("section").hidden = false;
-  } catch {
-    /* no insights yet: the card stays hidden */
-  }
-}
-if (!("insights" in pageData())) loadInsights();
 
 // a check-in from the floating button redraws the page
 document.addEventListener("elix:checkin", () => load());
@@ -308,4 +296,4 @@ if (initial) {
 }
 
 drawTodaySteps(document.getElementById("today-steps"), pageData().dashboard);
-document.querySelectorAll("#week dd, #month dd, #streak").forEach((node) => countUp(node));
+document.querySelectorAll("#week dd, #streak").forEach((node) => countUp(node));

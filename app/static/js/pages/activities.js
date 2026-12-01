@@ -1,5 +1,5 @@
 // Activities: daily factors form, factor-mood associations, and the "For you"
-// tools: breathing circle, goals, study-break timer, suggestions, writing prompts.
+// tools: breathing circle, goals, study-break timer and suggestions.
 
 import { markBreathed } from "../today-steps.js";
 import { api } from "../api.js";
@@ -112,35 +112,12 @@ $("factors").addEventListener("submit", async (event) => {
       $("factors-error").hidden = true;
       $("day-status").textContent = "";
       toast(t("activities.saved"), "success");
-      loadRelation();
     } catch (error) {
       $("factors-error").textContent = error.message;
       $("factors-error").hidden = false;
     }
   });
 });
-
-// ---------- factor and mood ----------
-
-async function loadRelation(given = null) {
-  const list = $("relation");
-  try {
-    const data = given || (await api.get("/stats/correlations", { period: "month" }));
-    const useful = data.items.filter((c) => c.r !== null && c.strength !== "none");
-    clear(list).append(
-      ...(useful.length
-        ? useful.map((c) =>
-            el("li", { class: "row" }, [
-              el("span", { class: "chip chip-tone", text: t(`emotions.factor.${c.factor}`) }),
-              el("span", { class: "muted", text: [t(`stats.strength.${c.strength}`), t(`stats.direction.${c.direction}`)].filter((x) => !x.startsWith("stats.")).join(", ") }),
-            ]),
-          )
-        : [el("li", { class: "muted", text: t("stats.emptyText") })]),
-    );
-  } catch {
-    clear(list);
-  }
-}
 
 // ---------- breathing: 4 s in, 4 s hold, 6 s out, about a minute ----------
 
@@ -304,7 +281,7 @@ $("timer-reset").addEventListener("click", () => {
   drawTimer();
 });
 
-// ---------- suggestions and prompts ----------
+// ---------- suggestions ----------
 
 async function loadRecommendations(given = null) {
   const box = $("recommendations");
@@ -322,7 +299,7 @@ async function loadRecommendations(given = null) {
       el(
         "ul",
         { class: "grid grid-3 plain-list" },
-        data.items.map((item) => {
+        data.items.slice(0, 3).map((item) => { // three are enough to pick from
           const make = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("wellbeing.addGoal") });
           make.addEventListener("click", () =>
             busy(make, null, async () => {
@@ -350,24 +327,12 @@ async function loadRecommendations(given = null) {
   }
 }
 
-function drawPrompts() {
-  clear($("prompts")).append(
-    ...window.I18N.wellbeing.prompts.items.map((text) =>
-      el("li", { class: "row row-between prompt" }, [
-        el("span", { text }),
-        el("a", { class: "btn btn-ghost btn-small", href: `/journal?prompt=${encodeURIComponent(text)}`, text: t("wellbeing.prompts.use") }),
-      ]),
-    ),
-  );
-}
-
-// the server drew the day, goals, suggestions and links; the script takes the
+// the server drew the day, goals and suggestions; the script takes the
 // same data so its buttons work, and fetches only what the page lacks
 const initial = pageData();
 if (!$("day").value) $("day").value = isoDay(new Date());
 $("day").max = isoDay(new Date());
 drawTimer();
-drawPrompts();
 loadDay(initial.factors || null);
 loadGoals(initial.goals || null);
 // stored suggestions are drawn by the server; ask for fresh ones only when they are old
@@ -380,4 +345,3 @@ if (recs && recs.needs_refresh) {
 } else {
   loadRecommendations(recs || null);
 }
-loadRelation(initial.correlations || null);
