@@ -75,3 +75,23 @@ def test_unknown_situations_and_empty_choices_are_refused(signed_in):
 def test_the_page_opens(signed_in):
     client, _ = signed_in
     assert client.get("/what-if").status_code == 200
+
+
+def test_both_languages_have_the_same_situations_and_choices():
+    from app.ai.whatif import scenarios
+    from app.models.catalog import EMOTION_KEYS
+
+    shape = lambda locale: [(s["key"], [o["key"] for o in s["options"]]) for s in scenarios(locale)]
+    assert shape("bg") == shape("en") and len(shape("bg")) >= 8
+    for locale in ("bg", "en"):
+        for s in scenarios(locale):
+            for o in s["options"]:
+                assert o["style"] in {"helpful", "mixed", "unhelpful"}
+                assert set(o["emotions"]) <= set(EMOTION_KEYS)
+                assert all(o[k] for k in ("text", "thought", "consequences", "healthier"))
+
+
+def test_a_new_situation_answers(signed_in):
+    client, _ = signed_in
+    data = client.post("/api/ai/whatif", json={"scenario": "peer", "option": "no", "locale": "bg"}).get_json()
+    assert data["style"] == "helpful" and data["source"] == "prepared"
