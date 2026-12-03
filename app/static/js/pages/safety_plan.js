@@ -6,7 +6,8 @@ import { el } from "../dom.js";
 import { pageData, t } from "../i18n.js";
 
 const S = window.I18N.safety;
-const STEPS = ["warning_signs", "coping", "distractions", "contacts", "reasons"];
+// reaching out comes last: it sits right above nothing but the help lines it leads to
+const STEPS = ["warning_signs", "coping", "distractions", "reasons", "contacts"];
 const ICONS = { warning_signs: "⚠️", coping: "🧘", distractions: "🌳", contacts: "📞", reasons: "💛" };
 const plan = { ...{ warning_signs: [], coping: [], distractions: [], contacts: [], reasons: [] }, ...(pageData().safety_plan || {}) };
 const $ = (id) => document.getElementById(id);

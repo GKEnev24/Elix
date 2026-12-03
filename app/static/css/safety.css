@@ -33,7 +33,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* five steps in two columns: the last one takes the full row, so nothing is left empty */
+  /* five steps in two columns: steps 3 and 4 are both short lists, and the last one
+     (people I can tell) takes the full row, so no card is left with empty space */
   .sp-steps > li:nth-child(5) {
     grid-column: 1 / -1;
   }
@@ -135,6 +136,7 @@
 
 .sp-add {
   flex-wrap: nowrap;
+  margin-top: auto; /* the input lines up with the card beside it */
 }
 
 .sp-add .input {
@@ -176,15 +178,3 @@
     grid-row: 2;
   }
 }
-
-@media (min-width: 900px) and (max-width: 1279px) {
-  .sp-contact {
-    grid-template-columns: 1fr auto auto;
-  }
-
-  .sp-contact .sp-phone {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
