@@ -43,8 +43,6 @@ from app.schemas.ai import (
     SummaryOut,
     TranslateIn,
     TranslateOut,
-    WhatIfIn,
-    WhatIfOut,
 )
 from app.schemas.common import OkOut
 from app.schemas.journal import AnalysisOut
@@ -84,42 +82,6 @@ def _recent_entries(days: int = RECENT_DAYS):
 def _recent_factors(days: int = RECENT_DAYS):
     end = datetime.now(UTC).date()
     return factors_repo.factors_range(db.session, user_id(), end - timedelta(days=days), end)
-
-
-# -------------------------------------------------------------- what would happen if…?
-
-
-@bp.post("/ai/whatif")
-@login_required
-@ai_bridge.ai_limited
-def what_if():
-    """The practice simulator: an analysis of the chosen reaction. Nothing is stored.
-
-    Without AI consent, or when the model is busy or fails, the answer written in
-    advance comes back instead, so the simulator always works.
-    """
-    from app.ai import whatif
-
-    data = body(WhatIfIn)
-    locale = data.locale or _locale()
-    own = (data.own or "").strip() or None
-    try:
-        scenario, option = whatif.find(locale, data.scenario, data.option)
-    except whatif.UnknownScenario:
-        raise api_error("not_found", 404) from None
-    if option is None and own is None:
-        raise api_error("invalid_input", 400)
-
-    result = whatif.prepared(locale, scenario, option)
-    if whatif.is_crisis(own):
-        return send(WhatIfOut(**result, crisis=True))
-    if ai_bridge.has_consent():
-        try:
-            with ai_bridge.ai_slot():
-                result = whatif.analyse(locale, scenario, option, own, client=ai_bridge.client())
-        except (ai_bridge.AIBusy, ai.AIError):
-            pass  # the prepared answer stays
-    return send(WhatIfOut(**result))
 
 
 # -------------------------------------------------------------- translation

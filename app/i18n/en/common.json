@@ -23,8 +23,7 @@
     "account": "Account",
     "experiments": "Experiments",
     "privacy": "Privacy",
-    "help": "Help",
-    "whatIf": "What if…?"
+    "help": "Help"
   },
   "navShort": {
     "dashboard": "Home",
