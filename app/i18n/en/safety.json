@@ -1,0 +1,79 @@
+{
+  "title": "My safety plan",
+  "subtitle": "Fill it in on a calm day. It will be here when things get hard.",
+  "nav": "Safety plan",
+  "lines": "If it feels very heavy right now",
+  "add": "Add",
+  "addOwn": "Or write your own…",
+  "suggested": "Ideas",
+  "saved": "Saved ✓",
+  "saving": "Saving…",
+  "progress": "{done} of 5 steps",
+  "name": "Name",
+  "phone": "Phone",
+  "call": "Call",
+  "remove": "Remove {item}",
+  "open": "Open my safety plan",
+  "private": "The plan is only yours. You can delete it any time in Settings.",
+  "steps": {
+    "warning_signs": {
+      "title": "Signs that things are getting hard",
+      "hint": "What do I notice in myself?",
+      "ideas": [
+        "I can't sleep",
+        "I want to be alone",
+        "I cry more often",
+        "I get angry easily",
+        "I don't feel like eating",
+        "Nothing interests me"
+      ]
+    },
+    "coping": {
+      "title": "What I can do on my own",
+      "hint": "Things that calm me down",
+      "ideas": [
+        "Breathe for 1 minute",
+        "A walk outside",
+        "Favourite music",
+        "A warm shower",
+        "Drawing",
+        "Writing in my journal"
+      ]
+    },
+    "distractions": {
+      "title": "People and places that take my mind off it",
+      "hint": "Where and with whom do I feel lighter?",
+      "ideas": [
+        "The park",
+        "Training",
+        "A friend",
+        "My grandparents",
+        "The library",
+        "My pet"
+      ]
+    },
+    "contacts": {
+      "title": "People I can tell",
+      "hint": "Adults and friends I trust",
+      "ideas": [
+        "Mum",
+        "Dad",
+        "Class teacher",
+        "School counsellor",
+        "Best friend"
+      ]
+    },
+    "reasons": {
+      "title": "What matters to me",
+      "hint": "What makes it worth it",
+      "ideas": [
+        "My family",
+        "My friends",
+        "My dreams",
+        "My pet",
+        "Music",
+        "Sport"
+      ]
+    }
+  }
+}

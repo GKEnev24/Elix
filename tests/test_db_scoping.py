@@ -25,12 +25,13 @@ from app.repositories import (
     journal,
     moods,
     notifications,
+    safety,
     stats,
     users,
 )
 
 MODULES = (account, ai_cache, chat, corrections, emotions, experiments, factors, goals,
-           insights, journal, moods, notifications, school, stats, users)
+           insights, journal, moods, notifications, safety, school, stats, users)
 HASH = "a" * 64
 TZ = "Europe/Sofia"
 DAY = date(2026, 3, 4)
@@ -98,6 +99,7 @@ def fill(session, user) -> dict:
     corrections.add_emotion_correction(session, user.id, entry.id, [("stress", 4)],
                                        [("disappointment", 4)])
     factors.upsert_factors(session, user.id, DAY, {"exam_period": "test"})
+    safety.save_plan(session, user.id, {"coping": ["breathe"], "contacts": [{"name": "Mum", "phone": "1"}]})
     session.commit()
     return {"emotion": own.id, "mood": mood.id, "entry": entry.id, "goal": goal.id,
             "tip": tip.id, "conversation": conversation.id, "note": note.id,
@@ -163,6 +165,7 @@ EMPTY_READS = {
                       if k not in ("profile", "privacy", "notification_settings")},
         lambda r: all(v == [] for v in r.values())),
     "chat.list_conversations": (lambda s, b: chat.list_conversations(s, b), lambda r: r == []),
+    "safety.get_plan": (lambda s, b: safety.get_plan(s, b), lambda r: r is None),
     "chat.conversation_summaries": (lambda s, b: chat.conversation_summaries(s, b),
                                     lambda r: r == []),
     "ai_cache.get_ai_cache": (lambda s, b: ai_cache.get_ai_cache(s, b, "summary_week", "en"),
@@ -292,6 +295,7 @@ OWN_WRITES = {
     "school.create_event": lambda s, b: school.create_event(
         s, b, day=DAY, kind="exam", title="mine"),
     "users.set_pin_hash": lambda s, b: users.set_pin_hash(s, b, "pin-hash"),
+    "safety.save_plan": lambda s, b: safety.save_plan(s, b, {"reasons": ["mine"]}),
     "account.delete_user": lambda s, b: account.delete_user(s, b),  # last: removes boris
 }
 
@@ -300,7 +304,8 @@ OWN_WRITES = {
 NOT_USER_SCOPED = {"emotions.ensure_builtin_emotions", "emotions.emotions_by_key",
                    "factors.factors_dict", "factors.delete_factors",
                    "users.get_by_email", "users.find_reset_token",
-                   "notifications.users_for_reminders", "ai_cache.is_fresh"}
+                   "notifications.users_for_reminders", "ai_cache.is_fresh",
+                   "safety.plan_dict"}
 
 
 def test_every_public_function_is_in_this_file():
@@ -505,6 +510,7 @@ EXPORTED = {
     "experiment_days": "experiments",
     "school_events": "school_events",
     "emotion_corrections": "emotion_corrections",
+    "safety_plans": "safety_plan",
 }
 NOT_EXPORTED = {"password_reset_tokens"}
 

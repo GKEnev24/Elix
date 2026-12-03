@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set active = "safetyPlan" %}
+{% block title %}{{ t("safety.title") }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/safety.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("safety.title") }}</h1>
+  <p class="page-keep">{{ t("safety.subtitle") }}</p>
+</div>
+
+<section class="card crisis sp-lines" aria-labelledby="sp-lines-title">
+  <h2 id="sp-lines-title">{{ t("safety.lines") }}</h2>
+  <ul class="crisis-lines">
+    <li><a href="tel:116111"><strong>116 111</strong><span>{{ t("common.crisis.helpline") }}</span></a></li>
+    <li><a href="tel:112"><strong>112</strong><span>{{ t("common.crisis.emergency") }}</span></a></li>
+  </ul>
+</section>
+
+<div class="row row-between sp-status">
+  <span class="sp-progress" id="sp-progress"></span>
+  <span class="small muted" id="sp-saved" aria-live="polite"></span>
+</div>
+
+{# the five steps are drawn by the script from the page data and texts #}
+<ol class="plain-list sp-steps" id="sp-steps"></ol>
+
+<p class="small muted">{{ t("safety.private") }}</p>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/safety_plan.js') }}"></script>{% endblock %}

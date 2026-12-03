@@ -23,7 +23,8 @@
     "account": "Профил",
     "experiments": "Експерименти",
     "privacy": "Поверителност",
-    "help": "Помощ"
+    "help": "Помощ",
+    "safetyPlan": "План за безопасност"
   },
   "navShort": {
     "dashboard": "Табло",
@@ -31,7 +32,9 @@
     "journal": "Дневник",
     "moodMap": "Карта",
     "more": "Още",
-    "assistant": "Асистент"
+    "assistant": "Асистент",
+    "stats": "Прогноза",
+    "safetyPlan": "Безопасност"
   },
   "language": "Език",
   "localeName": {

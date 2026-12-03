@@ -11,6 +11,7 @@ from . import (
     pages,
     privacy,
     reports,
+    safety,
     school,
     stats,
 )
@@ -30,4 +31,5 @@ ALL_BLUEPRINTS = [
     ai_routes.bp,
     school.bp,
     experiments.bp,
+    safety.bp,
 ]

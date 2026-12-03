@@ -23,7 +23,8 @@
     "account": "Account",
     "experiments": "Experiments",
     "privacy": "Privacy",
-    "help": "Help"
+    "help": "Help",
+    "safetyPlan": "Safety plan"
   },
   "navShort": {
     "dashboard": "Home",
@@ -31,7 +32,9 @@
     "journal": "Journal",
     "moodMap": "Map",
     "more": "More",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "stats": "Forecast",
+    "safetyPlan": "Safety"
   },
   "language": "Language",
   "localeName": {

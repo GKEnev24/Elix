@@ -15,7 +15,8 @@
   ("mood", "/mood"),
   ("moodMap", "/mood-map"),
   ("assistant", "/assistant"),
-  ("stats", "/stats")
+  ("stats", "/stats"),
+  ("safetyPlan", "/safety-plan")
 ] %}
 {% set MORE_NAV = [
   ("analysis", "/analysis"),
@@ -67,7 +68,8 @@
         {% if signed_in %}
         <nav class="mainnav" aria-label="{{ t('common.navLabel') }}">
           {% for key, href in MAIN_NAV %}
-          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ t("common.nav." ~ key) }}</a>
+          {# the full name on wide screens, the short one (navShort) where six do not fit #}
+          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %} title="{{ t('common.nav.' ~ key) }}">{{ icon(key) }}<span class="nav-full">{{ t("common.nav." ~ key) }}</span><span class="nav-short" aria-hidden="true">{{ t("common.navShort." ~ key) }}</span></a>
           {% endfor %}
         </nav>
         {% endif %}
