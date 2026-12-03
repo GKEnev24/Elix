@@ -284,6 +284,38 @@ textarea {
   transform: scale(0.96);
 }
 
+.nav-short {
+  display: none;
+}
+
+@media (max-width: 1439px) {
+  .mainnav .nav-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .mainnav .nav-short {
+    display: inline;
+  }
+
+  .mainnav .navlink {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .mainnav .navlink > svg {
+    display: none;
+  }
+
+  .mainnav .navlink {
+    padding: 0 10px;
+  }
+}
+
 .navlink[aria-current="page"] {
   background: var(--grad-primary);
   color: var(--on-accent);

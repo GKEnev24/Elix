@@ -9,9 +9,9 @@ pages with private data must not be kept by any cache.
 import pytest
 
 PAGES = ["/dashboard", "/mood", "/journal", "/analysis", "/stats", "/mood-map",
-         "/activities", "/settings", "/experiments", "/privacy", "/assistant"]
+         "/activities", "/settings", "/experiments", "/privacy", "/assistant", "/safety-plan"]
 API = ["/api/auth/me", "/api/dashboard", "/api/moods", "/api/journal", "/api/moods/calendar",
-       "/api/moodmap", "/api/stats/overview", "/api/notifications", "/api/privacy/export"]
+       "/api/moodmap", "/api/stats/overview", "/api/notifications", "/api/privacy/export", "/api/safety-plan"]
 MARKER = "OTHER-USERS-PRIVATE-7f3a"
 SECRETS = ("password_hash", "pbkdf2:", "scrypt:", "token_hash", "reset_token", "SECRET_KEY", "DATABASE_URL")
 

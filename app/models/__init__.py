@@ -14,9 +14,11 @@ from .journal import (
     JournalTag,
 )
 from .mood import MoodEntry, MoodEntryEmotion
+from .safety import SafetyPlan
 from .user import NotificationSettings, PasswordResetToken, PrivacySettings, User
 
 __all__ = [
+    "SafetyPlan",
     "AiCache",
     "ChatMessage",
     "Conversation",

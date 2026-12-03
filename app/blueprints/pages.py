@@ -286,6 +286,14 @@ def settings():
     )
 
 
+@bp.get("/safety-plan")
+@login_required
+def safety_plan():
+    from app.repositories import safety as safety_repo
+
+    return _render("safety_plan.html", {"safety_plan": safety_repo.plan_dict(safety_repo.get_plan(db.session, current_user.id))})
+
+
 @bp.get("/experiments")
 @login_required
 def experiments_page():

@@ -18,7 +18,8 @@
     "recommendations": "Recommendations",
     "custom_emotions": "Your own feelings",
     "emotion_corrections": "Corrected feelings",
-    "ai_results": "AI results"
+    "ai_results": "AI results",
+    "safety_plan": "Safety plan"
   },
   "ai": {
     "title": "The AI runs locally",

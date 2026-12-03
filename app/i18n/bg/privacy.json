@@ -18,7 +18,8 @@
     "recommendations": "Препоръки",
     "custom_emotions": "Собствени емоции",
     "emotion_corrections": "Поправени емоции",
-    "ai_results": "Резултати от ИИ"
+    "ai_results": "Резултати от ИИ",
+    "safety_plan": "План за безопасност"
   },
   "ai": {
     "title": "Изкуственият интелект работи локално",
