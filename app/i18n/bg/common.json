@@ -23,7 +23,8 @@
     "account": "Профил",
     "experiments": "Експерименти",
     "privacy": "Поверителност",
-    "help": "Помощ"
+    "help": "Помощ",
+    "whatIf": "Какво ако…?"
   },
   "navShort": {
     "dashboard": "Табло",
