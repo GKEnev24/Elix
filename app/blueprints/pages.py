@@ -286,13 +286,6 @@ def settings():
     )
 
 
-@bp.get("/what-if")
-@login_required
-def what_if():
-    """The practice simulator; its situations come with the page texts (whatif.json)."""
-    return _render("what_if.html", {})
-
-
 @bp.get("/experiments")
 @login_required
 def experiments_page():

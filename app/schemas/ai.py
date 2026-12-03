@@ -35,25 +35,6 @@ class AnalyzeOut(Schema):
     analysis: AnalysisOut
 
 
-class WhatIfIn(Schema):
-    """POST /api/ai/whatif: one listed reaction (option) or the user's own words (own)."""
-
-    scenario: Annotated[str, Field(min_length=1, max_length=40)]
-    option: Annotated[str, Field(min_length=1, max_length=40)] | None = None
-    own: Annotated[str, Field(max_length=300)] | None = None
-    locale: Locale | None = None
-
-
-class WhatIfOut(Schema):
-    thought: str
-    emotions: list[str] = []
-    consequences: str
-    healthier: str
-    style: Literal["helpful", "mixed", "unhelpful"] | None = None
-    source: Literal["ai", "prepared"]  # prepared: written in advance (no consent or no model)
-    crisis: bool = False
-
-
 class TranslateIn(Schema):
     """POST /api/ai/translate: the user's own texts, shown in the page language."""
 
