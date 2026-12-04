@@ -44,14 +44,6 @@
     "empty": "The chart appears once you have checked in on a few days.",
     "alt": "Mood by day: {values}"
   },
-  "recent": {
-    "title": "Recent entries",
-    "all": "All entries",
-    "emptyTitle": "No entries yet",
-    "emptyText": "Your first journal entry will show up here.",
-    "write": "Write an entry",
-    "untitled": "Untitled"
-  },
   "assistant": {
     "title": "Want to talk it through?",
     "text": "The assistant asks questions that help you sort your thoughts. It is not a psychologist.",
@@ -77,5 +69,14 @@
   },
   "insights": {
     "all": "All insights"
+  },
+  "today": {
+    "title": "Today: 3 small steps",
+    "checkin": "Check in how you feel",
+    "breathe": "Breathe for 1 minute",
+    "next": "One at a time. Start with the highlighted one.",
+    "allDone": "All done for today! Nice 🎉",
+    "doneLabel": "(done)",
+    "day": "Log your day"
   }
 }

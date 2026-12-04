@@ -110,7 +110,6 @@ $("pr-analytics").addEventListener("change", (e) => savePrivacy({ analytics_opt_
 const N = {
   "n-enabled": "enabled",
   "n-checkin": "checkin_enabled",
-  "n-journal": "journal_enabled",
   "n-weekly": "weekly_summary_enabled",
   "n-goals": "goal_reminders_enabled",
 };
@@ -118,7 +117,6 @@ const N = {
 function fillNotifications(s) {
   for (const [id, key] of Object.entries(N)) $(id).checked = s[key];
   $("n-checkin-time").value = String(s.checkin_time).slice(0, 5);
-  $("n-journal-time").value = String(s.journal_time).slice(0, 5);
   $("n-details").disabled = !s.enabled;
 }
 
@@ -136,7 +134,6 @@ for (const [id, key] of Object.entries(N)) {
   $(id).addEventListener("change", (e) => saveNotifications({ [key]: e.target.checked }, e.target));
 }
 $("n-checkin-time").addEventListener("change", (e) => e.target.value && saveNotifications({ checkin_time: e.target.value }));
-$("n-journal-time").addEventListener("change", (e) => e.target.value && saveNotifications({ journal_time: e.target.value }));
 
 function drawPermission() {
   const state = permissionState();

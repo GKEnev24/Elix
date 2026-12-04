@@ -1,6 +1,6 @@
 {
   "title": "Help",
-  "subtitle": "A short guide to Elix: how to start, what the results mean and where to find help.",
+  "subtitle": "How to start and where to find help.",
   "guideTitle": "Elix – user guide",
   "contents": "Contents",
   "sections": [
@@ -26,17 +26,6 @@
       ]
     },
     {
-      "id": "journal",
-      "title": "Journal and analysis",
-      "shot": "05-journal-entry.png",
-      "caption": "A journal entry with its analysis: feelings with strength, possible reasons and small steps.",
-      "text": [
-        "In the Journal you write freely. If you allowed AI analysis, Elix suggests which feelings may be in the text, what may have caused them and small steps to try.",
-        "\"Possible interpretation\" means exactly that: a guess from the text, not a diagnosis and not the truth about you. You know best what you feel.",
-        "If the analysis is off, press \"Correct it\", choose the feelings you really have and save. Corrections are kept and Elix takes them into account."
-      ]
-    },
-    {
       "id": "map",
       "title": "Mood Map and emotional weather",
       "shot": "06-mood-map.png",
@@ -44,7 +33,7 @@
       "text": [
         "The Mood Map shows which feelings came up most in the week or month. Choose a feeling to see the entries with it.",
         "Weather and the dashboard show insights such as \"on days with less sleep your mood is lower\". They always say how many days they are based on and how sure they are. Two things that go together don't mean one causes the other.",
-        "\"Share image\" downloads or shares a picture with the colours of your feelings – no journal text and no names."
+        "\"Share image\" downloads or shares a picture with the colours of your feelings – no personal notes and no names."
       ]
     },
     {

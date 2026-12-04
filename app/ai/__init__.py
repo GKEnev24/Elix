@@ -55,8 +55,11 @@ from .schemas import (
     Summary,
 )
 from .summary import summarize
+from .translate import language_of, translate_texts
 
 __all__ = [
+    "language_of",
+    "translate_texts",
     "AIError",
     "Analysis",
     "ChatReply",

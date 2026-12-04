@@ -4,13 +4,13 @@ from . import (
     ai_routes,
     auth,
     experiments,
-    journal,
     moodmap,
     moods,
     notifications,
     pages,
     privacy,
     reports,
+    safety,
     school,
     stats,
 )
@@ -21,7 +21,6 @@ ALL_BLUEPRINTS = [
     account.bp,
     privacy.bp,
     moods.bp,
-    journal.bp,
     activities.bp,
     stats.bp,
     moodmap.bp,
@@ -30,4 +29,5 @@ ALL_BLUEPRINTS = [
     ai_routes.bp,
     school.bp,
     experiments.bp,
+    safety.bp,
 ]

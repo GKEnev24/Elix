@@ -1,6 +1,6 @@
 {
   "title": "Experiments",
-  "subtitle": "Try a small change for a week and see whether it goes together with your mood.",
+  "subtitle": "One small change for a week. Does it help?",
   "dashTitle": "A small experiment",
   "dashText": "One week, one small change, an honest result.",
   "open": "Go to experiments",
@@ -29,6 +29,6 @@
     "with": "Days with the change",
     "without": "Days without it",
     "notEnough": "Not enough data yet: each group needs at least {count} days.",
-    "note": "Average mood (1–5) compared. It shows what goes together, not what causes it."
+    "note": "Average mood 1–5. A link, not a cause."
   }
 }

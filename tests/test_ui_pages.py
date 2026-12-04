@@ -19,8 +19,6 @@ PAGES = [
     ("reset_password.html", {"token": "abcdefghijkl"}, False, "auth.reset.submit"),
     ("dashboard.html", {}, True, "dashboard.checkin.title"),
     ("mood.html", {}, True, "mood.calendar.title"),
-    ("journal.html", {}, True, "journal.new"),
-    ("journal_entry.html", {"entry_id": "abc"}, True, "journal.entry.back"),
     ("analysis.html", {}, True, "analysis.run"),
     ("mood_map.html", {}, True, "moodmap.wheel"),
     ("assistant.html", {}, True, "assistant.note"),

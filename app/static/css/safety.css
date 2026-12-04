@@ -1,0 +1,180 @@
+/* The personal safety plan. Colours from tokens.css, motion from motion.css. */
+
+.sp-lines h2 {
+  font-size: 1.1rem;
+}
+
+.sp-status {
+  align-items: center;
+  margin: 8px 0 12px;
+}
+
+.sp-progress {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 800;
+}
+
+.sp-progress.is-done {
+  background: var(--grad-primary);
+  color: var(--on-accent);
+}
+
+.sp-steps {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 900px) {
+  .sp-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* five steps in two columns: steps 3 and 4 are both short lists, and the last one
+     (people I can tell) takes the full row, so no card is left with empty space */
+  .sp-steps > li:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+
+.sp-steps > li {
+  animation: motion-enter var(--motion-300, 300ms) var(--ease-out, ease-out) both;
+}
+
+.sp-steps > li:nth-child(2) { animation-delay: 40ms; }
+.sp-steps > li:nth-child(3) { animation-delay: 80ms; }
+.sp-steps > li:nth-child(4) { animation-delay: 120ms; }
+.sp-steps > li:nth-child(5) { animation-delay: 160ms; }
+
+.sp-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-left: 4px solid var(--line);
+  transition: border-color var(--motion-200, 200ms) var(--ease-out, ease-out);
+}
+
+.sp-step.is-filled {
+  border-left-color: var(--accent);
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sp-head h2 {
+  font-size: 1.1rem;
+}
+
+.sp-head p {
+  margin: 2px 0 0;
+}
+
+.sp-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--well);
+  font-weight: 800;
+}
+
+.is-filled .sp-num {
+  background: var(--grad-primary);
+  color: var(--on-accent);
+}
+
+.sp-icon {
+  font-size: 1.5rem;
+}
+
+.sp-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sp-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-idea {
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform var(--motion-150, 150ms) var(--ease-out, ease-out);
+}
+
+.sp-idea:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.sp-add {
+  flex-wrap: nowrap;
+  margin-top: auto; /* the input lines up with the card beside it */
+}
+
+.sp-add .input {
+  min-width: 0;
+}
+
+.sp-step,
+.sp-step > * {
+  min-width: 0;
+}
+
+.sp-contact {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(120px, 1.4fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--well);
+}
+
+.sp-contact .sp-phone {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.sp-chosen:has(.sp-contact) {
+  flex-direction: column;
+}
+
+@media (max-width: 520px) {
+  .sp-contact {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .sp-contact .sp-phone {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

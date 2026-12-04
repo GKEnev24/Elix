@@ -25,14 +25,14 @@
   {{ crisis() }}
   {% else %}
   {% if a.triggers %}<section class="stack-tight"><h3>{{ t("analysis.triggers") }}</h3><div class="chips">{% for key in a.triggers %}<span class="chip chip-tone">{{ t("emotions.trigger." ~ key) }}</span>{% endfor %}</div></section>{% endif %}
-  {% if a.stress_factors %}<section class="stack-tight"><h3>{{ t("analysis.stressFactors") }}</h3><div class="chips">{% for x in a.stress_factors %}<span class="chip">{{ x }}</span>{% endfor %}</div></section>{% endif %}
-  {% if a.topics %}<section class="stack-tight"><h3>{{ t("analysis.topics") }}</h3><div class="chips">{% for x in a.topics %}<span class="chip">{{ x }}</span>{% endfor %}</div></section>{% endif %}
-  {% if a.reflection %}<div class="card card-reflection stack-tight"><h3>{{ t("analysis.reflection") }}</h3><p>{{ a.reflection }}</p></div>{% endif %}
+  {% if a.stress_factors %}<section class="stack-tight"><h3>{{ t("analysis.stressFactors") }}</h3><div class="chips">{% for x in a.stress_factors %}<span class="chip" data-translate>{{ x }}</span>{% endfor %}</div></section>{% endif %}
+  {% if a.topics %}<section class="stack-tight"><h3>{{ t("analysis.topics") }}</h3><div class="chips">{% for x in a.topics %}<span class="chip" data-translate>{{ x }}</span>{% endfor %}</div></section>{% endif %}
+  {% if a.reflection %}<div class="card card-reflection stack-tight"><h3>{{ t("analysis.reflection") }}</h3><p data-translate>{{ a.reflection }}</p></div>{% endif %}
   {% if a.suggestions %}
   <section class="stack-tight">
     <h3>{{ t("analysis.suggestions") }}</h3>
     <ul class="suggestions plain-list">
-      {% for s in a.suggestions %}<li><span class="suggestion-dot" aria-hidden="true"></span><div><span class="strong">{{ t("emotions.suggestion." ~ s.type) }}. </span><span>{{ s.text }}</span></div></li>{% endfor %}
+      {% for s in a.suggestions %}<li><span class="suggestion-dot" aria-hidden="true"></span><div><span class="strong">{{ t("emotions.suggestion." ~ s.type) }}. </span><span data-translate>{{ s.text }}</span></div></li>{% endfor %}
     </ul>
     {% if a.suggestions|selectattr("type", "equalto", "breathing")|list %}<div><a class="btn btn-mint btn-small" href="/activities#breathe">{{ t("analysis.openBreathing") }}</a></div>{% endif %}
   </section>

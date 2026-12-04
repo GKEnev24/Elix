@@ -2,6 +2,7 @@
 // dialog with mood 1-5, up to 3 feelings and an optional note. One tap saves it
 // as a check-in (POST /api/checkin); feelings are optional.
 
+import { celebrate } from "./celebrate.js";
 import { api } from "./api.js";
 import { crisisCard, el, toast } from "./dom.js";
 import { emotionColor, emotionFace, emotionName } from "./emotions.js";
@@ -90,7 +91,7 @@ export function openQuickCheckin({ onSaved } = {}) {
       const saved = await api.post("/checkin", body);
       close();
       const streak = streakText(saved.streak_days);
-      toast(streak ? `${t("dashboard.quick.saved")} ${streak}` : t("dashboard.quick.saved"), "success");
+      celebrate(streak ? `🔥 ${streak}` : `✨ ${t("dashboard.quick.saved")}`);
       if (saved.entry && saved.entry.crisis) showCrisis();
       if (onSaved) onSaved(saved);
     } catch (error) {

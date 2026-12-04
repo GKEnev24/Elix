@@ -7,6 +7,7 @@ import { startNotifications } from "./notify.js";
 import { startAppLock } from "./app-lock.js";
 import { startPwa } from "./pwa.js";
 import { startQuickCheckin } from "./quick-checkin.js";
+import { startTranslation } from "./translate.js";
 
 const root = document.documentElement;
 
@@ -76,3 +77,4 @@ startNotifications();
 startAppLock();
 startPwa();
 startQuickCheckin();
+startTranslation();

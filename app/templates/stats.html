@@ -32,7 +32,6 @@
   <dl class="kpis" id="kpis">
     {% if o %}
     <div class="card kpi"><dt>{{ t("stats.cards.checkins") }}</dt><dd>{{ o.checkin_count }}</dd></div>
-    <div class="card kpi"><dt>{{ t("stats.cards.entries") }}</dt><dd>{{ o.entry_count }}</dd></div>
     <div class="card kpi"><dt>{{ t("stats.cards.average") }}</dt><dd>{{ t("dashboard.summary.outOf", value=mood_five(o.avg_mood)) if o.avg_mood is not none else "–" }}</dd></div>
     <div class="card kpi"><dt>{{ t("stats.cards.streak") }}</dt><dd>{{ t("stats.streakValue", n=o.streak_days) }}</dd></div>
     {% endif %}
@@ -45,7 +44,7 @@
     {% set sky = "none" if five is none else ("sunny" if five >= 4 else ("partly" if five >= 3 else ("cloudy" if five >= 2 else "rainy"))) %}
     <p class="weather" id="weather"><span class="weather-icon weather-{{ sky }}" aria-hidden="true"></span><span><span class="label">{{ t("stats.weather.label") }}:</span> <strong>{{ t("stats.weather." ~ sky) }}</strong></span></p>
     {% endif %}
-    <p id="progress">{% if o %}{% if o.checkin_count + o.entry_count == 0 %}{{ t("stats.progressEmpty") }}{% else %}{{ t("stats.progressText", checkins=o.checkin_count, entries=o.entry_count, emotion=emotion_name(o.top_emotions[0].key) if o.top_emotions else "–") }}{% endif %}{% endif %}</p>
+    <p id="progress">{% if o %}{% if o.checkin_count == 0 %}{{ t("stats.progressEmpty") }}{% else %}{{ t("stats.progressText", checkins=o.checkin_count, emotion=emotion_name(o.top_emotions[0].key) if o.top_emotions else "–") }}{% endif %}{% endif %}</p>
   </section>
 
   <div class="grid grid-2">
@@ -56,14 +55,6 @@
     <section class="card stack" aria-labelledby="top-title">
       <h2 id="top-title">{{ t("stats.topEmotions") }}</h2>
       <div class="chart-box"><canvas id="top-chart" role="img" aria-label="{% if o %}{% for e in o.top_emotions[:8] %}{{ emotion_name(e.key) }}: {{ e.count }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
-    </section>
-    <section class="card stack" aria-labelledby="dist-title">
-      <h2 id="dist-title">{{ t("stats.distribution") }}</h2>
-      <div class="chart-box"><canvas id="dist-chart" role="img" aria-label="{% if pd.distribution %}{% for m in range(1, 6) %}{{ t('dashboard.moodLabel.' ~ m) }}: {{ pd.distribution.moods.get(m|string, pd.distribution.moods.get(m, 0)) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
-    </section>
-    <section class="card stack" aria-labelledby="share-title">
-      <h2 id="share-title">{{ t("stats.emotionShare") }}</h2>
-      <div class="chart-box"><canvas id="share-chart" role="img" aria-label="{% if pd.distribution %}{% for e in pd.distribution.emotions %}{{ emotion_name(e.key) }}: {{ e.count }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}"></canvas></div>
     </section>
     <section class="card stack" aria-labelledby="weeks-title">
       <h2 id="weeks-title">{{ t("stats.weeks") }}</h2>
@@ -78,7 +69,7 @@
         <li class="corr-row">
           <span class="strong">{{ t("emotions.factor." ~ c.factor) }}</span>
           <span class="corr-meter corr-{{ c.strength }}" aria-hidden="true"><i class="{{ 'neg' if c.direction == 'negative' else '' }}" style="width: {{ ((c.r or 0)|abs * 100)|round|int }}%"></i></span>
-          <span class="small muted">{% if c.r is none %}{{ t("stats.fewDays", days=c.days) }}{% else %}{{ t("stats.strength." ~ c.strength) }}{% if c.direction != "none" %}, {{ t("stats.direction." ~ c.direction) }}{% endif %}{% endif %}</span>
+          <span class="small muted">{% if c.r is none %}{{ t("stats.fewDays", days=c.days) }}{% else %}{{ t("stats.strength." ~ c.strength) }}{% if c.direction != "none" %} · {{ t("stats.direction." ~ c.direction) }}{% endif %}{% endif %}</span>
         </li>
         {% else %}
         {% if pd.correlations %}<li class="muted">{{ t("activities.relation.note") }}</li>{% endif %}

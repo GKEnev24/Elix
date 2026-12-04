@@ -1,6 +1,6 @@
 {#
   Frame of every page.
-  A page sets `active` to its nav key (dashboard, mood, journal, analysis,
+  A page sets `active` to its nav key (dashboard, mood, analysis,
   moodMap, assistant, stats, activities, settings) and fills these blocks:
   title, content, scripts.
 #}
@@ -11,10 +11,10 @@
 {% set MAIN_NAV = [
   ("dashboard", "/dashboard"),
   ("mood", "/mood"),
-  ("journal", "/journal"),
   ("moodMap", "/mood-map"),
   ("assistant", "/assistant"),
-  ("stats", "/stats")
+  ("stats", "/stats"),
+  ("safetyPlan", "/safety-plan")
 ] %}
 {% set MORE_NAV = [
   ("analysis", "/analysis"),
@@ -27,8 +27,8 @@
 {% set TAB_NAV = [
   ("dashboard", "/dashboard"),
   ("mood", "/mood"),
-  ("journal", "/journal"),
-  ("moodMap", "/mood-map")
+  ("moodMap", "/mood-map"),
+  ("assistant", "/assistant")
 ] %}
 <!doctype html>
 <html lang="{{ locale }}">
@@ -40,6 +40,7 @@
     <title>{% block title %}{{ t("common.tagline") }}{% endblock %} · {{ t("common.appName") }}</title>
     <meta name="description" content="{{ t('common.tagline') }}">
     <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}" type="image/svg+xml">
+    {% if signed_in %}<meta name="robots" content="noindex, nofollow">{% endif %}
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#f6f5ff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#14132b" media="(prefers-color-scheme: dark)">
@@ -48,9 +49,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/focus.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}">
     {% block head %}{% endblock %}
   </head>
-  <body>
+  <body{% if signed_in %} class="is-signed-in"{% endif %}>
     <a class="skip-link" href="#content">{{ t("common.skipToContent") }}</a>
     <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
@@ -63,7 +66,8 @@
         {% if signed_in %}
         <nav class="mainnav" aria-label="{{ t('common.navLabel') }}">
           {% for key, href in MAIN_NAV %}
-          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ t("common.nav." ~ key) }}</a>
+          {# the full name on wide screens, the short one (navShort) where six do not fit #}
+          <a class="navlink" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %} title="{{ t('common.nav.' ~ key) }}">{{ icon(key) }}<span class="nav-full">{{ t("common.nav." ~ key) }}</span><span class="nav-short" aria-hidden="true">{{ t("common.navShort." ~ key) }}</span></a>
           {% endfor %}
         </nav>
         {% endif %}

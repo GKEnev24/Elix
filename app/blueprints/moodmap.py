@@ -7,7 +7,6 @@ from flask_login import login_required
 
 from app.extensions import db
 from app.models.catalog import is_builtin_emotion, is_custom_emotion
-from app.repositories import journal as journal_repo
 from app.repositories import moods as moods_repo
 from app.repositories._common import range_bounds
 from app.schemas.stats import EmotionEntriesOut, EmotionEntry
@@ -34,21 +33,13 @@ def mood_map():
 @bp.get("/emotion/<path:key>")
 @login_required
 def emotion_entries(key: str):
-    """Journal entries and check-ins tied to one emotion, newest first."""
+    """Check-ins tied to one emotion, newest first."""
     if not (is_builtin_emotion(key) or is_custom_emotion(key)):
         raise api_error("unknown_emotion", 404)
     today = local_today()
     start, end = range_bounds(today - timedelta(days=LOOKBACK_DAYS - 1), today, user_tz())
 
     items: list[EmotionEntry] = []
-    for entry in journal_repo.entries_for_emotion(db.session, user_id(), key, start=start, end=end, limit=ENTRY_LIMIT):
-        intensity = next((x.intensity for x in entry.shown_emotions if x.emotion.key == key), 0)
-        items.append(
-            EmotionEntry(
-                kind="journal", id=entry.id, occurred_at=entry.occurred_at, intensity=intensity,
-                title=entry.title, excerpt=excerpt(entry.body, 140),
-            )
-        )
     for mood in moods_repo.list_moods(db.session, user_id(), start=start, end=end, emotion=key, limit=ENTRY_LIMIT):
         intensity = next((x.intensity for x in mood.emotions if x.emotion.key == key), 0)
         items.append(

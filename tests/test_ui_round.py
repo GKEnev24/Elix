@@ -98,15 +98,14 @@ def test_offline_page_stands_alone(locale):
     assert "<script>" not in html and "<script type=\"module\"" not in html
 
 
-def test_dashboard_shows_insights_streak_and_exam():
-    dashboard_html = render(
-        "dashboard.html",
-        {"insights": INSIGHTS, "next_exam": {"title": "Maths", "date": "2026-11-25", "days_left": 7}},
-    )
-    assert "Better sleep goes together" in dashboard_html
-    assert i18n.t("stats.insights.confidence.ok", "bg") in dashboard_html
+def test_dashboard_shows_the_exam_and_stats_show_insights():
+    dashboard_html = render("dashboard.html", {"next_exam": {"title": "Maths", "date": "2026-11-25", "days_left": 7}})
     assert "Maths" in dashboard_html
     assert i18n.t("dashboard.exam.inDays", "bg", count=7) in dashboard_html
+    # the insights moved off the dashboard to keep it short; they are on the stats page
+    stats_html = render("stats.html", {"insights": INSIGHTS})
+    assert "Better sleep goes together" in stats_html
+    assert i18n.t("stats.insights.confidence.ok", "bg") in stats_html
 
 
 def test_insights_empty_state_is_honest():

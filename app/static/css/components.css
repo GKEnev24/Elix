@@ -27,6 +27,11 @@
   align-items: start;
 }
 
+/* a column may never be wider than the screen: long rows inside it scroll instead */
+.split > * {
+  min-width: 0;
+}
+
 @media (min-width: 900px) {
   .split {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -35,6 +40,95 @@
   .split-wide {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
+}
+
+/* mood map, lower part: two cards on top, then the wide list of links beside the short one */
+@media (min-width: 900px) {
+  .map-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .map-grid > * {
+    grid-column: span 5;
+  }
+
+  .map-grid > [aria-labelledby="links-title"] {
+    grid-column: span 6;
+  }
+
+  .map-grid > [aria-labelledby="triggers-title"] {
+    grid-column: span 4;
+  }
+}
+
+/* mood map links: the face stays beside its sentence in a narrow card */
+#links > li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+#links > li > :first-child {
+  flex: none;
+}
+
+/* a form card beside a taller column: the text box grows to use the height */
+.card-stretch {
+  align-self: stretch;
+}
+
+.card-stretch > form {
+  flex: 1 1 auto;
+}
+
+.card-stretch .field {
+  flex: 1 1 auto;
+}
+
+.card-stretch .field > textarea {
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+
+/* mood page: the left column runs as tall as the calendar; the note box takes the extra height */
+.mood-left {
+  align-self: stretch;
+}
+
+.grow-card {
+  flex: 1 1 auto;
+}
+
+.grow-card > form {
+  flex: 1 1 auto;
+}
+
+.field-grow {
+  flex: 1 1 auto;
+}
+
+.field-grow > textarea {
+  flex: 1 1 auto;
+}
+
+/* long lists under the calendar scroll inside the panel instead of stretching the page */
+.day-panel .day-list {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* the month strip and legend sit at the bottom of the calendar card */
+.card-stretch > .cal-mix {
+  margin-top: auto;
+}
+
+/* a column beside a taller one: its cards share the extra height instead of leaving a gap */
+.split-fill {
+  align-self: stretch;
+}
+
+.split-fill > .card {
+  flex: 1 1 auto;
 }
 
 .notice {
@@ -334,18 +428,288 @@ fieldset:disabled .input {
   background: none;
 }
 
-.cal-has {
-  background: color-mix(in srgb, var(--accent) calc(var(--level, 3) * 18%), var(--surface-solid));
-  color: var(--ink);
+/* a day with check-ins: the face of its average mood on a tint of that mood's colour */
+.cal-day {
+  position: relative;
 }
 
-.cal-has.cal-strong {
-  color: var(--on-accent);
+.cal-has {
+  background: color-mix(in srgb, var(--mood, var(--accent)) 34%, var(--surface-solid));
+  color: var(--ink);
+  animation: cal-pop var(--motion-300, 300ms) var(--ease-out, ease-out) both;
+  animation-delay: calc(var(--i, 0) * 15ms);
+}
+
+.cal-has .cal-num {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.cal-face {
+  display: flex;
+  width: 52%;
+  max-width: 34px;
+  margin-top: 16%; /* below the day number, also in small cells */
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.15));
+  transition: transform var(--motion-200, 200ms) var(--ease-out, ease-out);
+}
+
+.cal-face svg {
+  width: 100%;
+  height: auto;
+}
+
+button.cal-cell:hover .cal-face,
+.cal-picked .cal-face {
+  transform: scale(1.15) rotate(-8deg);
+}
+
+/* more than one check-in that day */
+.cal-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.cal-future {
+  opacity: 0.45;
+}
+
+/* "scale" is used here, not "transform", so hover and selection can still move the cell */
+@keyframes cal-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* the month at a glance: one coloured part per mood */
+.cal-mix {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.cal-mix[hidden] {
+  display: none;
+}
+
+.cal-mix-part {
+  min-width: 8px;
+  flex-basis: 0;
+  border-radius: 4px;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .cal-today {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* days are buttons: tap one to see it, tap a second to pick a range */
+button.cal-cell {
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+button.cal-cell:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-lift);
+}
+
+button.cal-cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cal-in-range {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.cal-picked {
+  z-index: 1;
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 3px var(--accent),
+    var(--shadow-lift);
+}
+
+.cal-picked:not(.cal-has) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* an emotion is picked: its days stand out, the others step back */
+.cal-dim {
+  opacity: 0.25;
+  filter: saturate(0.3);
+}
+
+.cal-match {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* emotions of the month: one scrolling row on small screens */
+.cal-emotions {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cal-emotions[hidden] {
+  display: none;
+}
+
+.cal-emotions .chip {
+  flex: none;
+  cursor: pointer;
+}
+
+.cal-emotions .chip[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: scale(1.05);
+}
+
+.day-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.day-action {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.day-panel {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--well);
+}
+
+.day-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.day-link:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.day-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.day-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.day-summary {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.day-skeleton {
+  height: 64px;
+  border-radius: 14px;
+}
+
+/* history: the period from the calendar, the emotion filter and reset on one line */
+.filters.filters-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filters-compact .field {
+  flex: 1 1 200px;
+}
+
+.range-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.range-chip[hidden] {
+  display: none;
 }
 
 .history-item {
@@ -704,21 +1068,28 @@ fieldset:disabled .input {
 
 .chart-box {
   position: relative;
-  height: 240px;
+  flex: 1 1 240px;
+  min-height: 240px;
+}
+
+/* the chart fills the box, so a taller neighbouring card does not leave blank space */
+.chart-box > canvas {
+  position: absolute;
+  inset: 0;
 }
 
 /* ---------- stats ---------- */
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
 }
 
 @media (min-width: 900px) {
   .kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1378,3 +1749,10 @@ body.is-locked {
 .why {
   margin-top: 4px;
 }
+
+/* text the local model translated into the page language; the original is in the tooltip */
+.is-translated {
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+

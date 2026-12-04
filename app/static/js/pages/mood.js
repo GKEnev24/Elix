@@ -1,10 +1,13 @@
-// Mood tracker: check-in form with custom emotions, month calendar, history with filters.
+// Mood tracker: check-in form with custom emotions and a month calendar that is also the history.
+// Tapping a day shows the check-ins of that day (with edit and delete); tapping a second day picks a
+// range. Tapping an emotion lights up the days that had it.
 
 import { api } from "../api.js";
-import { busy, clear, confirmDialog, crisisCard, el, showEmpty, showError, showSkeleton, toast } from "../dom.js";
-import { EMOTION_KEYS, emotionChip, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
+import { busy, clear, confirmDialog, crisisCard, el, showError, showSkeleton, toast } from "../dom.js";
+import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName, setCustomEmotions } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 import { emotionPicker } from "../picker.js";
+import { celebrate } from "../celebrate.js";
 
 const $ = (id) => document.getElementById(id);
 const MOOD_FACE = { 1: "sadness", 2: "disappointment", 3: "confusion", 4: "calm", 5: "joy" };
@@ -40,7 +43,7 @@ function allKeys() {
   return [...EMOTION_KEYS, ...custom.map((c) => c.key)];
 }
 
-picker = emotionPicker({ keys: allKeys() });
+picker = emotionPicker({ keys: allKeys(), intensity: false, max: 3, label: t("mood.form.emotionsOptional") });
 $("picker").replaceChildren(picker.element);
 
 function resetForm() {
@@ -53,6 +56,7 @@ function resetForm() {
   $("save").textContent = t("mood.form.save");
   $("cancel-edit").hidden = true;
   $("form-error").hidden = true;
+  $("when-more").open = false;
 }
 
 function startEdit(item) {
@@ -64,6 +68,7 @@ function startEdit(item) {
   $("form-title").textContent = t("mood.form.editTitle");
   $("save").textContent = t("mood.form.update");
   $("cancel-edit").hidden = false;
+  $("when-more").open = true;
   $("form-title").scrollIntoView({ behavior: "smooth", block: "start" });
   $("mood-buttons").querySelector("button").focus({ preventScroll: true });
 }
@@ -73,27 +78,34 @@ $("cancel-edit").addEventListener("click", resetForm);
 $("mood-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const emotions = picker.value();
-  const problem = !mood ? t("mood.form.needMood") : !emotions.length ? t("mood.form.needEmotion") : "";
+  const problem = !mood ? t("mood.form.needMood") : ""; // emotions are optional
   $("form-error").textContent = problem;
   $("form-error").hidden = !problem;
   if (problem) return;
 
   const body = {
     mood,
-    emotions,
+    emotions: emotions.length ? emotions : undefined,
     note: $("note").value.trim() || null,
     occurred_at: $("when").value ? new Date($("when").value).toISOString() : undefined,
   };
 
   await busy($("save"), t("common.state.saving"), async () => {
     try {
-      const saved = editing ? await api.patch(`/moods/${encodeURIComponent(editing)}`, body) : await api.post("/moods", body);
-      toast(t(editing ? "mood.form.updated" : "mood.form.saved"), "success");
+      // a new check-in goes through /checkin, where only the mood is required
+      let saved;
+      if (editing) {
+        saved = await api.patch(`/moods/${encodeURIComponent(editing)}`, body);
+        toast(t("mood.form.updated"), "success");
+      } else {
+        const result = await api.post("/checkin", body);
+        saved = result.entry;
+        celebrate(result.streak_days >= 2 ? `🔥 ${t("dashboard.quick.streak", { count: result.streak_days })}` : `✨ ${t("mood.form.saved")}`);
+      }
       clear($("crisis-slot"));
       if (saved && saved.crisis) $("crisis-slot").append(crisisCard());
       resetForm();
-      loadHistory(true);
-      loadCalendar();
+      refresh();
     } catch (error) {
       $("form-error").textContent = error.message || t("common.errors.generic");
       $("form-error").hidden = false;
@@ -114,7 +126,7 @@ function drawCustom() {
           custom = custom.filter((c) => c.id !== item.id);
           setCustomEmotions(custom);
           picker.setKeys(allKeys());
-          fillEmotionFilter();
+          drawEmotionChips();
           drawCustom();
           toast(t("mood.custom.removed"), "success");
         } catch (error) {
@@ -143,7 +155,7 @@ $("custom-create").addEventListener("click", () => {
       custom.push(item);
       setCustomEmotions(custom);
       picker.setKeys(allKeys());
-      fillEmotionFilter();
+      drawEmotionChips();
       drawCustom();
       $("custom-name").value = "";
       toast(t("mood.custom.created"), "success");
@@ -159,7 +171,7 @@ async function loadEmotions() {
     custom = data.items.filter((e) => !e.is_builtin);
     setCustomEmotions(custom);
     picker.setKeys(allKeys());
-    fillEmotionFilter();
+    drawEmotionChips();
     drawCustom();
   } catch {
     /* built-in emotions still work */
@@ -257,35 +269,71 @@ async function loadCalendar(given) {
 
   const cells = [];
   for (let i = 0; i < offset; i += 1) cells.push(el("span", { class: "cal-cell cal-blank", "aria-hidden": "true" }));
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const levels = [0, 0, 0, 0, 0, 0]; // days per mood level 1..5, for the month strip
+
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = new Date(month.getFullYear(), month.getMonth(), day);
     const key = `${monthParam(month)}-${String(day).padStart(2, "0")}`;
     const info = byDay.get(key);
-    const label = info
+    let label = info
       ? t("mood.calendar.day", { date: formatDate(date), count: info.count, mood: formatNumber(info.avg_mood) })
       : t("mood.calendar.empty", { date: formatDate(date) });
-    const cell = el("span", { class: `cal-cell${info ? " cal-has" : ""}${date.toDateString() === todayKey ? " cal-today" : ""}`, role: "img", "aria-label": label, title: label }, [
-      el("span", { text: String(day) }),
-    ]);
+    if (info && info.top_emotion) label += ` · ${emotionName(info.top_emotion)}`;
+    const classes = ["cal-cell", "cal-day"];
+    if (date.toDateString() === todayKey) classes.push("cal-today");
+    if (date > todayStart) classes.push("cal-future");
+    const cell = el("button", { type: "button", class: classes.join(" "), "data-key": key }, [el("span", { class: "cal-num", text: String(day) })]);
+    cell.addEventListener("click", () => pickDay(key));
+
+    // a day with check-ins: the face of its average mood, on that mood's colour
+    if (info) {
+      const level = Math.max(1, Math.min(5, Math.round(info.avg_mood)));
+      levels[level] += 1;
+      const face = emotionFace(MOOD_FACE[level], 28);
+      face.classList.add("cal-face");
+      cell.classList.add("cal-has");
+      cell.style.setProperty("--mood", emotionColor(MOOD_FACE[level]));
+      cell.style.setProperty("--i", String(day));
+      cell.append(face);
+      if (info.count > 1) cell.append(el("span", { class: "cal-count", "aria-hidden": "true", text: String(info.count) }));
+    }
+
     const evs = schoolEvents.filter((e) => String(e.date).slice(0, 10) === key);
     if (evs.length) {
       cell.classList.add("cal-event", `cal-event-${evs[0].kind}`);
-      const full = `${label}. ${evs.map((e) => e.title).join(", ")}`;
-      cell.setAttribute("aria-label", full);
-      cell.title = full;
+      label += `. ${evs.map((e) => e.title).join(", ")}`;
     }
-    if (info) {
-      const level = Math.max(1, Math.min(5, Math.round(info.avg_mood)));
-      cell.style.setProperty("--level", String(level));
-      if (level >= 4) cell.classList.add("cal-strong");
-    }
+    cell.setAttribute("aria-label", label);
+    cell.title = label;
+    markSelection(cell, key);
     cells.push(cell);
   }
+
+  drawMonthStrip(levels);
+  drawEmotionChips();
+  applyEmotionMarks();
 
   clear(box).append(
     el("div", { class: "cal-grid cal-head", "aria-hidden": "true" }, window.I18N.mood.calendar.weekdays.map((d) => el("span", { text: d }))),
     el("div", { class: "cal-grid" }, cells),
   );
+}
+
+// the month at a glance: one coloured part per mood, as wide as its number of days
+function drawMonthStrip(levels) {
+  const strip = $("cal-mix");
+  const total = levels.reduce((sum, n) => sum + n, 0);
+  strip.hidden = !total;
+  if (!total) return;
+  const parts = [];
+  for (let level = 1; level <= 5; level += 1) {
+    if (!levels[level]) continue;
+    const text = t("mood.calendar.mixDay", { label: t(`dashboard.moodLabel.${level}`), count: levels[level] });
+    parts.push(el("span", { class: "cal-mix-part", title: text, style: { flexGrow: String(levels[level]), background: emotionColor(MOOD_FACE[level]) } }, [el("span", { class: "sr-only", text })]));
+  }
+  strip.replaceChildren(...parts);
 }
 
 $("cal-prev").addEventListener("click", async () => {
@@ -301,116 +349,225 @@ $("cal-next").addEventListener("click", async () => {
 // links in the server-drawn page still work without a script; with one, stay on the page
 for (const link of document.querySelectorAll("#cal-prev, #cal-next")) link.removeAttribute("href");
 
-// ---------- history ----------
+// ---------- picking days: the calendar is the history ----------
 
+let range = { from: "", to: "" };
+let filters = { emotion: "" };
 let cursor = null;
-let filters = {};
 
-function fillEmotionFilter() {
-  const select = $("f-emotion");
-  const current = select.value;
-  select.replaceChildren(
-    el("option", { value: "", text: t("mood.history.anyEmotion") }),
-    ...allKeys().map((key) => el("option", { value: key, text: emotionName(key) })),
-  );
-  select.value = allKeys().includes(current) ? current : "";
+// "2026-11-27" as a local date, so the day never shifts with the time zone
+function keyDate(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
 
-function historyItem(item) {
-  const edit = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("common.actions.edit") });
-  const remove = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("common.actions.delete") });
-  const li = el("li", { class: "card hover-lift history-item animate-rise" }, [
-    el("div", { class: "row" }, [
-      emotionFace(MOOD_FACE[item.mood], 40),
-      el("div", { class: "grow" }, [
-        el("p", { class: "strong", text: t(`dashboard.moodLabel.${item.mood}`) }),
-        el("p", { class: "small muted" }, [el("time", { datetime: item.occurred_at, text: formatDateTime(item.occurred_at) })]),
-      ]),
-      el("div", { class: "row" }, [edit, remove]),
-    ]),
-    el("div", { class: "chips" }, item.emotions.map((e) => emotionChip(e.key, e.intensity))),
-    item.note && el("p", { text: item.note }),
-  ]);
+const shortDate = (key) => formatDate(keyDate(key), { day: "numeric", month: "short" });
+
+function markSelection(cell, key) {
+  const on = Boolean(range.from) && key >= range.from && key <= range.to;
+  cell.classList.toggle("cal-picked", on && (key === range.from || key === range.to));
+  cell.classList.toggle("cal-in-range", on && key !== range.from && key !== range.to);
+  cell.setAttribute("aria-pressed", String(on));
+}
+
+// first tap: that day; second tap on another day: the range between them; then start over
+function pickDay(key) {
+  if (!range.from || range.from !== range.to) range = { from: key, to: key };
+  else if (key === range.from) range = { from: "", to: "" };
+  else range = key < range.from ? { from: key, to: range.from } : { from: range.from, to: key };
+  applyRange();
+}
+
+function clearRange() {
+  range = { from: "", to: "" };
+  applyRange();
+}
+
+function applyRange() {
+  syncAddress();
+  for (const cell of document.querySelectorAll("#calendar .cal-day")) markSelection(cell, cell.dataset.key);
+  drawDayPanel();
+}
+
+// the address bar follows the picked days and emotion, so a reload shows the same thing
+function syncAddress() {
+  const params = new URLSearchParams();
+  if (range.from) params.set("from", range.from);
+  if (range.to) params.set("to", range.to);
+  if (filters.emotion) params.set("emotion", filters.emotion);
+  const text = params.toString();
+  history.replaceState(null, "", text ? `?${text}` : location.pathname);
+}
+
+function rangeLabel() {
+  return range.from === range.to ? formatDate(keyDate(range.from)) : t("mood.calendar.range", { from: shortDate(range.from), to: shortDate(range.to) });
+}
+
+// after saving, editing or deleting: fresh colours on the calendar and a fresh panel
+function refresh() {
+  loadCalendar();
+  drawDayPanel();
+}
+
+// ---------- emotions: tap one to light up the days that had it ----------
+
+function monthEmotions() {
+  const counts = new Map();
+  for (const day of (lastCalendar && lastCalendar.days) || []) {
+    for (const key of day.emotions || []) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const keys = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+  if (filters.emotion && !keys.includes(filters.emotion)) keys.unshift(filters.emotion);
+  return keys;
+}
+
+function drawEmotionChips() {
+  const box = $("cal-emotions");
+  const keys = monthEmotions();
+  box.hidden = !keys.length;
+  box.replaceChildren(
+    ...keys.map((key) => {
+      const chip = el("button", { type: "button", class: "chip chip-emotion", "aria-pressed": String(key === filters.emotion), text: emotionName(key) });
+      chip.style.setProperty("--emo", emotionColor(key));
+      chip.addEventListener("click", () => {
+        filters.emotion = filters.emotion === key ? "" : key;
+        syncAddress();
+        drawEmotionChips();
+        applyEmotionMarks();
+        drawDayPanel();
+      });
+      return chip;
+    }),
+  );
+}
+
+function applyEmotionMarks() {
+  const byDay = new Map(((lastCalendar && lastCalendar.days) || []).map((d) => [String(d.date).slice(0, 10), d]));
+  for (const cell of document.querySelectorAll("#calendar .cal-day")) {
+    const day = byDay.get(cell.dataset.key);
+    const match = Boolean(filters.emotion && day && (day.emotions || []).includes(filters.emotion));
+    cell.classList.toggle("cal-match", match);
+    cell.classList.toggle("cal-dim", Boolean(filters.emotion) && !match);
+  }
+}
+
+// ---------- the panel under the calendar ----------
+
+function moodRow(item, withDate) {
+  const when = withDate ? formatDateTime(item.occurred_at) : formatDate(item.occurred_at, { hour: "2-digit", minute: "2-digit" });
+  const edit = el("button", { type: "button", class: "iconbtn day-action", "aria-label": t("common.actions.edit"), title: t("common.actions.edit"), text: "✎" });
+  const remove = el("button", { type: "button", class: "iconbtn day-action", "aria-label": t("common.actions.delete"), title: t("common.actions.delete"), text: "✕" });
   edit.addEventListener("click", () => startEdit(item));
   remove.addEventListener("click", async () => {
     if (!(await confirmDialog({ message: t("mood.history.confirmDelete"), confirmLabel: t("common.actions.delete"), danger: true }))) return;
     try {
       await api.delete(`/moods/${encodeURIComponent(item.id)}`);
-      li.remove();
       toast(t("mood.history.deleted"), "success");
-      loadCalendar();
-      if (!$("history").querySelector("li")) loadHistory(true);
+      refresh();
     } catch (error) {
       toast(error.message, "error");
     }
   });
-  return li;
+  return el("li", { class: "day-item animate-rise" }, [
+    emotionFace(MOOD_FACE[item.mood], 32),
+    el("div", { class: "grow stack-tight" }, [
+      el("p", { class: "small muted" }, [el("time", { datetime: item.occurred_at, text: when })]),
+      el("div", { class: "chips" }, item.emotions.map((e) => emotionChip(e.key, e.intensity))),
+      item.note && el("p", { class: "small", "data-translate": true, text: item.note }),
+    ]),
+    el("div", { class: "day-actions" }, [edit, remove]),
+  ]);
 }
 
-async function loadHistory(fresh = false, given = null) {
-  const box = $("history");
-  if (fresh && !given) {
-    cursor = null;
-    showSkeleton(box, 3);
+function addForDay(key) {
+  const button = el("button", { type: "button", class: "btn btn-small", text: t("mood.calendar.addHere") });
+  button.addEventListener("click", () => {
+    resetForm();
+    const day = keyDate(key);
+    const now = new Date();
+    day.setHours(now.getHours(), now.getMinutes());
+    $("when").value = localInputValue(day);
+    $("when-more").open = true;
+    $("form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  return button;
+}
+
+let panelRequest = 0;
+
+async function drawDayPanel() {
+  const box = $("day-panel");
+  const ask = ++panelRequest;
+  const single = range.from && range.from === range.to;
+  const head = el("div", { class: "row row-between" }, [el("p", { class: "strong", text: range.from ? rangeLabel() : t("mood.calendar.latest") })]);
+  if (range.from) {
+    const close = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("mood.calendar.clear") });
+    close.addEventListener("click", clearRange);
+    head.append(close);
   }
-  let data = given;
+  clear(box).append(head, el("div", { class: "skeleton day-skeleton", "aria-hidden": "true" }));
+
+  const query = { from: range.from || undefined, to: range.to || undefined, emotion: filters.emotion || undefined };
+  let moods;
   try {
-    if (!data) data = await api.get("/moods", { ...filters, cursor, limit: 20 });
+    moods = await api.get("/moods", { ...query, limit: range.from ? 20 : 3 });
   } catch (error) {
-    showError(box, error.message || t("mood.history.loadError"), () => loadHistory(true));
+    if (ask === panelRequest) showError(box, error.message, drawDayPanel);
     return;
   }
-  box.removeAttribute("aria-busy");
-  if (fresh) clear(box);
-  if (fresh && !data.items.length) {
-    showEmpty(box, { title: t("mood.history.emptyTitle"), text: t("mood.history.emptyText") });
-  } else {
-    let list = box.querySelector("ul");
-    if (!list) {
-      list = el("ul", { class: "plain-list stack" });
-      box.append(list);
-    }
-    list.append(...data.items.map(historyItem));
+  if (ask !== panelRequest) return; // a newer tap won
+  box.lastElementChild.remove();
+  cursor = range.from ? moods.next_cursor : null;
+
+  if (!moods.items.length) {
+    box.append(el("p", { class: "muted", text: range.from ? t("mood.calendar.nothing") : t("mood.history.emptyText") }));
+    if (single) box.append(el("div", {}, [addForDay(range.from)]));
+    return;
   }
-  cursor = data.next_cursor;
-  $("more").hidden = !cursor;
+
+  if (range.from && !single) {
+    const count = (list) => `${list.items.length}${list.next_cursor ? "+" : ""}`;
+    box.append(el("p", { class: "day-summary", text: t("mood.calendar.rangeSummary", { moods: count(moods) }) }));
+  }
+  const list = el("ul", { class: "plain-list day-list" }, moods.items.map((item) => moodRow(item, !single)));
+  box.append(list);
+
+  if (cursor) {
+    const more = el("button", { type: "button", class: "btn btn-secondary btn-small", text: t("common.actions.loadMore") });
+    more.addEventListener("click", () =>
+      busy(more, null, async () => {
+        try {
+          const next = await api.get("/moods", { ...query, cursor, limit: 20 });
+          list.append(...next.items.map((item) => moodRow(item, true)));
+          cursor = next.next_cursor;
+          more.hidden = !cursor;
+        } catch (error) {
+          toast(error.message, "error");
+        }
+      }),
+    );
+    box.append(el("div", {}, [more]));
+  }
 }
 
-$("more").addEventListener("click", () => busy($("more"), null, () => loadHistory(false)));
-
-
-// keeps the address bar in step with the filters, so a reload shows the same list
-function syncAddress(values) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) if (value) params.set(key, value);
-  const text = params.toString();
-  history.replaceState(null, "", text ? `?${text}` : location.pathname);
-}
-
-$("filters").addEventListener("submit", (event) => {
-  event.preventDefault();
-  filters = { from: $("f-from").value, to: $("f-to").value, emotion: $("f-emotion").value };
-  syncAddress(filters);
-  loadHistory(true);
-});
-$("filters").addEventListener("reset", () => {
-  filters = {};
-  syncAddress({});
-  setTimeout(() => loadHistory(true));
-});
+// ---------- start ----------
 
 resetForm();
 const initial = pageData();
 const params = new URLSearchParams(location.search);
-filters = { from: params.get("from") || "", to: params.get("to") || "", emotion: params.get("emotion") || "" };
+const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+filters.emotion = params.get("emotion") || "";
+if (isDay(params.get("from"))) {
+  const from = params.get("from");
+  const to = isDay(params.get("to")) && params.get("to") >= from ? params.get("to") : from;
+  range = { from, to };
+}
 if (initial.calendar && initial.calendar.month) {
   const [y, m] = initial.calendar.month.split("-").map(Number);
   month = new Date(y, m - 1, 1);
 }
-loadEmotions().then(() => {
-  $("f-emotion").value = filters.emotion;
-});
+loadEmotions();
 loadCalendar(initial.calendar);
 if (initial.school_events) drawSchoolList(); // the remove buttons need the script
 else loadSchoolEvents().then(() => schoolEvents.length && loadCalendar(lastCalendar));
-loadHistory(true, initial.moods);
+drawDayPanel();

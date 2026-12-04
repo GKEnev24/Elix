@@ -40,26 +40,8 @@
     <li><a href="tel:116111"><strong>116 111</strong><span>{{ t("common.crisis.helpline") }}</span></a></li>
     <li><a href="tel:112"><strong>112</strong><span>{{ t("common.crisis.emergency") }}</span></a></li>
   </ul>
+  <div><a class="btn btn-secondary btn-small" href="/safety-plan">{{ t("safety.open") }}</a></div>
 </section>
-{%- endmacro %}
-
-{# one journal list item; `entry` is a JournalListItem #}
-{% macro entry_card(entry, emotions=None, untitled="journal.untitled", card=True) -%}
-{%- set shown = entry.emotions if entry.emotions else [] -%}
-<li>
-  <a class="entry{% if card %} card{% endif %} hover-lift" href="/journal/{{ entry.id }}">
-    <span class="small muted"><time datetime="{{ entry.occurred_at }}">{{ entry.occurred_at|datetime }}</time></span>
-    <span class="entry-title">{{ entry.title or t(untitled) }}</span>
-    <span class="muted clamp">{{ entry.excerpt }}</span>
-    <span class="chips">
-      {%- for e in shown[:4] %}{{ chip(e.key, e.intensity, emotions) }}{% endfor -%}
-      {%- if not shown %}{% for key in entry.emotion_tags[:4] %}{{ chip(key, None, emotions) }}{% endfor %}{% endif -%}
-      {%- for tag in entry.activity_tags[:3] %}<span class="chip chip-tone">{{ tag }}</span>{% endfor -%}
-      {%- if entry.ai_status == "failed" %}<span class="chip chip-muted">{{ t("journal.analysisFailed") }}</span>{% elif entry.ai_status == "none" %}<span class="chip chip-muted">{{ t("journal.noAnalysis") }}</span>{% endif -%}
-      {%- if entry.crisis %}<span class="chip chip-crisis">{{ t("common.crisis.title") }}</span>{% endif -%}
-    </span>
-  </a>
-</li>
 {%- endmacro %}
 
 {# insight cards, the same as static/js/insights.js draws #}

@@ -27,6 +27,7 @@ from app.models import (
     PasswordResetToken,
     PrivacySettings,
     Recommendation,
+    SafetyPlan,
     User,
 )
 
@@ -216,6 +217,12 @@ def export_user_data(session: Session, user_id) -> dict:
             }
             for c in rows(EmotionCorrection, order=EmotionCorrection.created_at)
         ],
+        # a list like the other parts: empty, or the one plan
+        "safety_plan": [
+            {"warning_signs": p.warning_signs, "coping": p.coping, "distractions": p.distractions,
+             "contacts": p.contacts, "reasons": p.reasons, "updated_at": _iso(p.updated_at)}
+            for p in rows(SafetyPlan)
+        ],
     }
 
 
@@ -244,6 +251,7 @@ def data_counts(session: Session, user_id) -> dict[str, int]:
         "school_events": count(SchoolEvent, SchoolEvent.user_id == uid),
         "emotion_corrections": count(EmotionCorrection, EmotionCorrection.user_id == uid),
         "ai_results": count(AiCache, AiCache.user_id == uid),
+        "safety_plan": count(SafetyPlan, SafetyPlan.user_id == uid),
     }
 
 
@@ -281,6 +289,7 @@ def delete_user_data(session: Session, user_id) -> None:
         sa.delete(Experiment).where(Experiment.user_id == user_id),
         sa.delete(SchoolEvent).where(SchoolEvent.user_id == user_id),
         sa.delete(Emotion).where(Emotion.owner_user_id == user_id),
+        sa.delete(SafetyPlan).where(SafetyPlan.user_id == user_id),
     ]
     for statement in statements:
         session.execute(statement.execution_options(synchronize_session=False))

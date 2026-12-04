@@ -8,9 +8,8 @@ from tests.conftest import PASSWORD
 def test_summary_counts_what_is_stored(signed_in):
     client, _ = signed_in
     client.post("/api/checkin", json={"mood": 4})
-    client.post("/api/journal", json={"body": "A note"})
     data = client.get("/api/privacy/summary").get_json()
-    assert data["counts"]["moods"] == 1 and data["counts"]["journal"] == 1
+    assert data["counts"]["moods"] == 1 and data["counts"]["journal"] == 0
     assert data["ai"]["local"] is True and data["ai"]["consent"] is False and data["ai"]["model"]
     assert data["app_lock"] == {"enabled": False, "relock_minutes": 5}
     assert data["export_url"] == "/api/privacy/export"

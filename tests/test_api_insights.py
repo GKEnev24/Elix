@@ -77,9 +77,10 @@ def test_pages_show_insights_without_the_model(demo):
     app, client = demo
     app.extensions["elix_ai_client"] = Exploding()
     client.patch("/api/privacy", json={"ai_consent": True})
-    for path in ("/dashboard", "/stats"):
-        data = page_data(client.get(path))["insights"]
-        assert data["items"] and data["days_needed"] == 4, path
+    data = page_data(client.get("/stats"))["insights"]
+    assert data["items"] and data["days_needed"] == 4
+    # the dashboard no longer shows insights, and still never calls the model
+    assert client.get("/dashboard").status_code == 200
 
 
 def test_api_with_consent_stores_the_wording(demo):

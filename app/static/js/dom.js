@@ -99,6 +99,7 @@ export function crisisCard() {
       line("116 111", t("common.crisis.helpline")),
       line("112", t("common.crisis.emergency")),
     ]),
+    el("div", {}, [el("a", { class: "btn btn-secondary btn-small", href: "/safety-plan", text: t("safety.open") })]),
   ]);
 }
 

@@ -9,6 +9,7 @@ from app import create_app
 from app.config import TestConfig
 from app.extensions import db
 from app.seed import DEMO_EMAIL, run_seed
+from markupsafe import escape
 
 DEMO_PW = "render-test-password-1"
 
@@ -42,11 +43,10 @@ def page_data(res) -> dict:
 
 # the contract agreed with Frontend: each value is the matching API answer
 PAGES = {
-    "/dashboard": {"dashboard", "summary", "next_exam", "insights"},
+    "/dashboard": {"dashboard", "summary", "next_exam"},
     "/mood": {"emotions", "moods", "calendar", "school_events"},
-    "/journal": {"emotions", "privacy", "journal"},
     "/analysis": {"privacy", "summary_week", "summary_month"},
-    "/stats": {"emotions", "overview", "distribution", "trend", "compare_weeks", "correlations", "insights"},
+    "/stats": {"emotions", "overview", "trend", "compare_weeks", "correlations", "insights"},
     "/mood-map": {"emotions", "moodmap"},
     "/activities": {"factors", "goals", "recommendations", "correlations"},
     "/settings": {"user", "privacy", "notification_settings", "notifications"},
@@ -99,33 +99,14 @@ def test_dashboard_html_is_filled_in(demo):
     html = client.get("/dashboard").get_data(as_text=True)
     data = page_data(client.get("/dashboard"))
     # the motivational message of the day is in the page itself, not only in the JSON
-    assert data["dashboard"]["motivation"] in html.split('id="page-data"')[0]
+    # (HTML-escaped there: some messages have an apostrophe)
+    assert str(escape(data["dashboard"]["motivation"])) in html.split('id="page-data"')[0]
 
 
-def test_journal_page_takes_filters_from_the_address(demo):
+def test_mood_page_takes_filters_from_the_address(demo):
     _, client = demo
-    first = page_data(client.get("/journal"))["journal"]
-    found = page_data(client.get("/journal?q=контролно&from=2020-01-01&bogus=1"))["journal"]
-    assert found == client.get("/api/journal?q=контролно&from=2020-01-01&limit=20").get_json()
-    assert 0 < len(found["items"]) < len(first["items"])
-    # the next page through the cursor, like the API
-    later = page_data(client.get(f"/journal?cursor={first['next_cursor']}"))["journal"]
-    assert later["items"][0]["id"] not in {i["id"] for i in first["items"]}
-    # broken filters or cursors are dropped instead of failing the page
-    assert page_data(client.get("/journal?from=not-a-date"))["journal"] == first
-    assert page_data(client.get("/journal?cursor=00000000-0000-0000-0000-000000000000"))["journal"] == first
-
     moods = page_data(client.get("/mood?emotion=stress"))["moods"]
     assert moods == client.get("/api/moods?emotion=stress&limit=20").get_json()
-
-
-def test_journal_entry_page(demo):
-    _, client = demo
-    entry_id = client.get("/api/journal?limit=1").get_json()["items"][0]["id"]
-    data = page_data(client.get(f"/journal/{entry_id}"))
-    assert data["entry"] == client.get(f"/api/journal/{entry_id}").get_json()
-    assert client.get("/journal/00000000-0000-0000-0000-000000000000").status_code == 404
-    assert client.get("/journal/not-an-id").status_code == 404
 
 
 def test_pages_never_call_the_model(demo):
@@ -145,8 +126,9 @@ def test_pages_never_call_the_model(demo):
 
 def test_page_data_is_escaped_inside_the_script_block(demo):
     _, client = demo
-    client.post("/api/journal", json={"body": "</script><script>alert(1)</script>"})
-    html = client.get("/journal").get_data(as_text=True)
+    client.post("/api/moods", json={"mood": 3, "emotions": [{"key": "calm", "intensity": 2}],
+                                    "note": "</script><script>alert(1)</script>"})
+    html = client.get("/mood").get_data(as_text=True)
     block = html.split('id="page-data">', 1)[1].split("</script>", 1)[0]
     assert "<script>" not in block and "\\u003c" in block
 
@@ -155,9 +137,9 @@ def test_pages_are_private_to_their_user(demo, api_db):
     app, client = demo
     other = app.test_client()
     other.post("/api/auth/register", json={"email": "x@example.test", "display_name": "X", "password": "x-pass-1234"})
-    entry_id = client.get("/api/journal?limit=1").get_json()["items"][0]["id"]
-    assert other.get(f"/journal/{entry_id}").status_code == 404
-    assert page_data(other.get("/journal"))["journal"]["items"] == []
+    mood_id = client.get("/api/moods?limit=1").get_json()["items"][0]["id"]
+    assert other.get(f"/api/moods/{mood_id}").status_code == 404
+    assert page_data(other.get("/mood"))["moods"]["items"] == []
     assert page_data(other.get("/dashboard"))["dashboard"]["recent_entries"] == []
 
 
@@ -205,11 +187,12 @@ def test_security_headers_are_unchanged(demo):
 
 def test_pages_show_stored_ai_results_without_the_model(demo):
     """Summary and suggestions: stored by the API route, then read by the page with no model call."""
-    from tests.test_api_journal import FakeModel
+    from tests.fake_ai import FakeModel
 
     app, client = demo
     client.patch("/api/privacy", json={"ai_consent": True})
-    client.post("/api/journal", json={"body": "Stressful maths test today."})
+    client.post("/api/moods", json={"mood": 2, "emotions": [{"key": "stress", "intensity": 4}],
+                                    "note": "Stressful maths test today."})
 
     before = page_data(client.get("/dashboard"))["summary"]
     assert before["needs_refresh"] is True and before["text"] is None
@@ -239,7 +222,8 @@ def test_pages_show_stored_ai_results_without_the_model(demo):
 
     # new data makes the stored summary stale, and the page says so
     app.extensions["elix_ai_client"] = fake
-    client.post("/api/journal", json={"body": "A calmer evening."})
+    client.post("/api/moods", json={"mood": 4, "emotions": [{"key": "calm", "intensity": 3}],
+                                    "note": "A calmer evening."})
     app.extensions["elix_ai_client"] = Exploding()
     assert page_data(client.get("/dashboard"))["summary"]["needs_refresh"] is True
 

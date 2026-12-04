@@ -18,17 +18,18 @@ Elix е уеб приложение за емоционална осъзнато
 
 ### Решението
 
-1. **Пишеш запис** в дневника на български или английски.
+1. **Отбелязваш настроението си** с едно докосване, а в „Анализ“ можеш да опишеш ситуация на български или английски.
 2. **AI анализира текста** и разпознава емоциите и тяхната сила, както и вероятните причини (училище, семейство, приятели, сън и други).
 3. **Получаваш кратко отражение и 2–3 малки стъпки**, например дихателно упражнение или разделяне на задача на части.
-4. **Картата на настроението** събира записите и показва какво се повтаря във времето.
+4. **Календарът и картата на настроението** показват какво се повтаря във времето.
 
 ### Функции
 
 | Функция | Какво прави |
 |---|---|
-| Дневник | Запис на деня и карта с анализ на емоциите |
-| История | Списък с всички записи, преглед и изтриване |
+| Настроение и календар | Отметка с едно докосване; всеки ден в календара показва настроението, а докосване на ден показва отметките му |
+| Анализ | Пишеш ситуация и AI показва емоциите, причините и малки стъпки (текстът не се запазва) |
+| План за безопасност | Личен план за трудни моменти с телефони за помощ |
 | Карта на настроението | Най-чести емоции, най-добри и най-трудни дни от седмицата, връзка между причини и настроение, седмична тенденция, календар |
 | Седмично обобщение | Кратък текст от AI за последните 7 дни |
 | Дихателно упражнение | Анимирано водено дишане за около минута |
@@ -155,8 +156,8 @@ tests/            тестове
 | Поверителност | `GET/PATCH /api/privacy`, `GET /api/privacy/export`, `DELETE /api/privacy/data` |
 | Табло | `GET /api/dashboard` |
 | Настроение | `GET/POST /api/moods`, `GET/PATCH/DELETE /api/moods/<id>`, `GET /api/moods/calendar?month=YYYY-MM`, `GET/POST /api/emotions`, `DELETE /api/emotions/<id>` |
-| Дневник | `GET/POST /api/journal`, `GET/PATCH/DELETE /api/journal/<id>`, `POST /api/journal/<id>/analyze`, `POST /api/journal/<id>/analysis/confirm` |
-| AI | `POST /api/ai/analyze`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
+| План за безопасност | `GET/PUT /api/safety-plan` |
+| AI | `POST /api/ai/analyze`, `POST /api/ai/translate`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
 | Дейности | `GET/PUT /api/activities?date=YYYY-MM-DD`, `GET /api/activities/range` |
 | Статистика | `GET /api/stats/overview`, `/distribution`, `/trend`, `/compare-weeks`, `/correlations`, `GET /api/reports/progress.pdf` |
 | Карта на настроението | `GET /api/moodmap?period=week|month`, `GET /api/moodmap/emotion/<key>` |
@@ -255,17 +256,18 @@ Many students feel stressed or tense but cannot say exactly why. They do not tra
 
 ### The solution
 
-1. **You write an entry** in the journal, in Bulgarian or English.
+1. **You check in** with one tap, and on Analysis you can describe a situation in Bulgarian or English.
 2. **AI analyses the text** and recognises the emotions and their intensity, along with the likely triggers (school, family, friends, sleep and others).
 3. **You get a short reflection and 2–3 small steps**, such as a breathing exercise or splitting a task into parts.
-4. **The Mood Map** gathers the entries and shows what repeats over time.
+4. **The calendar and the Mood Map** show what repeats over time.
 
 ### Features
 
 | Feature | What it does |
 |---|---|
-| Journal | An entry about your day and a card with the emotion analysis |
-| History | A list of all entries, with view and delete |
+| Mood and calendar | A one-tap check-in; every day on the calendar shows the mood, and tapping a day shows its check-ins |
+| Analysis | Describe a situation and the AI shows the emotions, triggers and small steps (the text is not saved) |
+| Safety plan | A personal plan for hard moments, with help lines |
 | Mood Map | Most frequent emotions, best and hardest weekdays, triggers linked to mood, weekly trend, calendar |
 | Weekly summary | A short AI text about the last 7 days |
 | Breathing exercise | Animated guided breathing for about a minute |
@@ -392,8 +394,8 @@ Everything is under `/api`, takes and returns JSON and needs a signed-in user (e
 | Privacy | `GET/PATCH /api/privacy`, `GET /api/privacy/export`, `DELETE /api/privacy/data` |
 | Dashboard | `GET /api/dashboard` |
 | Mood | `GET/POST /api/moods`, `GET/PATCH/DELETE /api/moods/<id>`, `GET /api/moods/calendar?month=YYYY-MM`, `GET/POST /api/emotions`, `DELETE /api/emotions/<id>` |
-| Journal | `GET/POST /api/journal`, `GET/PATCH/DELETE /api/journal/<id>`, `POST /api/journal/<id>/analyze`, `POST /api/journal/<id>/analysis/confirm` |
-| AI | `POST /api/ai/analyze`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
+| Safety plan | `GET/PUT /api/safety-plan` |
+| AI | `POST /api/ai/analyze`, `POST /api/ai/translate`, `GET /api/ai/compare`, `GET /api/ai/summary`, `GET /api/ai/recommendations`, `POST /api/ai/chat`, `GET/DELETE /api/ai/conversations/<id>`, `GET/POST /api/goals`, `PATCH/DELETE /api/goals/<id>` |
 | Activities | `GET/PUT /api/activities?date=YYYY-MM-DD`, `GET /api/activities/range` |
 | Statistics | `GET /api/stats/overview`, `/distribution`, `/trend`, `/compare-weeks`, `/correlations`, `GET /api/reports/progress.pdf` |
 | Mood Map | `GET /api/moodmap?period=week|month`, `GET /api/moodmap/emotion/<key>` |

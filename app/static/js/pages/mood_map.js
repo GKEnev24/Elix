@@ -3,10 +3,9 @@
 
 import { api } from "../api.js";
 import { openShareCard } from "../share-card.js";
-import { lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError, showLoading } from "../dom.js";
 import { emotionColor, emotionFace, emotionName, setCustomEmotions, triggerName } from "../emotions.js";
-import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
+import { formatDateTime, formatNumber, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -131,11 +130,7 @@ async function choose(key) {
             item.title && el("span", { class: "strong", text: item.title }),
             item.excerpt && el("span", { class: "muted clamp", text: item.excerpt }),
           ];
-          return el("li", {}, [
-            item.kind === "journal"
-              ? el("a", { class: "entry hover-lift", href: `/journal/${encodeURIComponent(item.id)}` }, body)
-              : el("div", { class: "entry" }, body),
-          ]);
+          return el("li", {}, [el("div", { class: "entry" }, body)]);
         }),
       ),
     );
@@ -159,17 +154,6 @@ function drawChanges(changes) {
         el("span", { class: `delta ${c.delta > 0 ? "delta-up" : "delta-down"}`, text: c.delta > 0 ? t("moodmap.more", { n: c.delta }) : t("moodmap.less", { n: Math.abs(c.delta) }) }),
       ]),
     ),
-  );
-}
-
-function drawTrend(points) {
-  const canvas = $("trend-chart");
-  const filled = points.filter((p) => p.avg_mood !== null);
-  canvas.setAttribute("aria-label", filled.map((p) => `${formatDate(p.start, { day: "numeric", month: "short" })}: ${formatNumber(p.avg_mood + 3)}`).join(", "));
-  lineChart(
-    canvas,
-    points.map((p) => ({ label: formatDate(p.start, { day: "numeric", month: "short" }), value: p.avg_mood === null ? null : Math.round((p.avg_mood + 3) * 10) / 10 })),
-    { label: t("stats.trend"), min: 1, max: 5, step: 1 },
   );
 }
 
@@ -206,24 +190,6 @@ function drawWeekdays(days) {
   }
 }
 
-function drawLinks(links) {
-  const list = clear($("links"));
-  if (!links.length) {
-    list.append(el("li", { class: "muted", text: t("activities.relation.note") }));
-    return;
-  }
-  list.append(
-    ...links.map((link) =>
-      el("li", { class: "row" }, [
-        emotionFace(link.emotion, 24),
-        el("span", {
-          text: t(`moodmap.link.${link.note}`, { factor: t(`emotions.factor.${link.factor}`), emotion: emotionName(link.emotion), days: link.days }),
-        }),
-      ]),
-    ),
-  );
-}
-
 async function load(given = null) {
   for (const button of document.querySelectorAll("[data-period]")) {
     button.setAttribute("aria-pressed", String(button.dataset.period === period));
@@ -248,10 +214,8 @@ async function load(given = null) {
   drawWheel(slices);
   drawFrequency(slices);
   drawChanges(data.changes);
-  drawTrend(data.trend);
   drawTriggers(data.triggers);
   drawWeekdays(data.by_weekday);
-  drawLinks(data.activity_links);
   if (selected) {
     const key = selected;
     selected = null;
@@ -273,7 +237,7 @@ for (const button of document.querySelectorAll("[data-period]")) {
 $("share").addEventListener("click", () => data && openShareCard(data, period));
 
 // the map is already on the page; the script redraws it in place (same size)
-// so the wheel and the list react to clicks, and draws the chart
+// so the wheel and the list react to clicks
 (pageData().emotions ? Promise.resolve(pageData().emotions) : api.get("/emotions"))
   .then((list) => setCustomEmotions(list.items.filter((e) => !e.is_builtin)))
   .catch(() => {})

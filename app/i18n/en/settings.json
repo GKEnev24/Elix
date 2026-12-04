@@ -46,7 +46,6 @@
     "enabled": "Reminders",
     "enabledHint": "Switch off to stop all reminders.",
     "checkin": "Daily mood check-in",
-    "journal": "Journal reminder",
     "time": "Time",
     "weekly": "Weekly summary",
     "goals": "Goal reminders",

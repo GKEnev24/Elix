@@ -1,8 +1,9 @@
 // Statistics: overview numbers, Chart.js charts, week comparison, factor-mood
 // associations, progress report text and the PDF export link.
 
+import { countUp } from "../motion.js";
 import { api } from "../api.js";
-import { compareBarChart, emotionBarChart, emotionDoughnut, lineChart } from "../charts.js";
+import { compareBarChart, emotionBarChart, lineChart } from "../charts.js";
 import { clear, el, showEmpty, showError } from "../dom.js";
 import { emotionName, setCustomEmotions } from "../emotions.js";
 import { insightList } from "../insights.js";
@@ -29,19 +30,21 @@ function drawWeather(o) {
 }
 
 function drawKpis(o) {
-  const item = (label, value) => el("div", { class: "card kpi" }, [el("dt", { text: label }), el("dd", { text: value })]);
+  const item = (label, value) => {
+    const dd = el("dd", { text: value });
+    countUp(dd);
+    return el("div", { class: "card kpi" }, [el("dt", { text: label }), dd]);
+  };
   clear($("kpis")).append(
     item(t("stats.cards.checkins"), String(o.checkin_count)),
-    item(t("stats.cards.entries"), String(o.entry_count)),
     item(t("stats.cards.average"), o.avg_mood === null ? "–" : t("dashboard.summary.outOf", { value: formatNumber(five(o.avg_mood)) })),
     item(t("stats.cards.streak"), t("stats.streakValue", { n: o.streak_days })),
   );
   $("progress").textContent =
-    o.checkin_count + o.entry_count === 0
+    o.checkin_count === 0
       ? t("stats.progressEmpty")
       : t("stats.progressText", {
           checkins: o.checkin_count,
-          entries: o.entry_count,
           emotion: o.top_emotions.length ? emotionName(o.top_emotions[0].key) : "–",
         });
 }
@@ -57,7 +60,7 @@ function drawCorrelations(items) {
       const text =
         c.r === null
           ? t("stats.fewDays", { days: c.days })
-          : [t(`stats.strength.${c.strength}`), c.direction !== "none" ? t(`stats.direction.${c.direction}`) : ""].filter(Boolean).join(", ");
+          : [t(`stats.strength.${c.strength}`), c.direction !== "none" ? t(`stats.direction.${c.direction}`) : ""].filter(Boolean).join(" · ");
       return el("li", { class: "corr-row" }, [
         el("span", { class: "strong", text: t(`emotions.factor.${c.factor}`) }),
         el("span", { class: `corr-meter corr-${c.strength}`, "aria-hidden": "true" }, [
@@ -78,16 +81,14 @@ async function load(given = null) {
   $("stats").hidden = false;
 
   let overview;
-  let distribution;
   let trend;
   let weeks;
   let correlations;
   try {
-    [overview, distribution, trend, weeks, correlations] = given
-      ? [given.overview, given.distribution, given.trend, given.compare_weeks, given.correlations]
+    [overview, trend, weeks, correlations] = given
+      ? [given.overview, given.trend, given.compare_weeks, given.correlations]
       : await Promise.all([
       api.get("/stats/overview", { period }),
-      api.get("/stats/distribution", { period }),
       api.get("/stats/trend", { period }),
       api.get("/stats/compare-weeks"),
       api.get("/stats/correlations", { period: period === "day" ? "week" : period }),
@@ -115,18 +116,10 @@ async function load(given = null) {
   describe($("top-chart"), top.map((e) => [emotionName(e.key), e.count]));
   emotionBarChart($("top-chart"), top, { label: t("stats.topEmotions") });
 
-  const moods = [1, 2, 3, 4, 5].map((m) => distribution.moods[m] || distribution.moods[String(m)] || 0);
-  const moodLabels = [1, 2, 3, 4, 5].map((m) => t(`dashboard.moodLabel.${m}`));
-  describe($("dist-chart"), moodLabels.map((label, i) => [label, moods[i]]));
-  compareBarChart($("dist-chart"), moodLabels, [{ label: t("stats.distribution"), values: moods }], { min: 0 });
-
-  describe($("share-chart"), distribution.emotions.map((e) => [emotionName(e.key), e.count]));
-  emotionDoughnut($("share-chart"), distribution.emotions.slice(0, 10));
-
   const delta = weeks.mood_delta;
   $("weeks-delta").textContent =
     delta === null ? t("stats.delta.none") : Math.abs(delta) < 0.05 ? t("stats.delta.same") : t(delta > 0 ? "stats.delta.up" : "stats.delta.down", { value: formatNumber(Math.abs(delta)) });
-  const weekLabels = [t("stats.cards.entries"), t("stats.cards.average")];
+  const weekLabels = [t("stats.cards.checkins"), t("stats.cards.average")];
   const weekValues = (w) => [w.entry_count, five(w.avg_mood) || 0];
   describe($("weeks-chart"), [
     [t("stats.thisWeek"), weekValues(weeks.current).join(" / ")],

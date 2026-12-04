@@ -1,10 +1,11 @@
 // Dashboard: greeting, daily check-in, mood overview, summaries, trend, recent entries.
 
+import { countUp } from "../motion.js";
+import { drawTodaySteps } from "../today-steps.js";
 import { api } from "../api.js";
 import { clear, crisisCard, el, showEmpty, showError, toast } from "../dom.js";
 import { EMOTION_KEYS, emotionChip, emotionColor, emotionFace, emotionName } from "../emotions.js";
 import { formatDate, formatDateTime, formatNumber, pageData, t } from "../i18n.js";
-import { insightList } from "../insights.js";
 import { startTour } from "../onboarding.js";
 import { streakText } from "../quick-checkin.js";
 
@@ -99,7 +100,6 @@ function renderCheckin(today) {
 
   box.append(
     el("div", { class: "stack" }, [
-      el("p", { class: "muted", text: t("dashboard.checkin.text") }),
       el("div", { class: "moodrow", role: "group", "aria-label": t("dashboard.checkin.moodGroup") }, moodButtons),
       emotionsBox,
     ]),
@@ -131,6 +131,7 @@ function renderCurrent(emotions) {
 }
 
 function renderSummary(target, data) {
+  if (!$(target)) return; // the page shows only some of the periods
   const box = clear($(target));
   const hasMood = data.avg_mood !== null && data.avg_mood !== undefined;
   box.append(
@@ -220,39 +221,6 @@ function renderTrend(points) {
   );
 }
 
-function renderRecent(entries) {
-  const box = $("recent");
-  if (!entries.length) {
-    showEmpty(box, {
-      title: t("dashboard.recent.emptyTitle"),
-      text: t("dashboard.recent.emptyText"),
-      action: { href: "/journal", label: t("dashboard.recent.write") },
-    });
-    return;
-  }
-  clear(box).append(
-    el(
-      "ul",
-      { class: "entrylist plain-list" },
-      entries.map((entry) =>
-        el("li", {}, [
-          el("a", { class: "entry hover-lift", href: `/journal/${encodeURIComponent(entry.id)}` }, [
-            el("span", { class: "muted small", text: formatDateTime(entry.occurred_at) }),
-            el("span", { class: "strong", text: entry.title || t("dashboard.recent.untitled") }),
-            el("span", { class: "muted clamp", text: entry.excerpt }),
-            entry.emotions.length > 0 &&
-              el(
-                "span",
-                { class: "chips" },
-                entry.emotions.slice(0, 3).map((e) => emotionChip(e.key, e.intensity)),
-              ),
-          ]),
-        ]),
-      ),
-    ),
-  );
-}
-
 async function load({ quiet = false } = {}) {
   let data;
   try {
@@ -275,22 +243,10 @@ async function load({ quiet = false } = {}) {
   renderSummary("week", data.week);
   renderSummary("month", data.month);
   renderTrend(data.trend);
-  renderRecent(data.recent_entries);
   $("streak").textContent = streakText(data.streak_days);
 
 }
 
-// insights come with the page when the server has them; otherwise ask once
-async function loadInsights() {
-  try {
-    const data = await api.get("/insights");
-    clear($("insights")).append(insightList(data));
-    $("insights").closest("section").hidden = false;
-  } catch {
-    /* no insights yet: the card stays hidden */
-  }
-}
-if (!("insights" in pageData())) loadInsights();
 
 // a check-in from the floating button redraws the page
 document.addEventListener("elix:checkin", () => load());
@@ -304,3 +260,6 @@ if (initial) {
 } else {
   load().then(() => startTour());
 }
+
+drawTodaySteps(document.getElementById("today-steps"), pageData().dashboard);
+document.querySelectorAll("#week dd, #streak").forEach((node) => countUp(node));

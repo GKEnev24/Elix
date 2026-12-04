@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "_render.html" import chip, mood_face, empty %}
+{% from "_render.html" import chip, mood_face, face, empty %}
 {% set active = "mood" %}
 {% set pd = page_data if page_data is defined else {} %}
+{% set MOOD_FACE = {1: "sadness", 2: "disappointment", 3: "confusion", 4: "calm", 5: "joy"} %}
 {% set emotions = pd.emotions or {"items": []} %}
 {% set ALL_KEYS = ["joy", "gratitude", "pride", "excitement", "calm", "confusion", "tiredness", "disappointment", "sadness", "anxiety", "stress", "anger", "loneliness", "fear"] + (emotions["items"]|rejectattr("is_builtin")|map(attribute="key")|list) %}
 {% macro calendar(data, y, m, today_key, events=[]) -%}
@@ -23,7 +24,7 @@
   {%- set level = [[info.avg_mood|round|int, 1]|max, 5]|min if info else 0 -%}
   {%- set evs = by_event.get(key, []) -%}
   {%- if evs %}{% set label = label ~ ". " ~ evs|map(attribute="title")|join(", ") %}{% endif -%}
-  <span class="cal-cell{% if info %} cal-has{% if level >= 4 %} cal-strong{% endif %}{% endif %}{% if key == today_key %} cal-today{% endif %}{% if evs %} cal-event cal-event-{{ evs[0].kind }}{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--level: {{ level }}"{% endif %}><span>{{ day }}</span></span>
+  <span class="cal-cell cal-day{% if info %} cal-has{% endif %}{% if key == today_key %} cal-today{% endif %}{% if key > today_key %} cal-future{% endif %}{% if evs %} cal-event cal-event-{{ evs[0].kind }}{% endif %}" role="img" aria-label="{{ label }}" title="{{ label }}"{% if info %} style="--mood: {{ emotion_color(MOOD_FACE[level]) }}; --i: {{ day }}"{% endif %}><span class="cal-num">{{ day }}</span>{% if info %}<span class="cal-face">{{ face(MOOD_FACE[level], 28) }}</span>{% if info["count"] > 1 %}<span class="cal-count" aria-hidden="true">{{ info["count"] }}</span>{% endif %}{% endif %}</span>
   {%- endfor -%}
 </div>
 {%- endmacro %}
@@ -37,64 +38,87 @@
 </div>
 
 <div class="split">
-  <section class="card stack" aria-labelledby="form-title">
-    <h2 id="form-title">{{ t("mood.form.title") }}</h2>
-    <form id="mood-form" class="stack" novalidate>
-      <fieldset class="plain-fieldset stack-tight">
-        <legend class="label">{{ t("mood.form.mood") }}</legend>
-        <div class="moodrow" id="mood-buttons">
-          {% for value in range(1, 6) %}<button type="button" class="moodbtn" aria-pressed="false">{{ mood_face(value, 40) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></button>{% endfor %}
-        </div>
-      </fieldset>
-
-      <div id="picker">
-        <div class="stack">
-          <p class="label">{{ t("mood.form.emotions") }}</p>
-          <div class="chips">{% for key in ALL_KEYS %}<button type="button" class="chip chip-emotion" aria-pressed="false" style="--emo: {{ emotion_color(key, emotions) }}">{{ emotion_name(key, emotions) }}</button>{% endfor %}</div>
-          <div class="stack-tight"></div>
-        </div>
-      </div>
-      <p class="hint">{{ t("mood.form.emotionsHint") }}</p>
-
-      <details class="disclosure" id="custom">
-        <summary>{{ t("mood.custom.add") }}</summary>
-        <div class="stack" id="custom-body">
-          <div class="field">
-            <label for="custom-name">{{ t("mood.custom.name") }}</label>
-            <input class="input" id="custom-name" maxlength="40" autocomplete="off">
+  <div class="stack mood-left">
+    <section class="card stack grow-card" aria-labelledby="form-title">
+      <h2 id="form-title">{{ t("mood.form.title") }}</h2>
+      <form id="mood-form" class="stack" novalidate>
+        <fieldset class="plain-fieldset stack-tight">
+          <legend class="label">{{ t("mood.form.mood") }}</legend>
+          <div class="moodrow" id="mood-buttons">
+            {% for value in range(1, 6) %}<button type="button" class="moodbtn" aria-pressed="false">{{ mood_face(value, 40) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></button>{% endfor %}
           </div>
-          <div class="field">
-            <label for="custom-valence">{{ t("mood.custom.valence") }}</label>
-            <input class="range" id="custom-valence" type="range" min="-2" max="2" step="1" value="0" aria-describedby="custom-valence-hint">
-            <p class="hint" id="custom-valence-hint">{{ t("mood.custom.valenceHint") }}</p>
+        </fieldset>
+
+        <div id="picker">
+          <div class="stack">
+            <p class="label">{{ t("mood.form.emotions") }}</p>
+            <div class="chips">{% for key in ALL_KEYS %}<button type="button" class="chip chip-emotion" aria-pressed="false" style="--emo: {{ emotion_color(key, emotions) }}">{{ emotion_name(key, emotions) }}</button>{% endfor %}</div>
+            <div class="stack-tight"></div>
           </div>
-          <div class="field">
-            <label for="custom-color">{{ t("mood.custom.color") }}</label>
-            <input id="custom-color" type="color" value="#8e86f2" class="color-input">
-          </div>
-          <div><button class="btn btn-secondary btn-small" type="button" id="custom-create">{{ t("mood.custom.create") }}</button></div>
-          <div class="chips" id="custom-list">{% for item in emotions["items"]|rejectattr("is_builtin") %}<span class="chip chip-emotion" style="--emo: {{ item.color }}">{{ item.name }}<button type="button" class="chip-x" aria-label="{{ t('mood.custom.remove', name=item.name) }}">×</button></span>{% endfor %}</div>
         </div>
-      </details>
 
-      <div class="field">
-        <label for="note">{{ t("mood.form.note") }}</label>
-        <textarea class="input input-short" id="note" maxlength="500" placeholder="{{ t('mood.form.notePlaceholder') }}"></textarea>
-      </div>
-      <div class="field">
-        <label for="when">{{ t("mood.form.when") }}</label>
-        <input class="input" id="when" type="datetime-local">
-      </div>
-      <p class="field-error" id="form-error" role="alert" hidden></p>
-      <div id="crisis-slot"></div>
-      <div class="row">
-        <button class="btn" type="submit" id="save">{{ t("mood.form.save") }}</button>
-        <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>{{ t("mood.form.cancelEdit") }}</button>
-      </div>
-    </form>
-  </section>
+        <details class="disclosure" id="custom">
+          <summary>{{ t("mood.custom.add") }}</summary>
+          <div class="stack" id="custom-body">
+            <div class="field">
+              <label for="custom-name">{{ t("mood.custom.name") }}</label>
+              <input class="input" id="custom-name" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="custom-valence">{{ t("mood.custom.valence") }}</label>
+              <input class="range" id="custom-valence" type="range" min="-2" max="2" step="1" value="0" aria-describedby="custom-valence-hint">
+              <p class="hint" id="custom-valence-hint">{{ t("mood.custom.valenceHint") }}</p>
+            </div>
+            <div class="field">
+              <label for="custom-color">{{ t("mood.custom.color") }}</label>
+              <input id="custom-color" type="color" value="#8e86f2" class="color-input">
+            </div>
+            <div><button class="btn btn-secondary btn-small" type="button" id="custom-create">{{ t("mood.custom.create") }}</button></div>
+            <div class="chips" id="custom-list">{% for item in emotions["items"]|rejectattr("is_builtin") %}<span class="chip chip-emotion" style="--emo: {{ item.color }}">{{ item.name }}<button type="button" class="chip-x" aria-label="{{ t('mood.custom.remove', name=item.name) }}">×</button></span>{% endfor %}</div>
+          </div>
+        </details>
 
-  <section class="card stack" aria-labelledby="calendar-title">
+        <div class="field field-grow">
+          <label for="note">{{ t("mood.form.note") }}</label>
+          <textarea class="input input-short" id="note" maxlength="500" placeholder="{{ t('mood.form.notePlaceholder') }}"></textarea>
+        </div>
+        <details class="disclosure" id="when-more">
+          <summary>{{ t("mood.form.otherTime") }}</summary>
+          <div class="field">
+            <label for="when">{{ t("mood.form.when") }}</label>
+            <input class="input" id="when" type="datetime-local">
+          </div>
+        </details>
+        <p class="field-error" id="form-error" role="alert" hidden></p>
+        <div id="crisis-slot"></div>
+        <div class="row">
+          <button class="btn" type="submit" id="save">{{ t("mood.form.save") }}</button>
+          <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>{{ t("mood.form.cancelEdit") }}</button>
+        </div>
+      </form>
+    </section>
+    <section class="card stack school-card" aria-label="{{ t('mood.school.title') }}">
+        <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
+          <summary class="strong">{{ t("mood.school.title") }}</summary>
+          <div class="stack">
+            <ul class="plain-list stack-tight" id="school-list">
+              {% for e in (pd.school_events["items"] if pd.school_events else []) %}
+              <li class="row row-between" data-id="{{ e.id }}"><span><span class="cal-key cal-event-{{ e.kind }}"></span> {{ e.date|date("short") }} · {{ e.title }}</span><button class="chip-x" type="button" data-remove aria-label="{{ t('mood.school.remove', title=e.title) }}">×</button></li>
+              {% endfor %}
+            </ul>
+            <form id="school-form" class="school-form" novalidate>
+              <div class="field"><label for="school-date">{{ t("mood.school.date") }}</label><input class="input input-date" id="school-date" type="date" required></div>
+              <div class="field"><label for="school-kind">{{ t("mood.school.kindLabel") }}</label>
+                <select class="input" id="school-kind">{% for k in ["test", "exam", "matura", "deadline", "other"] %}<option value="{{ k }}">{{ t("mood.school.kind." ~ k) }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="school-title">{{ t("mood.school.name") }}</label><input class="input" id="school-title" maxlength="120" required placeholder="{{ t('mood.school.placeholder') }}"></div>
+              <div><button class="btn btn-small" type="submit">{{ t("mood.school.add") }}</button></div>
+            </form>
+          </div>
+        </details>
+    </section>
+  </div>
+
+  <section class="card stack card-stretch" aria-labelledby="calendar-title">
     <div class="row row-between">
       <h2 id="calendar-title">{{ t("mood.calendar.title") }}</h2>
       <div class="row">
@@ -106,73 +130,17 @@
         <a class="iconbtn" id="cal-next" role="button" aria-label="{{ t('mood.calendar.next') }}"{% if cal_month %} href="?month={{ '%04d-%02d'|format(y if m < 12 else y + 1, m + 1 if m < 12 else 1) }}"{% endif %}>›</a>
       </div>
     </div>
+    <div class="chips cal-emotions" id="cal-emotions" role="group" aria-label="{{ t('mood.calendar.emotions') }}" hidden></div>
     <div id="calendar">{% if cal_month %}{{ calendar(pd.calendar, y, m, today_iso(), (pd.school_events["items"] if pd.school_events else [])) }}{% endif %}</div>
-    <p class="hint">{{ t("mood.calendar.legend") }} <span class="cal-key cal-event-exam"></span> {{ t("mood.school.kind.exam") }} <span class="cal-key cal-event-test"></span> {{ t("mood.school.kind.test") }} <span class="cal-key cal-event-matura"></span> {{ t("mood.school.kind.matura") }} <span class="cal-key cal-event-deadline"></span> {{ t("mood.school.kind.deadline") }}</p>
-
-    <details class="school"{% if pd.school_events is not defined or pd.school_events is none %} data-lazy{% endif %}>
-      <summary class="strong">{{ t("mood.school.title") }}</summary>
-      <div class="stack">
-        <ul class="plain-list stack-tight" id="school-list">
-          {% for e in (pd.school_events["items"] if pd.school_events else []) %}
-          <li class="row row-between" data-id="{{ e.id }}"><span><span class="cal-key cal-event-{{ e.kind }}"></span> {{ e.date|date("short") }} · {{ e.title }}</span><button class="chip-x" type="button" data-remove aria-label="{{ t('mood.school.remove', title=e.title) }}">×</button></li>
-          {% endfor %}
-        </ul>
-        <form id="school-form" class="school-form" novalidate>
-          <div class="field"><label for="school-date">{{ t("mood.school.date") }}</label><input class="input input-date" id="school-date" type="date" required></div>
-          <div class="field"><label for="school-kind">{{ t("mood.school.kindLabel") }}</label>
-            <select class="input" id="school-kind">{% for k in ["test", "exam", "matura", "deadline", "other"] %}<option value="{{ k }}">{{ t("mood.school.kind." ~ k) }}</option>{% endfor %}</select></div>
-          <div class="field"><label for="school-title">{{ t("mood.school.name") }}</label><input class="input" id="school-title" maxlength="120" required placeholder="{{ t('mood.school.placeholder') }}"></div>
-          <div><button class="btn btn-small" type="submit">{{ t("mood.school.add") }}</button></div>
-        </form>
-      </div>
-    </details>
+    <div class="day-panel stack-tight" id="day-panel" aria-live="polite"></div>
+    <div class="cal-mix" id="cal-mix" role="group" aria-label="{{ t('mood.calendar.mix') }}" hidden></div>
+    <ul class="plain-list cal-legend" aria-label="{{ t('mood.calendar.legend') }}">
+      {% for value in range(1, 6) %}<li>{{ mood_face(value, 18) }}<span>{{ t("dashboard.moodLabel." ~ value) }}</span></li>{% endfor %}
+      {% for kind in ["exam", "test", "matura", "deadline"] %}<li><span class="cal-key cal-event-{{ kind }}"></span><span>{{ t("mood.school.kind." ~ kind) }}</span></li>{% endfor %}
+    </ul>
   </section>
 </div>
 
-<section class="section" aria-labelledby="history-title">
-  <h2 id="history-title">{{ t("mood.history.title") }}</h2>
-  <form class="card filters" id="filters">
-    <div class="field">
-      <label for="f-from">{{ t("mood.history.from") }}</label>
-      <input class="input" id="f-from" name="from" type="date" value="{{ request.args.get('from', '') }}">
-    </div>
-    <div class="field">
-      <label for="f-to">{{ t("mood.history.to") }}</label>
-      <input class="input" id="f-to" name="to" type="date" value="{{ request.args.get('to', '') }}">
-    </div>
-    <div class="field">
-      <label for="f-emotion">{{ t("mood.history.emotion") }}</label>
-      <select class="input" id="f-emotion" name="emotion"><option value="">{{ t("mood.history.anyEmotion") }}</option>{% for key in ALL_KEYS %}<option value="{{ key }}"{% if request.args.get("emotion") == key %} selected{% endif %}>{{ emotion_name(key, emotions) }}</option>{% endfor %}</select>
-    </div>
-    <div class="row filters-actions">
-      <button class="btn btn-small" type="submit">{{ t("mood.history.apply") }}</button>
-      <button class="btn btn-ghost btn-small" type="reset">{{ t("mood.history.reset") }}</button>
-    </div>
-  </form>
-  <div id="history" class="stack">
-    {% if pd.moods and pd.moods["items"] %}
-    <ul class="plain-list stack">
-      {% for item in pd.moods["items"] %}
-      <li class="card hover-lift history-item">
-        <div class="row">
-          {{ mood_face(item.mood, 40) }}
-          <div class="grow">
-            <p class="strong">{{ t("dashboard.moodLabel." ~ item.mood) }}</p>
-            <p class="small muted"><time datetime="{{ item.occurred_at }}">{{ item.occurred_at|datetime }}</time></p>
-          </div>
-          <div class="row"><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.edit") }}</button><button type="button" class="btn btn-ghost btn-small">{{ t("common.actions.delete") }}</button></div>
-        </div>
-        <div class="chips">{% for e in item.emotions %}{{ chip(e.key, e.intensity, emotions) }}{% endfor %}</div>
-        {% if item.note %}<p>{{ item.note }}</p>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-    {% elif pd.moods %}
-    {{ empty(t("mood.history.emptyTitle"), t("mood.history.emptyText")) }}
-    {% endif %}
-  </div>
-  <div class="row"><button class="btn btn-secondary" type="button" id="more"{% if not (pd.moods and pd.moods.next_cursor) %} hidden{% endif %}>{{ t("common.actions.loadMore") }}</button></div>
-</section>
 {% endblock %}
 
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/pages/mood.js') }}"></script>{% endblock %}

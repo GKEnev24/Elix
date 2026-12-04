@@ -28,7 +28,7 @@ from .api import api_error, user_id
 # their own limits per user and per address, and only a few calls run at once.
 
 
-def _user_key() -> str:
+def user_key() -> str:
     if current_user.is_authenticated:
         return f"user:{current_user.id}"
     return f"ip:{request.remote_addr}"
@@ -40,7 +40,7 @@ def _ai_limit() -> str:
 
 def ai_limited(view):
     """Decorator for every route that may call the model."""
-    per_user = limiter.limit(_ai_limit, key_func=_user_key, scope="ai-user")
+    per_user = limiter.limit(_ai_limit, key_func=user_key, scope="ai-user")
     per_address = limiter.limit("60 per minute", scope="ai-address")
     return per_address(per_user(view))
 
@@ -123,6 +123,29 @@ def entry_input(entry) -> dict[str, Any]:
         "mood_score": entry.mood_score,
         "crisis": bool(entry.crisis),
     }
+
+
+def checkin_input(mood) -> dict[str, Any]:
+    """A check-in in the same shape as a journal entry, so summaries and suggestions use it.
+
+    The mood (1..5) becomes the -2..2 score; the note is the text.
+    """
+    return {
+        "text": mood.note or "",
+        "occurred_at": mood.occurred_at,
+        "emotions": [{"key": link.emotion.key, "intensity": link.intensity} for link in mood.emotions],
+        "mood_score": float(mood.mood - 3),
+        "crisis": bool(getattr(mood, "crisis", False)),
+    }
+
+
+def recent_inputs(start, end) -> list[dict[str, Any]]:
+    """Check-ins (and any older journal entries) between two moments, oldest first."""
+    from app.repositories import moods as moods_repo
+
+    items = [entry_input(e) for e in journal_repo.entries_between(db.session, user_id(), start, end)]
+    items += [checkin_input(m) for m in moods_repo.list_moods(db.session, user_id(), start=start, end=end, limit=500)]
+    return sorted(items, key=lambda i: i["occurred_at"])
 
 
 def _exam_period_today() -> bool:

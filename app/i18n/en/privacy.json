@@ -5,7 +5,6 @@
     "title": "What is stored",
     "where": "Everything is in the database on this computer.",
     "moods": "Mood check-ins",
-    "journal": "Journal entries",
     "conversations": "Conversations",
     "messages": "Messages",
     "factors": "Daily factors",
@@ -18,7 +17,8 @@
     "recommendations": "Recommendations",
     "custom_emotions": "Your own feelings",
     "emotion_corrections": "Corrected feelings",
-    "ai_results": "AI results"
+    "ai_results": "AI results",
+    "safety_plan": "Safety plan"
   },
   "ai": {
     "title": "The AI runs locally",
@@ -41,7 +41,7 @@
   },
   "lock": {
     "title": "App lock",
-    "text": "A PIN asked for on this device after 5 minutes without use. Useful when the computer is shared.",
+    "text": "Asks for a PIN after 5 idle minutes. Handy on a shared computer.",
     "on": "On",
     "off": "Off",
     "manage": "Manage",

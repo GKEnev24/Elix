@@ -149,7 +149,6 @@ def dashboard():
         {
             "dashboard": views.dashboard(),
             "next_exam": views.next_exam(),  # null when nothing is coming up in 60 days
-            "insights": _insights(),
             # the last stored weekly summary (never the model); null without AI consent
             "summary": _stored_summary("week"),
         },
@@ -184,35 +183,6 @@ def _list_query(model, keys: tuple[str, ...]):
         return model(limit=FIRST_PAGE), {}
 
 
-@bp.get("/journal")
-@login_required
-def journal():
-    q, _ = _list_query(JournalListQuery, ("q", "from", "to", "emotion", "activity", "cursor"))
-    try:
-        journal_page = views.journal_list(q)
-    except ApiError:  # an unknown cursor: start from the newest entries
-        journal_page = views.journal_list(JournalListQuery(limit=FIRST_PAGE))
-    return _render(
-        "journal.html",
-        {"emotions": views.emotions(), "privacy": views.privacy(), "journal": journal_page},
-    )
-
-
-@bp.get("/journal/<entry_id>")
-@login_required
-def journal_entry(entry_id: str):
-    try:
-        UUID(entry_id)
-        entry = views.journal_entry(entry_id)
-    except (ValueError, ApiError):
-        abort(404)
-    return _render(
-        "journal_entry.html",
-        {"entry": entry, "emotions": views.emotions(), "privacy": views.privacy()},
-        entry_id=entry_id,
-    )
-
-
 @bp.get("/analysis")
 @login_required
 def analysis():
@@ -236,7 +206,6 @@ def stats():
         {
             "emotions": views.emotions(),
             "overview": views.stats_overview(period),
-            "distribution": views.stats_distribution(period),
             "trend": views.stats_trend(period),
             "compare_weeks": views.stats_compare_weeks(),
             "correlations": views.stats_correlations("month"),
@@ -286,6 +255,14 @@ def settings():
             "notifications": views.notifications(),
         },
     )
+
+
+@bp.get("/safety-plan")
+@login_required
+def safety_plan():
+    from app.repositories import safety as safety_repo
+
+    return _render("safety_plan.html", {"safety_plan": safety_repo.plan_dict(safety_repo.get_plan(db.session, current_user.id))})
 
 
 @bp.get("/experiments")

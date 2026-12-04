@@ -27,7 +27,7 @@ folder with `scp`.
 |---|---|
 | App status / logs | `systemctl status elix`, `journalctl -u elix -f` |
 | Restart | `sudo systemctl restart elix` |
-| Update the code | `cd /opt/elix && sudo -u elix git pull && sudo -u elix .venv/bin/pip install -r requirements.txt && sudo -u elix .venv/bin/flask --app run db upgrade && sudo systemctl restart elix` |
+| Update the code | `cd /opt/elix && sudo GIT_SSH_COMMAND="ssh -i /root/.ssh/elix_deploy" git pull && sudo chown -R elix:elix /opt/elix && sudo -u elix .venv/bin/pip install -r requirements.txt && sudo -u elix .venv/bin/flask --app run db upgrade && sudo systemctl restart elix` (first time: `sudo git config --global --add safe.directory /opt/elix`) |
 | Backup | `sudo -u postgres pg_dump -Fc elix > elix.dump` |
 | Demo password | `grep DEMO_PASSWORD /opt/elix/.env` (as root) |
 
@@ -39,3 +39,21 @@ folder with `scp`.
 - Never open 5432 (PostgreSQL) or 11434 (Ollama). Never commit `.env` or the `.pem` key.
 - The first AI request after a restart loads the model and can take a minute; the
   service warms it up at start (`ELIX_AI_WARMUP=1`).
+
+## Slow or missing AI answers
+
+On a CPU-only VM one AI answer can take a minute or more. `.env` therefore sets
+`ELIX_AI_TIMEOUT=240` (seconds), `ELIX_AI_KEEP_ALIVE=24h` (keep the model loaded)
+and `AI_MAX_CONCURRENT=1`. If the chat says it cannot answer, look at
+`sudo journalctl -u elix -n 40 --no-pager | grep -i model`.
+
+## AI on a PC with a GPU (recommended for the defence)
+
+The server has no GPU, so answers take minutes. A PC with an NVIDIA GPU answers in seconds.
+
+1. On the PC: install Ollama and `ollama pull gemma3:4b`. Keep the PC awake and online.
+2. On the PC, leave this running (PowerShell): `powershell -ExecutionPolicy Bypass -File deploy\tunnel.ps1 -Key C:\path\elix-key.pem`
+3. On the server (once): `sudo bash deploy/model-source.sh tunnel`
+
+Back to the server's own model: `sudo bash deploy/model-source.sh local`.
+While the tunnel is down the chat shows its "cannot answer" message, nothing else breaks.

@@ -3,7 +3,7 @@
 // every time; with no connection a page load shows /offline instead.
 
 const CACHE = "elix-shell-v2";
-const SHELL = ["/offline", "/static/css/tokens.css", "/static/css/base.css", "/static/css/pages.css", "/static/css/components.css", "/static/js/theme.js", "/static/img/icon.svg"];
+const SHELL = ["/offline", "/static/css/tokens.css", "/static/css/base.css", "/static/css/pages.css", "/static/css/components.css", "/static/css/focus.css", "/static/css/motion.css", "/static/js/theme.js", "/static/img/icon.svg"];
 
 self.addEventListener("install", (event) => {
   // fetched without cookies: the stored copies can never hold anything signed-in
