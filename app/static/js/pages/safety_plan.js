@@ -7,8 +7,9 @@ import { el, toast } from "../dom.js";
 import { pageData, t } from "../i18n.js";
 
 const S = window.I18N.safety;
-// reaching out comes last: it sits right above nothing but the help lines it leads to
-const STEPS = ["warning_signs", "coping", "distractions", "reasons", "contacts"];
+// two cards per row on wide screens; "people I can tell" fills a row of its own, and
+// "what I can do myself" and "people and places" share the last row, right above "my words"
+const STEPS = ["warning_signs", "reasons", "contacts", "coping", "distractions"];
 const WORDS = ["safe_words", "warning_words"];
 const ICONS = { warning_signs: "⚠️", coping: "🧘", distractions: "🌳", contacts: "📞", reasons: "💛", safe_words: "🙂", warning_words: "🚨" };
 const plan = { ...{ warning_signs: [], coping: [], distractions: [], contacts: [], reasons: [], safe_words: [], warning_words: [] }, ...(pageData().safety_plan || {}) };
@@ -110,7 +111,8 @@ function step(part, index) {
 
     li.classList.toggle("is-filled", items.length > 0);
     li.classList.toggle("sp-word", isWords);
-    li.replaceChildren(
+    // replaceChildren would print an empty slot as the text "null", so drop them first
+    const parts = [
       el("div", { class: "sp-head" }, [
         isWords ? null : el("span", { class: "sp-num", "aria-hidden": "true", text: items.length ? "✓" : String(index + 1) }),
         el("span", { class: "sp-icon", "aria-hidden": "true", text: ICONS[part] }),
@@ -119,7 +121,8 @@ function step(part, index) {
       items.length ? chosen : null,
       ideaRow,
       plan[part].length < (part === "contacts" ? 8 : 10) ? el("div", { class: "row sp-add" }, [input, button]) : null,
-    );
+    ];
+    li.replaceChildren(...parts.filter(Boolean));
   }
 
   function add(value) {
