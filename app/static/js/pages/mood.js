@@ -1,5 +1,5 @@
 // Mood tracker: check-in form with custom emotions and a month calendar that is also the history.
-// Tapping a day shows what was saved that day (with edit and delete); tapping a second day picks a
+// Tapping a day shows the check-ins of that day (with edit and delete); tapping a second day picks a
 // range. Tapping an emotion lights up the days that had it.
 
 import { api } from "../api.js";
@@ -479,18 +479,6 @@ function moodRow(item, withDate) {
   ]);
 }
 
-function entryRow(entry) {
-  return el("li", {}, [
-    el("a", { class: "day-item day-link", href: `/journal/${encodeURIComponent(entry.id)}` }, [
-      el("span", { class: "day-icon", "aria-hidden": "true", text: "✎" }),
-      el("div", { class: "grow" }, [
-        el("p", { class: "strong", "data-translate": true, text: entry.title || t("dashboard.recent.untitled") }),
-        el("p", { class: "small muted day-excerpt", "data-translate": true, text: entry.excerpt }),
-      ]),
-    ]),
-  ]);
-}
-
 function addForDay(key) {
   const button = el("button", { type: "button", class: "btn btn-small", text: t("mood.calendar.addHere") });
   button.addEventListener("click", () => {
@@ -521,12 +509,8 @@ async function drawDayPanel() {
 
   const query = { from: range.from || undefined, to: range.to || undefined, emotion: filters.emotion || undefined };
   let moods;
-  let entries = { items: [] };
   try {
-    [moods, entries] = await Promise.all([
-      api.get("/moods", { ...query, limit: range.from ? 20 : 3 }),
-      range.from ? api.get("/journal", { ...query, limit: single ? 10 : 50 }).catch(() => ({ items: [] })) : entries,
-    ]);
+    moods = await api.get("/moods", { ...query, limit: range.from ? 20 : 3 });
   } catch (error) {
     if (ask === panelRequest) showError(box, error.message, drawDayPanel);
     return;
@@ -535,7 +519,7 @@ async function drawDayPanel() {
   box.lastElementChild.remove();
   cursor = range.from ? moods.next_cursor : null;
 
-  if (!moods.items.length && !entries.items.length) {
+  if (!moods.items.length) {
     box.append(el("p", { class: "muted", text: range.from ? t("mood.calendar.nothing") : t("mood.history.emptyText") }));
     if (single) box.append(el("div", {}, [addForDay(range.from)]));
     return;
@@ -543,7 +527,7 @@ async function drawDayPanel() {
 
   if (range.from && !single) {
     const count = (list) => `${list.items.length}${list.next_cursor ? "+" : ""}`;
-    box.append(el("p", { class: "day-summary", text: t("mood.calendar.rangeSummary", { moods: count(moods), entries: count(entries) }) }));
+    box.append(el("p", { class: "day-summary", text: t("mood.calendar.rangeSummary", { moods: count(moods) }) }));
   }
   const list = el("ul", { class: "plain-list day-list" }, moods.items.map((item) => moodRow(item, !single)));
   box.append(list);
@@ -563,13 +547,6 @@ async function drawDayPanel() {
       }),
     );
     box.append(el("div", {}, [more]));
-  }
-
-  if (single && entries.items.length) box.append(el("ul", { class: "plain-list day-list" }, entries.items.map(entryRow)));
-  if (range.from && !single && entries.items.length) {
-    const params = new URLSearchParams({ from: range.from, to: range.to });
-    if (filters.emotion) params.set("emotion", filters.emotion);
-    box.append(el("a", { class: "btn btn-secondary btn-small", href: `/journal?${params}`, text: t("mood.calendar.journalLink", { count: `${entries.items.length}${entries.next_cursor ? "+" : ""}` }) }));
   }
 }
 

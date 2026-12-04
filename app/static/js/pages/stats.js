@@ -37,16 +37,14 @@ function drawKpis(o) {
   };
   clear($("kpis")).append(
     item(t("stats.cards.checkins"), String(o.checkin_count)),
-    item(t("stats.cards.entries"), String(o.entry_count)),
     item(t("stats.cards.average"), o.avg_mood === null ? "–" : t("dashboard.summary.outOf", { value: formatNumber(five(o.avg_mood)) })),
     item(t("stats.cards.streak"), t("stats.streakValue", { n: o.streak_days })),
   );
   $("progress").textContent =
-    o.checkin_count + o.entry_count === 0
+    o.checkin_count === 0
       ? t("stats.progressEmpty")
       : t("stats.progressText", {
           checkins: o.checkin_count,
-          entries: o.entry_count,
           emotion: o.top_emotions.length ? emotionName(o.top_emotions[0].key) : "–",
         });
 }
@@ -121,7 +119,7 @@ async function load(given = null) {
   const delta = weeks.mood_delta;
   $("weeks-delta").textContent =
     delta === null ? t("stats.delta.none") : Math.abs(delta) < 0.05 ? t("stats.delta.same") : t(delta > 0 ? "stats.delta.up" : "stats.delta.down", { value: formatNumber(Math.abs(delta)) });
-  const weekLabels = [t("stats.cards.entries"), t("stats.cards.average")];
+  const weekLabels = [t("stats.cards.checkins"), t("stats.cards.average")];
   const weekValues = (w) => [w.entry_count, five(w.avg_mood) || 0];
   describe($("weeks-chart"), [
     [t("stats.thisWeek"), weekValues(weeks.current).join(" / ")],

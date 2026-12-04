@@ -17,7 +17,7 @@ function label(key) {
 function draw(s) {
   summary = s;
   clear($("stored")).append(
-    ...Object.entries(s.counts || {}).map(([key, value]) => el("div", {}, [el("dt", { text: label(key) }), el("dd", { text: String(value) })])),
+    ...Object.entries(s.counts || {}).filter(([key]) => key !== "journal").map(([key, value]) => el("div", {}, [el("dt", { text: label(key) }), el("dd", { text: String(value) })])),
   );
   if (s.ai && s.ai.model) $("ai-model").textContent = t("privacy.ai.model", { model: s.ai.model });
   if (s.export_url) $("export").href = s.export_url;

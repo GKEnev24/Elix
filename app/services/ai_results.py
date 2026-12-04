@@ -18,7 +18,6 @@ from app.extensions import db
 from app.repositories import ai_cache as cache_repo
 from app.repositories import factors as factors_repo
 from app.repositories import goals as goals_repo
-from app.repositories import journal as journal_repo
 
 from . import ai_bridge
 from .api import user_id
@@ -46,11 +45,10 @@ def _expiry(cacheable: bool) -> datetime | None:
 
 def summary_inputs(period: str) -> dict[str, Any]:
     first, last, start, end = period_range(period)
-    entries = journal_repo.entries_between(db.session, user_id(), start, end)
     return {
         "first": first,
         "last": last,
-        "entries": [ai_bridge.entry_input(e) for e in entries],
+        "entries": ai_bridge.recent_inputs(start, end),
         "factors": factors_repo.factors_range(db.session, user_id(), first, last),
     }
 
@@ -102,11 +100,10 @@ def fresh_summary(period: str) -> dict[str, Any]:
 
 def _recommend_inputs() -> dict[str, Any]:
     end = datetime.now(UTC)
-    entries = journal_repo.entries_between(db.session, user_id(), end - timedelta(days=RECENT_DAYS), end)
     today = local_today()
     return {
         "profile": {"display_name": current_user.display_name, "age_group": current_user.age_group},
-        "entries": [ai_bridge.entry_input(e) for e in entries],
+        "entries": ai_bridge.recent_inputs(end - timedelta(days=RECENT_DAYS), end),
         "factors": factors_repo.factors_range(db.session, user_id(), today - timedelta(days=RECENT_DAYS), today),
         "preferences": {
             "active_goals": [g.text for g in goals_repo.list_goals(db.session, user_id(), status="active")]

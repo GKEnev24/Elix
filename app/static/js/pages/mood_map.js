@@ -130,11 +130,7 @@ async function choose(key) {
             item.title && el("span", { class: "strong", text: item.title }),
             item.excerpt && el("span", { class: "muted clamp", text: item.excerpt }),
           ];
-          return el("li", {}, [
-            item.kind === "journal"
-              ? el("a", { class: "entry hover-lift", href: `/journal/${encodeURIComponent(item.id)}` }, body)
-              : el("div", { class: "entry" }, body),
-          ]);
+          return el("li", {}, [el("div", { class: "entry" }, body)]);
         }),
       ),
     );

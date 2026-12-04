@@ -1,7 +1,7 @@
 // Activities: daily factors form, factor-mood associations, and the "For you"
 // tools: breathing circle, goals, study-break timer and suggestions.
 
-import { markBreathed } from "../today-steps.js";
+import { markBreathed, markDayLogged } from "../today-steps.js";
 import { api } from "../api.js";
 import { busy, clear, crisisCard, el, showError, toast } from "../dom.js";
 import { suggestionName } from "../emotions.js";
@@ -112,6 +112,7 @@ $("factors").addEventListener("submit", async (event) => {
       $("factors-error").hidden = true;
       $("day-status").textContent = "";
       toast(t("activities.saved"), "success");
+      markDayLogged(); // the "log your day" step on the dashboard
     } catch (error) {
       $("factors-error").textContent = error.message;
       $("factors-error").hidden = false;

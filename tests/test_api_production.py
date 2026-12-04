@@ -171,7 +171,7 @@ def test_failed_logins_lock_the_email(client, api_db):
 
 
 def test_ai_routes_are_limited_per_user():
-    from tests.test_api_journal import FakeModel
+    from tests.fake_ai import FakeModel
 
     app = make(Limited)
     app.extensions["elix_ai_client"] = FakeModel()

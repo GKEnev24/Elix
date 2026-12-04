@@ -1,15 +1,15 @@
 {
-  "title": "A journal that listens",
-  "eyebrow": "A journal that listens",
-  "intro": "Write a few lines about your day. Elix shows the emotions, what is behind them and small steps that help.",
+  "title": "Understand what you feel",
+  "eyebrow": "Understand what you feel",
+  "intro": "Check in with one tap. Elix shows what keeps coming back and small steps that help.",
   "start": "Create account",
   "login": "I already have an account",
   "toDashboard": "Go to the dashboard",
   "howTitle": "How it works",
   "steps": {
     "write": {
-      "title": "Write",
-      "text": "Describe your day in your own words, in Bulgarian or English, or just check in with your mood."
+      "title": "Check in",
+      "text": "Pick how you feel and up to 3 emotions – in seconds."
     },
     "understand": {
       "title": "Understand",

@@ -1,6 +1,6 @@
 {#
   Frame of every page.
-  A page sets `active` to its nav key (dashboard, mood, journal, analysis,
+  A page sets `active` to its nav key (dashboard, mood, analysis,
   moodMap, assistant, stats, activities, settings) and fills these blocks:
   title, content, scripts.
 #}
@@ -8,8 +8,6 @@
 {% set locale = get_locale() %}
 {% set signed_in = current_user is defined and current_user.is_authenticated %}
 {% set active = active|default("") %}
-{# the journal has no tab of its own: it is reached from the dashboard ("all entries",
-   "write 1 sentence") and from the mood calendar #}
 {% set MAIN_NAV = [
   ("dashboard", "/dashboard"),
   ("mood", "/mood"),

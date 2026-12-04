@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.test_api_journal import FakeModel, consent
+from tests.fake_ai import FakeModel, consent
 
 
 class LoggingModel(FakeModel):

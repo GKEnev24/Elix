@@ -14,7 +14,7 @@ window.I18N = window.I18N || read();
 
 export const locale = document.documentElement.lang || "bg";
 
-// t("journal.title") or t("emotions.intensity", { value: 3 })
+// t("mood.title") or t("emotions.intensity", { value: 3 })
 export function t(key, vars = {}) {
   let node = window.I18N;
   for (const part of key.split(".")) {

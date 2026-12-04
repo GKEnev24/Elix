@@ -10,7 +10,6 @@
   "export": "Download PDF",
   "cards": {
     "checkins": "Check-ins",
-    "entries": "Entries",
     "average": "Average mood",
     "streak": "Days in a row"
   },
@@ -43,7 +42,7 @@
   "fewDays": "not enough days yet ({days})",
   "chartTable": "Chart data",
   "progress": "Summary for the period",
-  "progressText": "In this period you have {checkins} check-ins and {entries} entries. The emotion that comes up most is “{emotion}”.",
+  "progressText": "In the last period you have {checkins} check-ins. The most frequent feeling is “{emotion}”.",
   "progressEmpty": "No data for a report yet.",
   "emptyTitle": "No statistics yet",
   "emptyText": "Statistics show up after you have checked in a few times.",

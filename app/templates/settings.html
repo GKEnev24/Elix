@@ -111,14 +111,6 @@
           <input class="switch" type="checkbox" role="switch" id="n-checkin"{% if ns.checkin_enabled %} checked{% endif %}>
         </div>
       </div>
-      <div class="switch-row">
-        <label class="strong" for="n-journal">{{ t("settings.notifications.journal") }}</label>
-        <div class="row">
-          <label class="sr-only" for="n-journal-time">{{ t("settings.notifications.time") }}</label>
-          <input class="input input-time" type="time" id="n-journal-time" value="{{ (ns.journal_time or '')[:5] }}">
-          <input class="switch" type="checkbox" role="switch" id="n-journal"{% if ns.journal_enabled %} checked{% endif %}>
-        </div>
-      </div>
       {{ toggle("n-weekly", t("settings.notifications.weekly"), "", ns.weekly_summary_enabled) }}
       {{ toggle("n-goals", t("settings.notifications.goals"), "", ns.goal_reminders_enabled) }}
     </fieldset>

@@ -221,39 +221,6 @@ function renderTrend(points) {
   );
 }
 
-function renderRecent(entries) {
-  const box = $("recent");
-  if (!entries.length) {
-    showEmpty(box, {
-      title: t("dashboard.recent.emptyTitle"),
-      text: t("dashboard.recent.emptyText"),
-      action: { href: "/journal", label: t("dashboard.recent.write") },
-    });
-    return;
-  }
-  clear(box).append(
-    el(
-      "ul",
-      { class: "entrylist plain-list" },
-      entries.map((entry) =>
-        el("li", {}, [
-          el("a", { class: "entry hover-lift", href: `/journal/${encodeURIComponent(entry.id)}` }, [
-            el("span", { class: "muted small", text: formatDateTime(entry.occurred_at) }),
-            el("span", { class: "strong", "data-translate": true, text: entry.title || t("dashboard.recent.untitled") }),
-            el("span", { class: "muted clamp", "data-translate": true, text: entry.excerpt }),
-            entry.emotions.length > 0 &&
-              el(
-                "span",
-                { class: "chips" },
-                entry.emotions.slice(0, 3).map((e) => emotionChip(e.key, e.intensity)),
-              ),
-          ]),
-        ]),
-      ),
-    ),
-  );
-}
-
 async function load({ quiet = false } = {}) {
   let data;
   try {
@@ -276,7 +243,6 @@ async function load({ quiet = false } = {}) {
   renderSummary("week", data.week);
   renderSummary("month", data.month);
   renderTrend(data.trend);
-  renderRecent(data.recent_entries);
   $("streak").textContent = streakText(data.streak_days);
 
 }

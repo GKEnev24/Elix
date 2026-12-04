@@ -38,7 +38,6 @@
   "entries": "Записи с „{name}“",
   "entriesSummary": "{count} пъти, средна сила {intensity}",
   "kind": {
-    "journal": "Дневник",
     "mood": "Отметка"
   },
   "emptyTitle": "Картата е празна",

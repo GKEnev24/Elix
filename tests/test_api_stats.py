@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from tests.test_api_journal import FakeModel, consent
+from tests.fake_ai import FakeModel, consent
 
 # a new user's days are counted in this zone; tests must use the same calendar
 USER_TZ = ZoneInfo("Europe/Sofia")
@@ -93,11 +93,9 @@ def test_dashboard(signed_in):
     assert len(empty["trend"]) == 14
 
     client.post("/api/moods", json={"mood": 4, "emotions": [{"key": "joy", "intensity": 4}]})
-    client.post("/api/journal", json={"body": "Nice day with friends"})
     full = client.get("/api/dashboard").get_json()
     assert full["today"]["done"] is True
     assert full["current_mood"][0]["key"] == "joy"
-    assert len(full["recent_entries"]) == 1
     assert full["week"]["checkin_count"] == 1
 
 
@@ -123,7 +121,6 @@ def test_pdf_report(signed_in, app):
     app.extensions["elix_ai_client"] = FakeModel()
     consent(client)
     fill(client)
-    client.post("/api/journal", json={"body": "Maths test, I am worried."})
     for lang in ("bg", "en"):
         client.set_cookie("elix_lang", lang)
         res = client.get("/api/reports/progress.pdf?period=month")

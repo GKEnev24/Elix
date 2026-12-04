@@ -1,12 +1,11 @@
 """Nothing of one user is ever visible to, or changeable by, another."""
 
-from tests.test_api_journal import FakeModel, consent
+from tests.fake_ai import FakeModel, consent
 
 
 def _own_data(client):
     ids = {}
     ids["mood"] = client.post("/api/moods", json={"mood": 3, "emotions": [{"key": "calm", "intensity": 2}], "note": "secret note"}).get_json()["id"]
-    ids["journal"] = client.post("/api/journal", json={"body": "my secret diary"}).get_json()["id"]
     ids["goal"] = client.post("/api/goals", json={"text": "secret goal"}).get_json()["id"]
     ids["emotion"] = client.post("/api/emotions", json={"name": "Secret", "valence": 0}).get_json()["id"]
     ids["conversation"] = client.post("/api/ai/chat", json={"message": "secret chat"}).get_json()["conversation_id"]
@@ -24,12 +23,6 @@ def test_user_a_cannot_reach_user_b(signed_in, other_client, app):
         ("get", f"/api/moods/{ids['mood']}"),
         ("patch", f"/api/moods/{ids['mood']}"),
         ("delete", f"/api/moods/{ids['mood']}"),
-        ("get", f"/api/journal/{ids['journal']}"),
-        ("patch", f"/api/journal/{ids['journal']}"),
-        ("delete", f"/api/journal/{ids['journal']}"),
-        ("post", f"/api/journal/{ids['journal']}/analyze"),
-        ("post", f"/api/journal/{ids['journal']}/analysis/confirm"),
-        ("get", f"/api/ai/compare?entry_id={ids['journal']}"),
         ("patch", f"/api/goals/{ids['goal']}"),
         ("delete", f"/api/goals/{ids['goal']}"),
         ("delete", f"/api/emotions/{ids['emotion']}"),
@@ -42,7 +35,7 @@ def test_user_a_cannot_reach_user_b(signed_in, other_client, app):
 
     # lists, search, stats and the export of the other user contain none of it
     pages = [
-        "/api/moods", "/api/journal", "/api/journal?q=secret", "/api/goals", "/api/emotions",
+        "/api/moods", "/api/goals", "/api/emotions",
         "/api/ai/conversations", "/api/dashboard", "/api/moodmap?period=month",
         "/api/stats/overview?period=month", "/api/privacy/export",
     ]
@@ -51,7 +44,7 @@ def test_user_a_cannot_reach_user_b(signed_in, other_client, app):
         assert "secret" not in text.lower() and ids["mood"] not in text, path
 
     # and the owner still has everything
-    assert client.get(f"/api/journal/{ids['journal']}").status_code == 200
+    assert client.get(f"/api/moods/{ids['mood']}").status_code == 200
     assert "secret note" in client.get("/api/privacy/export").get_data(as_text=True)
 
 

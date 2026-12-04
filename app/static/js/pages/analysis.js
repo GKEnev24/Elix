@@ -1,14 +1,12 @@
-// Analysis page: analyse a text without saving it, save it as an entry, and
-// read the weekly or monthly summary.
+// Analysis page: analyse a text without saving it, and read the weekly or monthly summary.
 
 import { analysisCard, consentCard } from "../analysis-view.js";
 import { api } from "../api.js";
-import { busy, clear, el, showError, showLoading, toast } from "../dom.js";
+import { busy, clear, el, showError, showLoading } from "../dom.js";
 import { formatDate, pageData, t } from "../i18n.js";
 
 const $ = (id) => document.getElementById(id);
 let aiConsent = true;
-let lastText = "";
 
 function needConsent() {
   aiConsent = false;
@@ -26,7 +24,7 @@ function needConsent() {
 $("analyze-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = $("text").value.trim();
-  $("text-error").textContent = text ? "" : t("journal.form.bodyRequired");
+  $("text-error").textContent = text ? "" : t("analysis.textRequired");
   $("text-error").hidden = Boolean(text);
   if (!text || !aiConsent) return;
 
@@ -35,9 +33,7 @@ $("analyze-form").addEventListener("submit", async (event) => {
   await busy($("run"), t("analysis.running"), async () => {
     try {
       const data = await api.post("/ai/analyze", { text });
-      lastText = text;
       clear(box).append(analysisCard(data.analysis));
-      $("save").hidden = false;
     } catch (error) {
       if (error.code === "ai_consent_required") {
         clear(box);
@@ -48,18 +44,6 @@ $("analyze-form").addEventListener("submit", async (event) => {
     }
   });
 });
-
-$("save").addEventListener("click", () =>
-  busy($("save"), t("common.state.saving"), async () => {
-    try {
-      const entry = await api.post("/journal", { body: lastText || $("text").value.trim() });
-      toast(t("analysis.saved"), "success");
-      location.assign(`/journal/${encodeURIComponent(entry.id)}`);
-    } catch (error) {
-      toast(error.message, "error");
-    }
-  }),
-);
 
 // ---------- summaries ----------
 

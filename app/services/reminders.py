@@ -16,7 +16,6 @@ from sqlalchemy.orm import Session
 from app.models import Notification, User
 from app.repositories import experiments as experiments_repo
 from app.repositories import goals as goals_repo
-from app.repositories import journal as journal_repo
 from app.repositories import moods as moods_repo
 from app.repositories import notifications as notifications_repo
 from app.repositories._common import day_start, zone
@@ -25,10 +24,6 @@ TEXTS = {
     "checkin": {
         "bg": "Как се чувстваш днес? Отбележи настроението си за минута.",
         "en": "How are you feeling today? Take a minute to log your mood.",
-    },
-    "journal": {
-        "bg": "Имаш ли няколко реда за деня си? Дневникът те чака.",
-        "en": "Got a few lines about your day? Your journal is waiting.",
     },
     "weekly_summary": {
         "bg": "Седмицата приключи. Виж как мина в картата на настроението.",
@@ -77,10 +72,6 @@ def due_for_user(
     if settings.checkin_enabled and local_now.time() >= settings.checkin_time:
         if not moods_repo.has_entry_since(session, user.id, today_start):
             add("checkin", _text("checkin", user.language), today_start)
-
-    if settings.journal_enabled and local_now.time() >= settings.journal_time:
-        if not journal_repo.has_entry_since(session, user.id, today_start):
-            add("journal", _text("journal", user.language), today_start)
 
     if (
         settings.weekly_summary_enabled

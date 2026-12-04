@@ -183,35 +183,6 @@ def _list_query(model, keys: tuple[str, ...]):
         return model(limit=FIRST_PAGE), {}
 
 
-@bp.get("/journal")
-@login_required
-def journal():
-    q, _ = _list_query(JournalListQuery, ("q", "from", "to", "emotion", "activity", "cursor"))
-    try:
-        journal_page = views.journal_list(q)
-    except ApiError:  # an unknown cursor: start from the newest entries
-        journal_page = views.journal_list(JournalListQuery(limit=FIRST_PAGE))
-    return _render(
-        "journal.html",
-        {"emotions": views.emotions(), "privacy": views.privacy(), "journal": journal_page},
-    )
-
-
-@bp.get("/journal/<entry_id>")
-@login_required
-def journal_entry(entry_id: str):
-    try:
-        UUID(entry_id)
-        entry = views.journal_entry(entry_id)
-    except (ValueError, ApiError):
-        abort(404)
-    return _render(
-        "journal_entry.html",
-        {"entry": entry, "emotions": views.emotions(), "privacy": views.privacy()},
-        entry_id=entry_id,
-    )
-
-
 @bp.get("/analysis")
 @login_required
 def analysis():

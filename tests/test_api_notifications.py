@@ -25,12 +25,13 @@ def test_due_reminders_once_per_day(signed_in, app):
     client.patch("/api/notifications/settings", json={"checkin_time": "00:00", "journal_enabled": True, "journal_time": "00:00"})
 
     first = client.get("/api/notifications/due").get_json()["items"]
-    assert {n["type"] for n in first} >= {"checkin", "journal"}
+    assert "checkin" in {n["type"] for n in first}
+    assert "journal" not in {n["type"] for n in first}  # the journal was removed
     again = client.get("/api/notifications/due").get_json()["items"]
-    assert [n for n in again if n["type"] in ("checkin", "journal")] == []
+    assert [n for n in again if n["type"] == "checkin"] == []
 
     listed = client.get("/api/notifications").get_json()
-    assert listed["unread"] >= 2
+    assert listed["unread"] >= 1
     one = listed["items"][0]["id"]
     assert client.post(f"/api/notifications/{one}/read").get_json()["read_at"]
     client.post("/api/notifications/read-all")

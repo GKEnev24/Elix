@@ -38,7 +38,6 @@
   "entries": "Entries with “{name}”",
   "entriesSummary": "{count} times, average intensity {intensity}",
   "kind": {
-    "journal": "Journal",
     "mood": "Check-in"
   },
   "emptyTitle": "The map is empty",
