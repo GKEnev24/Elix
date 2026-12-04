@@ -1,5 +1,5 @@
-// The personal safety plan: five short steps filled by tapping ideas or typing,
-// and "my words": safe and warning phrases that tune the crisis check for this user.
+// The personal safety plan: "my words" first (safe and warning phrases that tune the
+// crisis check for this user), then three short steps filled by tapping ideas or typing.
 // Every change saves by itself (no save button to forget), only for this user.
 
 import { api } from "../api.js";
@@ -7,12 +7,11 @@ import { el, toast } from "../dom.js";
 import { pageData, t } from "../i18n.js";
 
 const S = window.I18N.safety;
-// two cards per row on wide screens; "people I can tell" fills a row of its own, and
-// "what I can do myself" and "people and places" share the last row, right above "my words"
-const STEPS = ["warning_signs", "reasons", "contacts", "coping", "distractions"];
+// two cards in the first row on wide screens; "people I can tell" fills the last row
+const STEPS = ["warning_signs", "reasons", "contacts"];
 const WORDS = ["safe_words", "warning_words"];
-const ICONS = { warning_signs: "⚠️", coping: "🧘", distractions: "🌳", contacts: "📞", reasons: "💛", safe_words: "🙂", warning_words: "🚨" };
-const plan = { ...{ warning_signs: [], coping: [], distractions: [], contacts: [], reasons: [], safe_words: [], warning_words: [] }, ...(pageData().safety_plan || {}) };
+const ICONS = { warning_signs: "⚠️", contacts: "📞", reasons: "💛", safe_words: "🙂", warning_words: "🚨" };
+const plan = { ...{ warning_signs: [], contacts: [], reasons: [], safe_words: [], warning_words: [] }, ...(pageData().safety_plan || {}) };
 const redraw = {};
 const $ = (id) => document.getElementById(id);
 

@@ -8,7 +8,7 @@
   "suggested": "Ideas",
   "saved": "Saved ✓",
   "saving": "Saving…",
-  "progress": "{done} of 5 steps",
+  "progress": "{done} of 3 steps",
   "name": "Name",
   "phone": "Phone",
   "call": "Call",
@@ -26,30 +26,6 @@
         "I get angry easily",
         "I don't feel like eating",
         "Nothing interests me"
-      ]
-    },
-    "coping": {
-      "title": "What I can do on my own",
-      "hint": "Things that calm me down",
-      "ideas": [
-        "Breathe for 1 minute",
-        "A walk outside",
-        "Favourite music",
-        "A warm shower",
-        "Drawing",
-        "Writing my thoughts down"
-      ]
-    },
-    "distractions": {
-      "title": "People and places that take my mind off it",
-      "hint": "Where and with whom do I feel lighter?",
-      "ideas": [
-        "The park",
-        "Training",
-        "A friend",
-        "My grandparents",
-        "The library",
-        "My pet"
       ]
     },
     "contacts": {

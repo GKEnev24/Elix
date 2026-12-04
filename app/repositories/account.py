@@ -220,7 +220,8 @@ def export_user_data(session: Session, user_id) -> dict:
         # a list like the other parts: empty, or the one plan
         "safety_plan": [
             {"warning_signs": p.warning_signs, "coping": p.coping, "distractions": p.distractions,
-             "contacts": p.contacts, "reasons": p.reasons, "updated_at": _iso(p.updated_at)}
+             "contacts": p.contacts, "reasons": p.reasons, "safe_words": p.safe_words,
+             "warning_words": p.warning_words, "updated_at": _iso(p.updated_at)}
             for p in rows(SafetyPlan)
         ],
     }

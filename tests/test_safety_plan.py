@@ -33,10 +33,11 @@ def test_nobody_else_sees_it(signed_in, other_client):
 
 def test_page_export_and_wipe(signed_in):
     client, _ = signed_in
-    client.put("/api/safety-plan", json={"warning_signs": ["Sleepless nights"]})
+    client.put("/api/safety-plan", json={"warning_signs": ["Sleepless nights"], "safe_words": ["beats me at chess"]})
     assert "Sleepless nights" in client.get("/safety-plan").get_data(as_text=True)
     exported = client.get("/api/privacy/export").get_json()
     assert exported["safety_plan"][0]["warning_signs"] == ["Sleepless nights"]
+    assert exported["safety_plan"][0]["safe_words"] == ["beats me at chess"]
     assert client.delete("/api/privacy/data", json={"password": PASSWORD}).status_code == 200
     assert client.get("/api/safety-plan").get_json()["warning_signs"] == []
 

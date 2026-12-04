@@ -337,10 +337,10 @@ def seed_demo_user(
 
     safety.save_plan(session, user.id, {
         "warning_signs": ["Не мога да заспя", "Искам да съм сам"],
-        "coping": ["Дишане 1 минута", "Любима музика", "Разходка навън"],
-        "distractions": ["Тренировка", "Баба и дядо"],
         "contacts": [{"name": "Мама", "phone": ""}, {"name": "Училищен психолог", "phone": ""}],
         "reasons": ["Семейството ми", "Приятелите ми", "Баскетболът"],
+        "safe_words": ["ме бие на шах"],
+        "warning_words": ["не издържам повече"],
     })
     emotions.create_custom_emotion(session, user.id, label="носталгия", valence=-1)
     goals.create_goal(session, user.id, text="Лягам преди 23:00 през учебните дни", type="habit")
