@@ -9,7 +9,6 @@
   "nav": {
     "dashboard": "Dashboard",
     "mood": "Mood",
-    "journal": "Journal",
     "analysis": "Analysis",
     "moodMap": "Mood Map",
     "assistant": "Assistant",
@@ -29,7 +28,6 @@
   "navShort": {
     "dashboard": "Home",
     "mood": "Mood",
-    "journal": "Journal",
     "moodMap": "Map",
     "more": "More",
     "assistant": "Assistant",

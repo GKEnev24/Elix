@@ -179,7 +179,7 @@ PAGES = [
     "/analysis",
     "/mood-map",
     "/assistant",
-    "/journal",
+    "/safety-plan",
     "/stats",
     "/activities",
     "/settings",
@@ -210,19 +210,16 @@ def test_no_page_render_calls_the_model(app, signed_in, monkeypatch):
         raise AssertionError("a page render tried to reach Ollama")
 
     guard = _NoModel()
-    # data to render: entries created while the model is "down", so they exist without analysis
-    app.extensions["elix_ai_client"] = FakeClient(*[ModelUnavailable("down")] * 4)
-    for text in ("Тежко контролно днес.", "Great day at the lake."):
-        assert client.post("/api/journal", json={"body": text}).status_code in (200, 201)
+    # data to render: check-ins with notes
+    for mood, note in ((2, "Тежко контролно днес."), (5, "Great day at the lake.")):
+        body = {"mood": mood, "emotions": [{"key": "calm", "intensity": 3}], "note": note}
+        assert client.post("/api/moods", json=body).status_code in (200, 201)
 
     app.extensions["elix_ai_client"] = guard
     monkeypatch.setattr(requests, "post", no_network)
     monkeypatch.setattr(requests, "get", no_network)
 
-    entries = client.get("/api/journal").get_json()
-    entry_ids = [e["id"] for e in (entries.get("entries") or entries.get("items") or [])]
-    assert len(entry_ids) == 2
-    pages = [*PAGES, *[f"/journal/{i}" for i in entry_ids]]
+    pages = PAGES
 
     for locale in ("bg", "en"):
         client.get(f"/lang/{locale}")

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_render.html" import chip, face, mood_face, empty, crisis, entry_card, insight_list, MOOD_FACE %}
+{% from "_render.html" import chip, face, mood_face, empty, crisis, insight_list, MOOD_FACE %}
 {% set active = "dashboard" %}
 {% set d = page_data.dashboard if page_data is defined and page_data.dashboard else None %}
 {% block title %}{{ t("dashboard.title") }}{% endblock %}
@@ -126,20 +126,6 @@
   <section class="card stack dash-trend" aria-labelledby="trend-title">
     <h2 id="trend-title">{{ t("dashboard.trend.title") }}</h2>
     <div id="trend">{% if d %}{{ trend(d.trend) }}{% endif %}</div>
-  </section>
-
-  <section class="card stack dash-recent" aria-labelledby="recent-title">
-    <div class="row row-between">
-      <h2 id="recent-title">{{ t("dashboard.recent.title") }}</h2>
-      <a href="/journal">{{ t("dashboard.recent.all") }}</a>
-    </div>
-    <div id="recent">
-      {% if d and d.recent_entries %}
-      <ul class="entrylist plain-list">{% for entry in d.recent_entries %}{{ entry_card(entry, untitled="dashboard.recent.untitled", card=False) }}{% endfor %}</ul>
-      {% elif d %}
-      {{ empty(t("dashboard.recent.emptyTitle"), t("dashboard.recent.emptyText"), "/journal#new", t("dashboard.recent.write")) }}
-      {% endif %}
-    </div>
   </section>
 
 </div>

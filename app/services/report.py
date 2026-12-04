@@ -192,7 +192,6 @@ def build_pdf(data: dict, locale: str) -> bytes:
         _table(
             [
                 [tx["overview"], ""],
-                [tx["journal"], str(data["journal"])],
                 [tx["checkins"], str(data["checkins"])],
                 [tx["avg_mood"], "—" if data["avg_mood"] is None else f"{data['avg_mood']:+.2f}"],
                 [tx["streak"], str(data["streak"])],

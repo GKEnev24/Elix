@@ -30,7 +30,7 @@
       <summary id="stored-title">{{ t("privacy.stored.title") }}</summary>
       <dl class="stats" id="stored">
         {% if s and s.counts %}
-        {% for key, value in s.counts.items() %}
+        {% for key, value in s.counts.items() if key != "journal" %}
         <div><dt>{{ t("privacy.stored." ~ key) if t("privacy.stored." ~ key) != "privacy.stored." ~ key else key }}</dt><dd>{{ value }}</dd></div>
         {% endfor %}
         {% else %}

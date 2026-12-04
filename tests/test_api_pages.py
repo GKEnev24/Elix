@@ -6,7 +6,7 @@ from app.blueprints.pages import safe_next
 @pytest.mark.parametrize(
     "target, expected",
     [
-        ("/journal?q=a", "/journal?q=a"),
+        ("/mood?emotion=joy", "/mood?emotion=joy"),
         (None, "/"),
         ("", "/"),
         ("https://example.com", "/"),
@@ -19,9 +19,9 @@ def test_safe_next(target, expected):
 
 
 def test_language_switch_sets_cookie_and_goes_back(client):
-    res = client.get("/lang/en?next=/journal")
+    res = client.get("/lang/en?next=/mood")
     assert res.status_code == 302
-    assert res.headers["Location"] == "/journal"
+    assert res.headers["Location"] == "/mood"
     assert "elix_lang=en" in res.headers["Set-Cookie"]
 
 
@@ -31,7 +31,7 @@ def test_language_switch_refuses_outside_targets(client):
     assert client.get("/lang/de").status_code == 404
 
 
-@pytest.mark.parametrize("path", ["/dashboard", "/journal", "/settings", "/mood-map"])
+@pytest.mark.parametrize("path", ["/dashboard", "/mood", "/settings", "/mood-map"])
 def test_private_pages_send_visitors_to_login(client, path):
     res = client.get(path)
     assert res.status_code == 302
@@ -52,8 +52,8 @@ def test_private_api_answers_401_json(client, app):
 
 
 SIGNED_IN_PAGES = [
-    "/dashboard", "/mood", "/analysis", "/mood-map", "/assistant", "/journal",
-    "/stats", "/activities", "/settings",
+    "/dashboard", "/mood", "/analysis", "/mood-map", "/assistant",
+    "/stats", "/activities", "/settings", "/safety-plan", "/experiments", "/privacy",
 ]
 
 
@@ -61,9 +61,10 @@ SIGNED_IN_PAGES = [
 def test_every_page_renders(signed_in, lang):
     client, _ = signed_in
     client.set_cookie("elix_lang", lang)
-    entry = client.post("/api/journal", json={"body": "A page test entry"}).get_json()
-    assert client.get("/journal/00000000-0000-0000-0000-000000000001").status_code == 404
-    for path in [*SIGNED_IN_PAGES, f"/journal/{entry['id']}"]:
+    # the journal was removed: its pages and API are gone
+    assert client.get("/journal").status_code == 404
+    assert client.post("/api/journal", json={"body": "x"}).status_code == 404
+    for path in SIGNED_IN_PAGES:
         res = client.get(path)
         assert res.status_code == 200, path
         assert "<html" in res.get_data(as_text=True).lower()

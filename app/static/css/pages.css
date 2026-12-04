@@ -145,8 +145,7 @@
   }
 
   .dash-checkin,
-  .dash-trend,
-  .dash-recent {
+  .dash-trend {
     grid-column: 1 / -1;
   }
 

@@ -1,33 +1,37 @@
 // "Today: 3 small steps" on the dashboard: a short, finishable list with a progress
 // ring, so there is always one clear next thing to do. Nothing new is stored on the
-// server: the check-in and the journal come from the dashboard data, the breathing
-// step from this browser (set when a breathing round is finished).
+// server: the check-in comes from the dashboard data, the other two steps from this
+// browser (set when the day is saved on Activities or a breathing round is finished).
 
 import { el } from "./dom.js";
 import { t } from "./i18n.js";
 
 const BREATH_KEY = "elix_breathed";
+const DAY_KEY = "elix_day_logged";
 
 function todayKey(date = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function markBreathed() {
+function mark(key) {
   try {
-    localStorage.setItem(BREATH_KEY, todayKey());
+    localStorage.setItem(key, todayKey());
   } catch {
     /* without storage the step just stays open */
   }
 }
 
-function breathedToday() {
+function doneToday(key) {
   try {
-    return localStorage.getItem(BREATH_KEY) === todayKey();
+    return localStorage.getItem(key) === todayKey();
   } catch {
     return false;
   }
 }
+
+export const markBreathed = () => mark(BREATH_KEY);
+export const markDayLogged = () => mark(DAY_KEY);
 
 function ring(done, total) {
   const r = 26;
@@ -54,12 +58,10 @@ function ring(done, total) {
 
 export function drawTodaySteps(box, dashboard) {
   if (!box || !dashboard) return;
-  const today = todayKey();
-  const wroteToday = (dashboard.recent_entries || []).some((e) => todayKey(new Date(e.occurred_at)) === today);
   const steps = [
     { key: "checkin", href: "/mood", done: Boolean(dashboard.today && dashboard.today.done) },
-    { key: "write", href: "/journal", done: wroteToday },
-    { key: "breathe", href: "/activities#breathe", done: breathedToday() },
+    { key: "day", href: "/activities", done: doneToday(DAY_KEY) },
+    { key: "breathe", href: "/activities#breathe", done: doneToday(BREATH_KEY) },
   ];
   const done = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);

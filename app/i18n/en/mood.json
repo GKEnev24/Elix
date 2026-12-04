@@ -53,11 +53,10 @@
     "addHere": "Check in for this day",
     "clear": "Clear",
     "range": "{from} – {to}",
-    "rangeSummary": "{moods} check-ins · {entries} entries",
+    "rangeSummary": "{moods} check-ins",
     "mix": "Your month at a glance",
     "mixDay": "{label}: {count} days",
     "latest": "Latest check-ins",
-    "journalLink": "Journal entries: {count}",
     "emotions": "Tap an emotion to see the days with it"
   },
   "history": {

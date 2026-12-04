@@ -9,7 +9,6 @@
   "nav": {
     "dashboard": "Табло",
     "mood": "Настроение",
-    "journal": "Дневник",
     "analysis": "Анализ",
     "moodMap": "Карта на настроението",
     "assistant": "Асистент",
@@ -29,7 +28,6 @@
   "navShort": {
     "dashboard": "Табло",
     "mood": "Настроение",
-    "journal": "Дневник",
     "moodMap": "Карта",
     "more": "Още",
     "assistant": "Асистент",

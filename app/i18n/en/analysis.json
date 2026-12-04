@@ -7,8 +7,6 @@
   "placeholder": "Describe a situation or how you feel…",
   "run": "Analyse",
   "running": "Reading your text… this can take up to a minute.",
-  "save": "Save as a journal entry",
-  "saved": "Saved to your journal.",
   "emotions": "Emotions",
   "triggers": "What may be behind them",
   "stressFactors": "What may be causing tension",
@@ -59,5 +57,6 @@
     "later": "Not now",
     "done": "Analysis is allowed."
   },
-  "error": "The analysis did not work. Please try again in a moment."
+  "error": "The analysis did not work. Please try again in a moment.",
+  "textRequired": "Write at least a few words."
 }

@@ -46,7 +46,7 @@ def test_every_jury_account_signs_in_on_production(monkeypatch):
             assert res.get_json()["user"]["email"] == email
             # a working account: pages and data, with sample entries to look at
             assert client.get("/dashboard").status_code == 200
-            assert client.get("/api/journal").get_json()["items"], email
+            assert client.get("/api/moods").get_json()["items"], email
             assert client.get("/mood-map").status_code == 200
             # secure cookie on a production server
             assert "Secure" in res.headers.get("Set-Cookie", "")
@@ -81,7 +81,7 @@ def test_jury_accounts_are_separate_from_each_other():
         first, second = app.test_client(), app.test_client()
         first.post("/api/auth/login", json={"email": accounts[0][0], "password": accounts[0][1]})
         second.post("/api/auth/login", json={"email": accounts[1][0], "password": accounts[1][1]})
-        entry = first.post("/api/journal", json={"body": "only for jury one"}).get_json()
-        assert second.get(f"/api/journal/{entry['id']}").status_code == 404
+        mood = first.post("/api/checkin", json={"mood": 4}).get_json()["entry"]
+        assert second.get(f"/api/moods/{mood['id']}").status_code == 404
     finally:
         drop(app)
