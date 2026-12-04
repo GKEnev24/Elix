@@ -52,7 +52,12 @@ and `AI_MAX_CONCURRENT=1`. If the chat says it cannot answer, look at
 The server has no GPU, so answers take minutes. A PC with an NVIDIA GPU answers in seconds.
 
 1. On the PC: install Ollama and `ollama pull gemma3:4b`. Keep the PC awake and online.
-2. On the PC, leave this running (PowerShell): `powershell -ExecutionPolicy Bypass -File deploy\tunnel.ps1 -Key C:\path\elix-key.pem`
+2. On the PC, install the tunnel as a background task once (PowerShell). It starts at every
+   Windows sign-in, runs hidden, waits for Ollama and reconnects by itself:
+   `powershell -ExecutionPolicy Bypass -File deploy\tunnel-service.ps1 -Key C:\path\elix.pem -NoSleep`
+   (`-Status` shows the state and the last log lines, `-Remove` uninstalls it,
+   `-NoSleep` stops the PC from sleeping while plugged in).
+   To run it in a window instead: `powershell -ExecutionPolicy Bypass -File deploy\tunnel.ps1 -Key C:\path\elix.pem`
 3. On the server (once): `sudo bash deploy/model-source.sh tunnel`
 
 Back to the server's own model: `sudo bash deploy/model-source.sh local`.
