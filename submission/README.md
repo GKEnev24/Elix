@@ -23,9 +23,8 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 | 10 | AI: как работи анализът, оценка, ограничения, безопасност | `submission/ai/README.md` (как работи) и `submission/ai/AI_EVALUATION.md` (от `scripts/ai_evaluation.py`) | AI | [x] |
 | 11 | Архив с изходния код (`git archive`, без тайни) | `submission/Elix-source.zip` (създава се със `python scripts/make_source_package.py`; не се качва в git) | Backend | [x] скрипт |
 | 12 | Връзка към хранилището | този файл | Backend | [x] |
-| 13 | Протокол от тестване (526 теста на SQLite и PostgreSQL, покритие 96%) | `submission/testing/TEST_REPORT.md`, `.pdf` | Database | [x] |
+| 13 | Протокол от тестване (574 теста, всички минават; покритие 96%) | `submission/testing/TEST_REPORT.md`, `.pdf` | Database | [x] |
 | 14 | Ръководство за потребителя (BG, EN) | `submission/user-guide/` | Frontend | [x] |
-| 15 | Брошура с QR код | `submission/flyer/` | Frontend | [x] |
 
 ## Данни за попълване / Placeholders to fill in
 

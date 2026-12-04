@@ -1,12 +1,11 @@
 // The analysis card: emotions, triggers, stress factors, topics, reflection,
-// suggestions (or the crisis card), a "possible interpretation" label and the
-// confirm-or-correct step. Used on the analysis page and on a journal entry.
+// suggestions (or the crisis card) and a "possible interpretation" label.
+// Used on the analysis page.
 
 import { api } from "./api.js";
 import { busy, crisisCard, el, toast } from "./dom.js";
 import { emotionColor, emotionFace, emotionName, suggestionName, triggerName } from "./emotions.js";
 import { formatNumber, t } from "./i18n.js";
-import { emotionPicker } from "./picker.js";
 
 function section(title, children) {
   return el("section", { class: "stack-tight" }, [el("h3", { text: title }), ...[].concat(children)]);
@@ -53,66 +52,7 @@ function suggestions(list) {
   ];
 }
 
-// the confirm / correct step; only for a saved entry
-function confirmBlock(analysis, entryId, onChange) {
-  const box = el("div", { class: "confirm stack-tight" });
-
-  function showConfirmed() {
-    const aiList = analysis.ai_emotions.map((e) => emotionName(e.key)).join(", ");
-    box.replaceChildren(
-      el("p", { class: "small muted", text: analysis.user_emotions ? t("analysis.confirm.aiWas", { list: aiList }) : t("analysis.confirm.confirmed") }),
-    );
-  }
-
-  function showQuestion() {
-    const yes = el("button", { type: "button", class: "btn btn-small", text: t("analysis.confirm.yes") });
-    const fix = el("button", { type: "button", class: "btn btn-secondary btn-small", text: t("analysis.confirm.correct") });
-    yes.addEventListener("click", () =>
-      busy(yes, null, async () => {
-        try {
-          const updated = await api.post(`/journal/${encodeURIComponent(entryId)}/analysis/confirm`, {});
-          toast(t("analysis.confirm.confirmed"), "success");
-          onChange(updated.analysis || { ...analysis, confirmed: true });
-        } catch (error) {
-          toast(error.message, "error");
-        }
-      }),
-    );
-    fix.addEventListener("click", showEditor);
-    box.replaceChildren(el("p", { class: "strong", text: t("analysis.confirm.question") }), el("div", { class: "row" }, [yes, fix]));
-  }
-
-  function showEditor() {
-    const picker = emotionPicker({ selected: analysis.emotions, label: t("analysis.confirm.yours") });
-    const save = el("button", { type: "button", class: "btn btn-small", text: t("analysis.confirm.save") });
-    const cancel = el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("analysis.confirm.cancel") });
-    save.addEventListener("click", () => {
-      const emotions = picker.value();
-      if (!emotions.length) {
-        toast(t("mood.form.needEmotion"), "error");
-        return;
-      }
-      busy(save, null, async () => {
-        try {
-          const updated = await api.post(`/journal/${encodeURIComponent(entryId)}/analysis/confirm`, { emotions });
-          toast(t("analysis.confirm.confirmed"), "success");
-          onChange(updated.analysis || { ...analysis, emotions, user_emotions: emotions, confirmed: true });
-        } catch (error) {
-          toast(error.message, "error");
-        }
-      });
-    });
-    cancel.addEventListener("click", showQuestion);
-    box.replaceChildren(picker.element, el("div", { class: "row" }, [save, cancel]));
-  }
-
-  if (analysis.confirmed) showConfirmed();
-  else showQuestion();
-  return box;
-}
-
-// options: { entryId } enables confirm/correct; returns an element
-export function analysisCard(analysis, { entryId } = {}) {
+export function analysisCard(analysis) {
   const wrap = el("div", { class: "analysis stack" });
 
   function draw(current) {
@@ -122,7 +62,7 @@ export function analysisCard(analysis, { entryId } = {}) {
         el("span", { class: "small muted", text: t("analysis.moodScore", { value: formatNumber(current.mood_score + 3) }) }),
       ]),
       el("p", { class: "small muted", text: t("analysis.labelHint") }),
-      section(current.user_emotions ? t("analysis.confirm.yours") : t("analysis.emotions"), emotionTiles(current.emotions)),
+      section(t("analysis.emotions"), emotionTiles(current.emotions)),
     ];
 
     if (current.crisis) {
@@ -135,7 +75,6 @@ export function analysisCard(analysis, { entryId } = {}) {
       if (current.suggestions.length) parts.push(section(t("analysis.suggestions"), suggestions(current.suggestions)));
     }
 
-    if (entryId) parts.push(confirmBlock(current, entryId, draw));
     parts.push(el("p", { class: "small muted", text: t("common.disclaimer") }));
     wrap.replaceChildren(...parts);
   }

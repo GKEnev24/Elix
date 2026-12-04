@@ -90,8 +90,8 @@ _TEXT = {
         "crisis_step_talk": "Говори още днес с възрастен, на когото имаш доверие.",
         "crisis_step_call": "Обади се на 116 111 – безплатно и по всяко време.",
         "chat_unavailable": (
-            "В момента не мога да отговоря. Опитай пак след малко – а дотогава можеш да запишеш "
-            "мислите си в дневника."
+            "В момента не мога да отговоря. Опитай пак след малко – а дотогава можеш да отбележиш "
+            "как се чувстваш."
         ),
         "model_busy": "В момента има много заявки. Опитай пак след минута.",
         "about_assistant": (
@@ -107,7 +107,7 @@ _TEXT = {
         "no_diagnosis": (
             "Аз съм инструмент за проследяване на настроението и не мога да кажа дали имаш някакво състояние – "
             "това може да прецени само специалист, например училищният психолог или лекар. "
-            "Мога обаче да ти покажа какво е записано в дневника ти."
+            "Мога обаче да ти покажа какво си отбелязал(а) досега."
         ),
         "no_entries_week": "Тази седмица още няма записи. Напиши няколко реда, за да видиш обобщение.",
         "no_entries_month": "Този месец още няма записи. Напиши няколко реда, за да видиш обобщение.",
@@ -144,8 +144,8 @@ _TEXT = {
         "crisis_step_talk": "Talk to an adult you trust today.",
         "crisis_step_call": "Call 116 111 – it is free and open at any time.",
         "chat_unavailable": (
-            "I can't answer right now. Please try again in a moment – until then you could write "
-            "your thoughts in the journal."
+            "I can't answer right now. Please try again in a moment – until then you could check in "
+            "with how you feel."
         ),
         "model_busy": "Lots of people are using this right now. Please try again in a minute.",
         "about_assistant": (
@@ -160,7 +160,7 @@ _TEXT = {
         "chat_rephrase": "Tell me a bit more – what's on your mind right now?",
         "no_diagnosis": (
             "I'm a mood-tracking tool, so I can't tell whether you have a condition – only a specialist, "
-            "like the school counsellor or a doctor, can do that. What I can do is show you what your diary has logged."
+            "like the school counsellor or a doctor, can do that. What I can do is show you what you have logged so far."
         ),
         "no_entries_week": "There are no entries this week yet. Write a few lines to see a summary.",
         "no_entries_month": "There are no entries this month yet. Write a few lines to see a summary.",

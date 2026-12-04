@@ -6,7 +6,7 @@
 
 | Component | Role in Elix | Licence | Official source |
 |---|---|---|---|
-| **Gemma 3, 4B** (`gemma3:4b`), by Google | The language model behind journal analysis, the assistant chat, summaries and suggestions | **Gemma Terms of Use** (last modified 1 April 2026) and the **Gemma Prohibited Use Policy** (last modified 21 February 2024) | gemma.ai/resources/terms, gemma.ai/resources/prohibited-use (the old ai.google.dev/gemma/terms links redirect there) |
+| **Gemma 3, 4B** (`gemma3:4b`), by Google | The language model behind the analysis, the assistant chat, summaries and suggestions | **Gemma Terms of Use** (last modified 1 April 2026) and the **Gemma Prohibited Use Policy** (last modified 21 February 2024) | gemma.ai/resources/terms, gemma.ai/resources/prohibited-use (the old ai.google.dev/gemma/terms links redirect there) |
 | **Ollama** | Local runtime that loads the model and answers on `http://localhost:11434` | **MIT License**, "Copyright (c) Ollama" | github.com/ollama/ollama/blob/main/LICENSE |
 
 Two other models are installed on the development computer, **`qwen-local`** and **`llama3.2:3b`**. They were used only for comparison during development and are **not part of the product**: Elix's code, configuration and documentation name only `gemma3:4b`. Their licences were not reviewed for this submission.

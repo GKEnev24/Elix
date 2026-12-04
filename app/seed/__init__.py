@@ -249,7 +249,11 @@ def seed_demo_user(
         local = datetime.combine(
             day, time(rng.randint(hour_from, hour_to), rng.randrange(60)), tzinfo=tz
         )
-        return min(local.astimezone(UTC), now - timedelta(minutes=rng.randint(5, 50)))
+        latest = now - timedelta(minutes=rng.randint(5, 50))
+        # never in the future, but never pushed back into the day before either
+        # (just after midnight "a few minutes ago" would be yesterday)
+        day_start = datetime.combine(day, time(0), tzinfo=tz).astimezone(UTC)
+        return min(local.astimezone(UTC), max(latest, min(day_start + timedelta(minutes=1), now)))
 
     # separate random sources for the newer parts, so the older demo days stay as they were
     extra_rng = random.Random(20261119)
@@ -314,10 +318,12 @@ def seed_demo_user(
     if corrected:
         _correct(session, user.id, corrected[0], [("disappointment", 3), ("anger", 2)])
     angry, _ = journal.list_entries(session, user.id, emotion="anger", limit=6)
+    # "anger" swapped for a feeling the AI did not already list, so it is a real replacement
     for entry in [e for e in angry if any(x.emotion.key == "anger" for x in e.ai_emotions)][:2]:
+        keys = {x.emotion.key for x in entry.ai_emotions}
+        instead = next(k for k in ("disappointment", "stress", "sadness", "tiredness") if k not in keys)
         changed = [(x.emotion.key, x.intensity) for x in entry.ai_emotions if x.emotion.key != "anger"]
-        _correct(session, user.id, entry, changed + [("disappointment", 3)],
-                 trigger_words=["яд ме е"])
+        _correct(session, user.id, entry, changed + [(instead, 3)], trigger_words=["яд ме е"])
 
     for test in test_days:
         school.create_event(session, user.id, day=test, kind="exam" if test == test_days[0] else "test",

@@ -13,7 +13,7 @@ Every table except `users` belongs to one user: it has a `user_id` (or a parent 
 | Accounts | `users`, `password_reset_tokens`, `privacy_settings`, `notification_settings` | email unique and lower-case; only password, reset-token and PIN *hashes* are stored; AI consent is off by default |
 | Emotions | `emotions` | the 14 built-in emotions (`owner_user_id` null) and each user's own; valence −2..2 |
 | Check-ins | `mood_entries`, `mood_entry_emotions` | mood 1–5, `source` quick/full, intensity 1–5 |
-| Journal | `journal_entries`, `journal_entry_emotions`, `journal_entry_triggers`, `journal_tags` | AI and user emotions kept side by side (`source` ai/user); analysis fields in JSONB; GIN full-text index on title + text |
+| Journal (retired) | `journal_entries`, `journal_entry_emotions`, `journal_entry_triggers`, `journal_tags` | The journal was removed from the app; the tables stay so older data is not lost and are included in export and account deletion |
 | Corrections memory | `emotion_corrections` | what the user changed in the AI's emotions, used as hints |
 | Daily factors | `daily_factors` | one row per user per day: sleep, school load, activity, social, free time, stress, exam period |
 | School life | `school_events` | tests, exams, matura, deadlines |
@@ -67,7 +67,7 @@ pg_restore -h localhost -U postgres -d elix --clean --if-exists --no-owner elix-
 
 After a restore, run `psql ... -f migrations/sql/app_role.sql` again so `elix_app` has its rights, then `flask db upgrade` (nothing to do if the backup is current) and `flask db check`.
 
-A dump contains every user's journal text. Keep it on the same computer or on an encrypted drive, never in the repository.
+A dump contains every user's private notes. Keep it on the same computer or on an encrypted drive, never in the repository.
 
 ## Тестови данни / Sample data
 

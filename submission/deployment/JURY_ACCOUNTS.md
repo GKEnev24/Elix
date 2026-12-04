@@ -28,6 +28,6 @@ Send the site address and the sign-in details through separate channels.
 
 ## Какво е проверено / What is tested
 
-`tests/test_api_jury.py` създава профилите на сървър в режим production и влиза с всеки от тях през истинския маршрут `POST /api/auth/login`. Проверява, че таблото, дневникът и картата се отварят, че бисквитката е защитена, че грешна парола се отказва, че профилите не виждат данните един на друг и че демо профилът остава изключен.
+`tests/test_api_jury.py` създава профилите на сървър в режим production и влиза с всеки от тях през истинския маршрут `POST /api/auth/login`. Проверява, че таблото и картата се отварят и че има примерни отметки, че бисквитката е защитена, че грешна парола се отказва, че профилите не виждат данните един на друг и че демо профилът остава изключен.
 
-`tests/test_api_jury.py` creates the accounts on a production-mode server and signs in with each one through the real `POST /api/auth/login`. It checks that the dashboard, journal and map open, that the cookie is secure, that a wrong password is refused, that the accounts cannot see each other's data, and that the demo account stays blocked.
+`tests/test_api_jury.py` creates the accounts on a production-mode server and signs in with each one through the real `POST /api/auth/login`. It checks that the dashboard and map open, that there are sample check-ins, that the cookie is secure, that a wrong password is refused, that the accounts cannot see each other's data, and that the demo account stays blocked.

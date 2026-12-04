@@ -21,14 +21,14 @@ The model's licence and terms are in `submission/licences/MODEL.md`.
 
 | Feature | What happens | Model? |
 |---|---|---|
-| **Journal analysis** | Finds 1–4 emotions (intensity 1–5) from a fixed list of 14, 1–3 triggers from a fixed list, stress factors, topics, a 2–3 sentence reflection and 2–3 small suggestions. The mood score (−2 to +2) is computed in code from the emotions, never by the model. | yes |
+| **Analysis** | Finds 1–4 emotions (intensity 1–5) from a fixed list of 14, 1–3 triggers from a fixed list, stress factors, topics, a 2–3 sentence reflection and 2–3 small suggestions. The mood score (−2 to +2) is computed in code from the emotions, never by the model. | yes |
 | **Correcting the analysis** | The student can accept or change the emotions; their corrections become personal hints for later analyses (at most 3, only their own). | – |
-| **Assistant chat** | A reflection journal: it asks what happened, repeats the student's own words, logs feelings with ratings (e.g. "stress 4/5") and asks whether the numbers fit. | yes |
+| **Assistant chat** | A reflection partner: it asks what happened, repeats the student's own words, logs feelings with ratings (e.g. "stress 4/5") and asks whether the numbers fit. | yes |
 | **Weekly / monthly summary, recommendations** | Counted in code from the entries, put into words by the model; stored and reused until the data changes. | yes |
 | **Insights** ("on days with under 7 hours of sleep…") | Numbers come from the database queries and are inserted by code; the model may only reword around them. | optional |
 | **Experiments** (e.g. a short walk after school) | Picked from a fixed, pre-written list that fits the student's patterns. | no |
 | **Quick check-in suggestions** | Emotions suggested from words in the note. | no |
-| **Crisis check** | Keyword check in Bulgarian and English on every journal entry, mood note and chat message. | no |
+| **Crisis check** | Keyword check in Bulgarian and English on every analysed text, mood note and chat message. | no |
 
 Pages never wait for the model. They show stored results, or a placeholder while the result is prepared in the background.
 

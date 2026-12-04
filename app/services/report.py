@@ -38,7 +38,6 @@ TEXTS = {
         "period": "Период: {first} – {last}",
         "for": "За: {name}",
         "overview": "Обобщение",
-        "journal": "Записи в дневника",
         "checkins": "Отбелязвания на настроение",
         "avg_mood": "Средно настроение (от −2 до +2)",
         "streak": "Поредни дни със запис",
@@ -66,7 +65,6 @@ TEXTS = {
         "period": "Period: {first} – {last}",
         "for": "For: {name}",
         "overview": "Overview",
-        "journal": "Journal entries",
         "checkins": "Mood check-ins",
         "avg_mood": "Average mood (−2 to +2)",
         "streak": "Days in a row with an entry",
@@ -166,7 +164,7 @@ def _line_chart(labels: list[str], values: list[float], font: str) -> Drawing:
 
 
 def build_pdf(data: dict, locale: str) -> bytes:
-    """`data` holds: name, first, last, journal, checkins, avg_mood, streak,
+    """`data` holds: name, first, last, checkins, avg_mood, streak,
     emotions [(key, count, avg_intensity)], weekdays [avg per weekday, 0 = Monday],
     weeks [(date, avg)], triggers [(key, count, avg_mood)], correlations [(factor, r, strength, direction)].
     """

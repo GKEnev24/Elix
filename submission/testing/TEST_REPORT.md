@@ -2,6 +2,8 @@
 
 This report lists what is tested, how to run the tests, and the results of the runs made on 24 November 2026. Every number here comes from a run that was actually made. Nothing is estimated.
 
+> **Update, 4 December 2026.** The journal was removed from the app after this report was written, together with its tests (`tests/test_api_journal.py` and the journal parts of other test files). Rows below that name those tests describe the run of 24 November. A new run of the whole suite on SQLite (Linux, Python 3.13) gave **574 passed, 7 skipped (the live AI tests), 0 failed**.
+
 ## 1. Test environment
 
 | Item | Value |
