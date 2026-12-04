@@ -25,6 +25,15 @@
 {# the five steps are drawn by the script from the page data and texts #}
 <ol class="plain-list sp-steps" id="sp-steps"></ol>
 
+<section class="sp-words-block" aria-labelledby="sp-words-title">
+  <div class="sp-words-head">
+    <h2 id="sp-words-title">{{ t("safety.wordsTitle") }}</h2>
+    <p class="small muted page-keep">{{ t("safety.wordsHint") }}</p>
+  </div>
+  {# safe and warning phrases for the crisis check, drawn by the script #}
+  <ul class="plain-list sp-steps sp-words" id="sp-words"></ul>
+</section>
+
 <p class="small muted">{{ t("safety.private") }}</p>
 {% endblock %}
 

@@ -8,7 +8,7 @@ from app.models import SafetyPlan
 
 from ._common import as_uuid
 
-PARTS = ("warning_signs", "coping", "distractions", "contacts", "reasons")
+PARTS = ("warning_signs", "coping", "distractions", "contacts", "reasons", "safe_words", "warning_words")
 
 
 def get_plan(session: Session, user_id) -> SafetyPlan | None:

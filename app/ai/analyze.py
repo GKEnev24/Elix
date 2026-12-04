@@ -9,7 +9,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from . import i18n_text
-from .crisis import check_crisis
+from .crisis import check_crisis, has_safe_phrase, strip_safe
 from .keys import (
     EMOTION_KEYS,
     SUGGESTION_TYPES,
@@ -211,8 +211,13 @@ def confirm_crisis(text: str, client: ChatClient | None = None) -> bool:
     """One focused question, asked when the model flagged a crisis the keywords did not.
 
     The model sometimes marks plain heartbreak as a crisis. If this check itself
-    fails, the flag stays on.
+    fails, the flag stays on. The user's safe phrases are cut out first, so the
+    question is about the rest of the text; if nothing is left, it is not a crisis.
     """
+    if has_safe_phrase(text):
+        text = strip_safe(text)
+        if sum(ch.isalpha() for ch in text) < 3:
+            return False
     try:
         raw = get_client(client).chat_json(crisis_check_messages(text), CRISIS_CHECK_SCHEMA)
         return RawCrisisCheck.model_validate(raw).category.strip().lower() != "none"

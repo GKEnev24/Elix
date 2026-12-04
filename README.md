@@ -36,7 +36,7 @@ Elix е уеб приложение за емоционална осъзнато
 | 🎡 **Карта на настроението** | Колело на емоциите, най-добри и най-трудни дни, връзки с дейности и сън. |
 | 🔮 **Прогноза и анализ** | Опиши ситуация – AI показва емоциите, вероятните причини и 2–3 малки стъпки. Наблюденията казват на колко дни се базират. |
 | 💬 **Асистент** | Разговор, който пита и изслушва; предлага дишане и отпускане. |
-| 🛡️ **План за безопасност** | Личен план за трудни моменти: знаци, какво помага, хора за обаждане. |
+| 🛡️ **План за безопасност** | Личен план за трудни моменти: знаци, какво помага, хора за обаждане. Собствени безопасни и тревожни фрази настройват проверката за криза. |
 | 🆘 **Подкрепа при криза** | Тревожни думи → карта със 116 111 и 112 вместо съвети. Проверката е преди модела. |
 | 🌐 **Два езика** | Български и английски; и собственият текст се показва на езика на страницата. |
 | 🔒 **Поверителност** | AI само със съгласие, изтегляне на всички данни, изтриване, ПИН заключване. |
@@ -111,7 +111,7 @@ Elix is a web app for emotional awareness, made for students and young people. Y
 | 🎡 **Mood Map** | Wheel of emotions, best and hardest weekdays, links with activities and sleep. |
 | 🔮 **Forecast and analysis** | Describe a situation – the AI shows the emotions, likely triggers and 2–3 small steps. Insights say how many days they are based on. |
 | 💬 **Assistant** | A conversation that asks and listens; suggests breathing and relaxation. |
-| 🛡️ **Safety plan** | A personal plan for hard moments: warning signs, what helps, people to call. |
+| 🛡️ **Safety plan** | A personal plan for hard moments: warning signs, what helps, people to call. Your own safe and warning phrases tune the crisis check. |
 | 🆘 **Crisis support** | Worrying words → a card with 116 111 and 112 instead of tips. The check runs before the model. |
 | 🌐 **Two languages** | Bulgarian and English; even your own text is shown in the page language. |
 | 🔒 **Privacy** | AI only with consent, export of all data, deletion, PIN lock. |

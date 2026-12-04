@@ -28,7 +28,7 @@ The model's licence and terms are in `submission/licences/MODEL.md`.
 | **Insights** ("on days with under 7 hours of sleep…") | Numbers come from the database queries and are inserted by code; the model may only reword around them. | optional |
 | **Experiments** (e.g. a short walk after school) | Picked from a fixed, pre-written list that fits the student's patterns. | no |
 | **Quick check-in suggestions** | Emotions suggested from words in the note. | no |
-| **Crisis check** | Keyword check in Bulgarian and English on every analysed text, mood note and chat message. | no |
+| **Crisis check** | Keyword check in Bulgarian and English on every analysed text, mood note and chat message. Each user can add warning phrases (always shown as a crisis) and safe phrases (cut out of the text before the check, so a joke like "ме бие на шах" does not show the help lines; every other crisis phrase in the same text is still found). A safe phrase that is only a crisis phrase, such as "ме бие", is refused. | no |
 
 Pages never wait for the model. They show stored results, or a placeholder while the result is prepared in the background.
 

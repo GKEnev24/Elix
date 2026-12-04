@@ -178,3 +178,24 @@
     grid-row: 2;
   }
 }
+
+/* "my words": safe and warning phrases for the crisis check */
+.sp-words-head {
+  margin: 8px 0 12px;
+}
+
+.sp-words-head h2 {
+  font-size: 1.25rem;
+}
+
+.sp-words-head p {
+  margin: 4px 0 0;
+}
+
+.sp-words > .sp-word:first-child {
+  border-left-color: var(--success);
+}
+
+.sp-words > .sp-word:last-child {
+  border-left-color: var(--danger);
+}

@@ -75,5 +75,30 @@
         "Sport"
       ]
     }
+  },
+  "safeTooShort": "\"{phrase}\" is only a worrying phrase. Add the words around it, for example \"beats me at chess\", or Elix would miss it when things really are hard.",
+  "wordsTitle": "My words",
+  "wordsHint": "Elix looks for worrying words in notes, analysis and chat. Here you tune it for yourself.",
+  "words": {
+    "safe_words": {
+      "title": "Safe phrases",
+      "hint": "Things I say as a joke. Elix won't show 112 because of them – the rest of the text is still checked.",
+      "ideas": [
+        "beats me at chess",
+        "beats me at games",
+        "dying of laughter",
+        "killing it at school"
+      ]
+    },
+    "warning_words": {
+      "title": "Warning phrases",
+      "hint": "My own words for \"it's really hard\". When I write them, Elix shows 116 111 and 112 straight away.",
+      "ideas": [
+        "I can't take it anymore",
+        "I want everything to stop",
+        "nobody would notice",
+        "I'm done with everything"
+      ]
+    }
   }
 }
