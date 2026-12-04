@@ -25,6 +25,7 @@ This folder collects everything sent to the jury. Each row has an owner; when th
 | 12 | Връзка към хранилището | този файл | Backend | [x] |
 | 13 | Протокол от тестване (574 теста, всички минават; покритие 96%) | `submission/testing/TEST_REPORT.md`, `.pdf` | Database | [x] |
 | 14 | Ръководство за потребителя (BG, EN) | `submission/user-guide/` | Frontend | [x] |
+| 15 | Презентация за защитата и текст за говорене | `submission/presentation/` (`.pptx`, `.pdf`, `SCRIPT.md`) | Frontend | [x] |
 
 ## Данни за попълване / Placeholders to fill in
 
